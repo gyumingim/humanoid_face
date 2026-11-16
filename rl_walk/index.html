@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이족 걷기 강화학습</title>
+<meta name="description" content="서보 꼬마 이족과 QDD 다리를 위한 걷기 강화학습 툴·알고리즘·최신 논문 조사 (2026-11-16)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --ink:#1b2330; --muted:#5b6678; --line:#dde3ec;
+  --accent:#1f5fbf; --accent-soft:#e7effb; --good:#1d7a46; --good-soft:#e5f4ec;
+  --warn:#9a5b00; --warn-soft:#fdf1dc; --bad:#a3302a; --bad-soft:#fbe7e5;
+  --code:#eef1f6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151c; --card:#1a2029; --ink:#e6ebf2; --muted:#9aa6b8; --line:#2c3542;
+    --accent:#7fb0ff; --accent-soft:#1c2b44; --good:#6fd39b; --good-soft:#16301f;
+    --warn:#f0b65a; --warn-soft:#352812; --bad:#ff8f86; --bad-soft:#3a1d1b; --code:#232b36;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151c; --card:#1a2029; --ink:#e6ebf2; --muted:#9aa6b8; --line:#2c3542;
+  --accent:#7fb0ff; --accent-soft:#1c2b44; --good:#6fd39b; --good-soft:#16301f;
+  --warn:#f0b65a; --warn-soft:#352812; --bad:#ff8f86; --bad-soft:#3a1d1b; --code:#232b36;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+header.top{background:var(--accent);color:#fff;padding:22px 16px 18px}
+:root[data-theme="dark"] header.top{color:#0d1420}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{color:#0d1420}}
+header.top .in{max-width:980px;margin:0 auto}
+header.top h1{margin:0;font-size:1.45rem;line-height:1.35}
+header.top p{margin:6px 0 0;font-size:.95rem;opacity:.9}
+h2{font-size:1.25rem;margin:40px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:1.07rem;margin:24px 0 8px}
+p,li{font-size:1rem}
+a{color:var(--accent);word-break:break-word}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.verdict{border:2px solid var(--accent);background:var(--card)}
+.verdict h2{border:0;margin:0 0 8px;padding:0}
+.verdict ol{padding-left:1.2em;margin:0}
+.verdict li{margin:6px 0}
+.tag{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:999px;margin:0 2px;white-space:nowrap;font-weight:600}
+.t-ok{background:var(--good-soft);color:var(--good)}
+.t-mem{background:var(--warn-soft);color:var(--warn)}
+.t-no{background:var(--bad-soft);color:var(--bad)}
+.t-hi{background:var(--accent-soft);color:var(--accent)}
+.note{font-size:.92rem;color:var(--muted)}
+.tbl{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:12px 0}
+table{border-collapse:collapse;min-width:720px;width:100%;font-size:.93rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{background:var(--accent-soft);position:sticky;top:0;font-weight:600;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.grp td{background:var(--code);font-weight:800;color:var(--accent)}
+.scrollhint{font-size:.85rem;color:var(--muted);margin:4px 0 -6px}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:.9em;word-break:break-all}
+figure{margin:14px 0;text-align:center}
+figure img,figure svg,svg{max-width:100%;height:auto}
+figure img{border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+.pics{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;align-items:start}
+@media (max-width:600px){.pics{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.two .card{margin:0}
+ul.check{list-style:none;padding-left:0}
+ul.check li{padding-left:1.6em;position:relative;margin:7px 0}
+ul.check li:before{content:"☐";position:absolute;left:0;color:var(--accent)}
+.toc a{display:inline-block;margin:3px 10px 3px 0}
+.svgtext{fill:var(--ink);font-family:"Noto Sans KR",sans-serif}
+.svgmuted{fill:var(--muted);font-family:"Noto Sans KR",sans-serif}
+.svgbox{fill:var(--card);stroke:var(--accent);stroke-width:2}
+.svgbox2{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.svgwarn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:2}
+.svgline{stroke:var(--muted);stroke-width:2;fill:none}
+.svgarrow{fill:var(--muted)}
+.refs li{margin:4px 0;font-size:.93rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>이족 걷기 강화학습 — 툴·알고리즘·최신 논문 정리</h1>
+  <p>서보 꼬마 이족(1단계) → QDD 다리(2단계)를 위한 조사 · 2026-11-16 기준</p>
+</div></header>
+
+<div class="wrap">
+
+<div class="card verdict" style="margin-top:18px">
+  <h2>결론 먼저</h2>
+  <ol>
+    <li><b>알고리즘은 PPO 그대로가 정답에 가깝습니다.</b> 2024~2026 실물 이족·휴머노이드 걷기 논문 대부분이 아직 PPO입니다. 성패는 알고리즘보다 <b>모터 모델·지연·랜덤화·보상</b>에서 갈립니다. 빠른 오프폴리시(FastSAC/FastTD3)는 "학습 15분" 수준으로 빨라졌지만(확인함), 나중에 써도 되는 선택지입니다.</li>
+    <li><b>1단계(STS3215급 서보 꼬마)는 MuJoCo 계열로 갈아타는 걸 추천합니다.</b> 같은 서보(Feetech STS3215)로 RL 걷기에 성공한 <b>Open Duck Mini</b>가 MuJoCo Playground를 쓰고, 그 서보의 <b>마찰·게인 식별값(BAM)</b>이 MuJoCo 단위로 공개돼 있습니다. 작업 틀은 Isaac Lab과 API가 거의 같은 <b>mjlab</b>(MuJoCo Warp)을 권합니다 — 익힌 Isaac Lab 습관이 그대로 통합니다.</li>
+    <li><b>2단계(QDD 다리)는 Isaac Lab을 다시 써도, mjlab을 계속 써도 됩니다.</b> 비슷한 하드웨어인 Berkeley Humanoid Lite(3D프린트 사이클로이드 감속 BLDC)가 Isaac Lab 기반이라 참고하기 좋습니다. Isaac Lab 3.0(2026-10-20 출시, Newton 물리 지원)이 나왔으니 쓴다면 3.0으로.</li>
+    <li><b>한 줄 판단:</b> "Isaac Sim이 나빠서"가 아니라 <b>"꼬마 서보 로봇의 선례·모터 모델·가벼움이 MuJoCo 쪽에 몰려 있어서"</b> 1단계는 옮기는 게 이득. 어느 쪽에서 학습하든 <b>배포 전 MuJoCo에서 sim2sim 확인</b>은 필수 습관.</li>
+  </ol>
+  <p class="note">표시: <span class="tag t-ok">확인함</span> = 이번에 arXiv API·GitHub API·공식 README에서 직접 봄 · <span class="tag t-mem">기억/추정</span> = 이전 지식이나 어림값, 검증 안 함.</p>
+</div>
+
+<div class="card toc">
+  <b>차례</b><br>
+  <a href="#me">0. 사용자 상황</a><a href="#basic">1. 강화학습 걷기 한 장 요약</a><a href="#sim">2. 시뮬레이터 비교</a><a href="#algo">3. 알고리즘 비교</a><a href="#papers">4. 최신 논문 방식</a><a href="#s2r">5. sim-to-real 체크리스트</a><a href="#proj">6. 참고 프로젝트</a><a href="#rec">7. 추천 레시피</a><a href="#unk">8. 확인 못 한 것</a><a href="#refs">9. 링크</a>
+</div>
+
+<h2 id="me">0. 지금 상황 정리</h2>
+<div class="card">
+<ul>
+  <li><b>이전 경험</b>: 이 PC의 <code>~/IsaacLab</code>은 <b>v2.3.0</b>, <code>~/isaacsim</code>은 <b>5.1.0-rc.19</b> 소스 <span class="tag t-ok">확인함</span>. GitHub <code>ISAAC_LAB_DRONE</code>은 Isaac Lab 외부 프로젝트 템플릿 기반, <code>Humanoid_Grasp_RL</code>은 MuJoCo + G1 상체 집기에서 <b>강화학습을 접고 상태기계 컨트롤러로 100% 성공</b>까지 간 기록 <span class="tag t-ok">확인함</span>. → Isaac Lab 구조(매니저 기반 env, rsl_rl PPO)와 MuJoCo MJCF 둘 다 다뤄 본 수준.</li>
+  <li><b>1단계 로봇</b>: ST3215급 버스 서보 12개, 키 35~40 cm. 유격(백래시)·통신 지연 있음.</li>
+  <li><b>2단계 로봇</b>: 키 60~80 cm, 저감속 BLDC(QDD) 다리.</li>
+  <li><b>컴퓨터</b>: 학습은 <b>RTX 5080 16GB(Windows)</b>, 이 리눅스 노트북(4060 8GB, 디스크 36GB 여유)은 보조. 5080은 Blackwell 세대라 CUDA 12.8+ 빌드가 필요(mjlab 설치 문서에 "cu126 extra는 Blackwell 미지원" 명시 <span class="tag t-ok">확인함</span>).</li>
+</ul>
+</div>
+
+<h2 id="basic">1. 강화학습 걷기, 한 장 요약</h2>
+<p>로봇을 시뮬레이터 안에 수천 개 복제해 동시에 넘어지게 하고, "잘 걸으면 점수"를 주면서 신경망(정책)을 고치는 과정입니다. 정책은 <b>센서값 → 관절 목표 각도</b>를 내놓고, 실제 토크는 그 아래 PD 제어(서보 내부)가 만듭니다.</p>
+<figure>
+<svg viewBox="0 0 720 300" role="img" aria-label="강화학습 학습 루프 그림">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="svgarrow"/></marker></defs>
+  <rect x="20" y="30" width="250" height="110" rx="12" class="svgbox2"/>
+  <text x="145" y="62" text-anchor="middle" class="svgtext" font-size="17" font-weight="700">정책 신경망 (Actor)</text>
+  <text x="145" y="88" text-anchor="middle" class="svgmuted" font-size="13">입력: 자세(IMU)·관절각·속도</text>
+  <text x="145" y="108" text-anchor="middle" class="svgmuted" font-size="13">명령 속도·직전 행동·보행 위상</text>
+  <text x="145" y="128" text-anchor="middle" class="svgmuted" font-size="13">출력: 관절 목표각 12개</text>
+  <rect x="450" y="30" width="250" height="110" rx="12" class="svgbox"/>
+  <text x="575" y="62" text-anchor="middle" class="svgtext" font-size="17" font-weight="700">시뮬레이터 × 4096</text>
+  <text x="575" y="88" text-anchor="middle" class="svgmuted" font-size="13">PD로 토크 계산 → 물리 한 스텝</text>
+  <text x="575" y="108" text-anchor="middle" class="svgmuted" font-size="13">마찰·질량·지연을 매번 무작위로</text>
+  <text x="575" y="128" text-anchor="middle" class="svgmuted" font-size="13">(도메인 랜덤화)</text>
+  <path d="M270 70 H450" class="svgline" marker-end="url(#ar)"/>
+  <text x="360" y="62" text-anchor="middle" class="svgtext" font-size="13">행동 (50 Hz)</text>
+  <path d="M450 115 H270" class="svgline" marker-end="url(#ar)"/>
+  <text x="360" y="134" text-anchor="middle" class="svgtext" font-size="13">다음 관측</text>
+  <rect x="450" y="190" width="250" height="90" rx="12" class="svgwarn"/>
+  <text x="575" y="220" text-anchor="middle" class="svgtext" font-size="16" font-weight="700">보상 계산</text>
+  <text x="575" y="244" text-anchor="middle" class="svgmuted" font-size="13">+ 명령 속도 따라감, 발 공중시간</text>
+  <text x="575" y="264" text-anchor="middle" class="svgmuted" font-size="13">− 넘어짐, 토크·흔들림, 발 끌기</text>
+  <rect x="20" y="190" width="250" height="90" rx="12" class="svgbox2"/>
+  <text x="145" y="220" text-anchor="middle" class="svgtext" font-size="16" font-weight="700">PPO 업데이트</text>
+  <text x="145" y="244" text-anchor="middle" class="svgmuted" font-size="13">Critic이 "이 상태 몇 점짜리?" 추정</text>
+  <text x="145" y="264" text-anchor="middle" class="svgmuted" font-size="13">→ 점수 오른 행동을 조금씩 강화</text>
+  <path d="M575 140 V190" class="svgline" marker-end="url(#ar)"/>
+  <path d="M450 235 H270" class="svgline" marker-end="url(#ar)"/>
+  <path d="M145 190 V140" class="svgline" marker-end="url(#ar)"/>
+</svg>
+<figcaption>그림 1. 학습 루프. 수천 개 환경을 GPU에서 동시에 돌려 몇십 분~몇 시간에 수억 스텝을 경험시킵니다.</figcaption>
+</figure>
+
+<h2 id="sim">2. 시뮬레이터 / 툴 비교</h2>
+<p>GitHub 별·최근 커밋은 2026-11-16에 GitHub API로 직접 확인 <span class="tag t-ok">확인함</span>. 속도는 로봇·설정에 따라 10배씩 차이 나서 <b>대략적 등급</b>만 적었습니다 <span class="tag t-mem">추정</span>.</p>
+<p class="scrollhint">← 표는 옆으로 밀어서 보세요 →</p>
+<div class="tbl"><table>
+<tr><th>툴</th><th>무엇</th><th>병렬 속도(대략)</th><th>8GB / 16GB</th><th>설치(Win / Linux)</th><th>sim-to-real 사례</th><th>커뮤니티 (★, 최근)</th><th>라이선스</th><th>꼬마·서보 사례</th></tr>
+<tr><td>Isaac Lab (Isaac Sim)</td><td>NVIDIA 공식 로봇학습 틀. 3.0부터 PhysX 외에 Newton 물리 선택 가능</td><td>매우 빠름 (G1 4096 env 수십만 step/s급 <span class="tag t-mem">추정</span>)</td><td>8GB: 작은 로봇은 되나 빠듯·렌더 끄기 / 16GB: 여유</td><td>Win 네이티브 지원 / Linux. 용량 수십 GB, 설치 무거움</td><td>매우 많음 (ANYmal, G1, Berkeley Humanoid, BeyondMimic 등)</td><td>★8.7k, 2026-11 활발. v3.0.0 2026-10-20</td><td>BSD-3 (Isaac Sim 자체는 NVIDIA 라이선스 <span class="tag t-mem">기억</span>)</td><td>Berkeley Humanoid Lite(QDD) 있음, 서보 꼬마는 드묾</td></tr>
+<tr><td>MuJoCo (CPU)</td><td>DeepMind 물리엔진 원본. 접촉 정확도 평판 좋음</td><td>CPU라 느림 → 학습보다 <b>검증(sim2sim)</b>용</td><td>GPU 불필요</td><td><code>pip install mujoco</code> 한 줄, Win/Linux/Mac</td><td>거의 모든 프로젝트가 배포 전 확인용으로 씀</td><td>★18.1k, 매일 커밋</td><td>Apache-2.0</td><td>Open Duck 런타임 확인용</td></tr>
+<tr><td>MuJoCo MJX (JAX)</td><td>MuJoCo를 JAX로 GPU 병렬화(구세대)</td><td>빠름 (단순 모델에서) <span class="tag t-mem">추정</span></td><td>둘 다 가능, JAX가 메모리 선점</td><td>JAX GPU는 Windows 네이티브 불가 → WSL2 <span class="tag t-mem">기억</span></td><td>ToddlerBot, Open Duck, Booster T1, Berkeley Humanoid(Playground)</td><td>MuJoCo 레포에 포함</td><td>Apache-2.0</td><td><b>ToddlerBot(train_mjx.py), Open Duck</b> <span class="tag t-ok">확인함</span></td></tr>
+<tr><td>MuJoCo Playground</td><td>DeepMind가 만든 학습 환경 모음(로봇 + PPO + sim2real 예제)</td><td>"단일 GPU에서 몇 분" (논문 주장) <span class="tag t-ok">확인함</span></td><td>둘 다 가능</td><td><b>1.0부터 PyTorch + MuJoCo Warp로 이사</b>, 옛 JAX판은 <code>rss2025</code> 폴더 <span class="tag t-ok">확인함</span>. Linux 우선</td><td>Go1, Berkeley Humanoid, T1, G1, LEAP 손 등 zero-shot</td><td>★2.3k, 2026-11 활발</td><td>Apache-2.0</td><td><b>Open Duck Playground가 이걸로 학습</b> <span class="tag t-ok">확인함</span></td></tr>
+<tr><td>MuJoCo Warp (MJWarp)</td><td>MuJoCo를 NVIDIA Warp로 GPU화(신세대). Newton의 주 백엔드</td><td>매우 빠름, 접촉 많을 때 MJX보다 유리 <span class="tag t-mem">추정</span></td><td>둘 다 가능</td><td>pip, NVIDIA GPU 필요</td><td>mjlab·holosoma·Playground 1.0 경유</td><td>★1.6k, 매일 커밋</td><td>Apache-2.0</td><td>간접(위 틀 통해)</td></tr>
+<tr><td><b>mjlab</b></td><td><b>Isaac Lab의 매니저 API + MuJoCo Warp</b>. 속도추종·모션모방 예제 내장</td><td>매우 빠름 (nightly 벤치 공개) <span class="tag t-ok">확인함</span>(수치는 안 봄)</td><td>둘 다 가능 (G1 4096 env 예제)</td><td><code>uv run</code> 한 줄. 학습은 Linux, Windows는 WSL로 평가 <span class="tag t-ok">확인함</span></td><td>G1 등 (논문 2601.22074)</td><td>★3.4k, 2026-11 활발</td><td>Apache-2.0</td><td>없음(직접 MJCF 넣으면 됨)</td></tr>
+<tr><td>Genesis</td><td>새 범용 GPU 물리 + 생성형 AI 지향</td><td>홍보 수치는 매우 큼(단순 장면) <span class="tag t-mem">기억</span></td><td>둘 다 가능</td><td>pip, Win/Linux</td><td>Go2 걷기 예제 정도, 이족 사례 적음 <span class="tag t-mem">기억</span></td><td>★30k (별은 최다), 활발</td><td>Apache-2.0</td><td>드묾</td></tr>
+<tr><td>Brax</td><td>Google의 JAX 물리 + PPO/SAC 구현</td><td>빠름</td><td>둘 다</td><td>JAX → WSL2</td><td>요즘은 물리엔진보다 <b>학습기(PPO)</b>로 Playground에서 쓰임</td><td>★3.3k, 2026-10</td><td>Apache-2.0</td><td>Open Duck(Brax PPO) <span class="tag t-mem">추정</span></td></tr>
+<tr><td>Newton</td><td>NVIDIA·Google DeepMind·Disney가 시작한 Warp 기반 엔진(리눅스재단). 주 백엔드가 MuJoCo Warp</td><td>빠름</td><td>둘 다</td><td>Linux·Windows 지원 명시 <span class="tag t-ok">확인함</span></td><td>Isaac Lab 3.0 백엔드로 진입, 아직 신생</td><td>★6.0k, 매일</td><td>Apache-2.0</td><td>아직 없음</td></tr>
+<tr><td>legged_gym / Isaac Gym</td><td>2021 원조 GPU 다리 학습 틀</td><td>빠름</td><td>8GB 가능</td><td>Isaac Gym Preview는 단종, 최신 GPU·파이썬 비호환 위험</td><td>매우 많음(과거)</td><td>★3.2k, 2025-05 이후 정체</td><td>BSD-3 계열</td><td>—</td></tr>
+<tr><td>Humanoid-Gym</td><td>legged_gym 기반 휴머노이드 + MuJoCo sim2sim</td><td>빠름</td><td>8GB 가능</td><td>Isaac Gym 필요(구형)</td><td>RobotEra XBot zero-shot</td><td>★2.1k, 2025-01 정체</td><td>표기 없음</td><td>—</td></tr>
+<tr><td>unitree_rl_gym / booster_gym</td><td>제조사 공식 RL 예제(G1·T1)</td><td>빠름</td><td>8GB 가능</td><td>Isaac Gym 기반 <span class="tag t-mem">기억</span></td><td>자사 로봇</td><td>★3.7k / ★0.3k</td><td>BSD-3 / 표기 불명</td><td>—</td></tr>
+<tr><td>LeRobot</td><td>Hugging Face 로봇학습(주로 <b>모방학습·조작</b>, SO-100 팔)</td><td>—</td><td>—</td><td>쉬움</td><td>조작 위주, 걷기 RL용 아님</td><td>★28.9k</td><td>Apache-2.0</td><td>Feetech 서보 드라이버는 참고 가치</td></tr>
+<tr><td>ManiSkill3</td><td>SAPIEN 기반 GPU 시뮬, <b>조작 벤치마크</b></td><td>빠름(렌더 포함)</td><td>둘 다</td><td>Linux 우선</td><td>조작 위주</td><td>★3.5k, 2026-08</td><td>Apache-2.0</td><td>걷기용 아님</td></tr>
+</table></div>
+<p class="note">요약: 걷기 학습 1군은 <b>Isaac Lab</b>과 <b>MuJoCo 계열(Playground / mjlab / MJWarp)</b> 둘. legged_gym·Humanoid-Gym은 공부 자료로는 좋지만 Isaac Gym이 단종이라 새로 시작하기엔 비추천. LeRobot·ManiSkill은 조작용.</p>
+
+<h2 id="algo">3. 알고리즘 비교</h2>
+<div class="card">
+<b>쉬운 말 사전</b>
+<ul>
+  <li><b>온폴리시(PPO)</b>: 방금 모은 경험만 쓰고 버림. 데이터 낭비가 크지만 GPU 병렬로 데이터가 넘쳐서 상관없음. 튜닝이 쉽고 안정적.</li>
+  <li><b>오프폴리시(SAC, TD3)</b>: 경험을 창고(리플레이 버퍼)에 쌓아 여러 번 재사용. 데이터 효율 좋지만 예전엔 대규모 병렬에서 불안정했음 → 2025년 FastTD3·FastSAC가 이를 해결.</li>
+  <li><b>비대칭 Actor-Critic</b>: 점수 매기는 Critic만 시뮬레이터의 "정답"(실제 마찰, 정확한 속도)을 봄. 실물에선 Actor만 쓰니 문제 없음. 거의 공짜로 성능 상승.</li>
+  <li><b>Teacher-Student</b>: 모든 걸 아는 선생 정책을 먼저 학습 → 센서만 보는 학생이 따라 하게 증류.</li>
+  <li><b>모방(참조 동작) 보상</b>: "이 걸음 모양과 비슷하면 점수". 이상한 걸음(발 질질, 껑충) 방지에 매우 효과적. Disney BDX·Open Duck이 사용.</li>
+</ul>
+</div>
+<p class="scrollhint">← 표는 옆으로 밀어서 보세요 →</p>
+<div class="tbl"><table>
+<tr><th>방법</th><th>걷기에 실제로 쓰이나</th><th>샘플 효율</th><th>벽시계 시간</th><th>튜닝 난이도</th><th>sim-to-real</th><th>우리에게</th></tr>
+<tr><td>PPO (+비대칭 AC, DR, 커리큘럼)</td><td><b>압도적 다수</b>. Isaac Lab·legged_gym·Playground 기본값</td><td>낮음</td><td>GPU 병렬로 수십 분~수 시간</td><td>쉬움(검증된 기본값 많음)</td><td>검증 최다</td><td><span class="tag t-hi">기본</span></td></tr>
+<tr><td>PPO + 참조 동작 모방 보상</td><td>Disney BDX, Open Duck, ToddlerBot, 많은 휴머노이드</td><td>같음</td><td>수렴 더 빠름</td><td>참조 동작 만들기 필요</td><td>자연스러운 걸음 → 유리</td><td><span class="tag t-hi">1단계 강추</span></td></tr>
+<tr><td>Teacher-Student (특권 정보)</td><td>험지·인지 보행에서 표준</td><td>2번 학습</td><td>더 김</td><td>중간</td><td>좋음</td><td>평지 걷기엔 비대칭 AC로 충분</td></tr>
+<tr><td>FastTD3 / FastSAC</td><td>2025~ 등장. G1·T1 걷기 15분 학습 실증 <span class="tag t-ok">확인함</span></td><td>높음</td><td>PPO와 같거나 빠름</td><td>중간(레시피 따라야 안정)</td><td>실증 있음(G1, T1)</td><td><span class="tag t-mem">2단계에서 시도</span></td></tr>
+<tr><td>SAC (구형)</td><td>실물 직접학습 연구에 일부</td><td>높음</td><td>대규모 병렬에서 느림·불안정</td><td>중간</td><td>—</td><td>비추천</td></tr>
+<tr><td>TD-MPC2 / DreamerV3 (모델 기반)</td><td>벤치마크 위주, 실물 휴머노이드 걷기는 연구 단계</td><td>매우 높음</td><td>GPU당 느림(병렬화 약함)</td><td>어려움</td><td>사례 적음</td><td>과함</td></tr>
+<tr><td>AMP (적대적 모션 프라이어)</td><td>2026에도 다수 논문(달리기·회복 통합 등) <span class="tag t-ok">확인함</span></td><td>PPO와 비슷</td><td>판별기 학습 추가</td><td>중~상(불안정할 수 있음)</td><td>자연스러움 ↑</td><td>모션 데이터 있으면 나중에</td></tr>
+<tr><td>DeepMimic / 모션 트래킹</td><td>BeyondMimic·GMT·SONIC 등 휴머노이드 전신동작의 주류</td><td>—</td><td>모션 많을수록 큼</td><td>중</td><td>매우 좋음(대형 로봇)</td><td>걷기 하나엔 과함</td></tr>
+<tr><td>확산 정책 / 기초모델</td><td>상위 계획·조작·모션 생성에 사용. 저수준 걷기는 여전히 RL</td><td>—</td><td>큼</td><td>어려움</td><td>—</td><td>과함</td></tr>
+</table></div>
+
+<h2 id="papers">4. 최신 논문 방식 (2024~2026)</h2>
+<p>arXiv API(<code>export.arxiv.org/api/query</code>)와 GitHub API로 직접 찾은 것 위주입니다. 제목·연도·arXiv 번호는 <span class="tag t-ok">확인함</span>이면 API에서 본 것. 시뮬레이터·알고리즘 칸은 초록·README에 없으면 기억으로 채우고 <span class="tag t-mem">기억</span>을 붙였습니다.</p>
+<p class="scrollhint">← 표는 옆으로 밀어서 보세요 →</p>
+<div class="tbl"><table>
+<tr><th>논문 (연도)</th><th>핵심 한 줄</th><th>시뮬레이터</th><th>알고리즘</th><th>실물 로봇</th><th>코드</th><th>확인</th></tr>
+
+<tr class="grp"><td colspan="7">A. PPO + 도메인 랜덤화 고도화 (기본기 레시피)</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2404.05695">Humanoid-Gym</a> (2024)</td><td>Isaac Gym에서 학습, MuJoCo에서 재검증(sim2sim) 후 실물로</td><td>Isaac Gym + MuJoCo</td><td>PPO</td><td>XBot-S/L</td><td>공개</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2506.15132">Booster Gym</a> (2025)</td><td>휴머노이드 걷기 학습~배포 전 과정 공개 틀</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO</td><td>Booster T1</td><td>공개(★0.3k)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2502.08844">MuJoCo Playground</a> (2025)</td><td><code>pip install</code> 하나로 몇 분 만에 학습, 여러 로봇 zero-shot</td><td>MJX → 현재 MJWarp</td><td>PPO(Brax)</td><td>Go1, Berkeley Humanoid, T1, G1 등</td><td>공개</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2601.22074">mjlab</a> (2026)</td><td>Isaac Lab식 조립형 환경 + MuJoCo Warp, 설치 한 줄</td><td>MJWarp</td><td>PPO(rsl_rl)</td><td>G1 예제</td><td>공개(★3.4k)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2502.00893">ToddlerBot</a> (2025)</td><td>저가 꼬마 휴머노이드, <b>모터 식별·영점 보정</b>으로 zero-shot</td><td>MJX</td><td>PPO + 참조 동작</td><td>ToddlerBot (Dynamixel <span class="tag t-mem">기억</span>)</td><td>공개(MIT)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2504.17249">Berkeley Humanoid Lite</a> (2025)</td><td>3D프린트 감속기 BLDC 휴머노이드, $5,000 이하</td><td>Isaac Lab</td><td>PPO</td><td>자체</td><td>공개(★2.0k)</td><td><span class="tag t-ok">확인함</span></td></tr>
+
+<tr class="grp"><td colspan="7">B. Teacher-Student / 특권 정보 / 시퀀스 정책</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2303.03381">Real-World Humanoid Locomotion with RL</a> (2023)</td><td>과거 관측을 <b>트랜스포머</b>로 읽어 환경을 스스로 추정, 선생→학생 증류</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + 증류</td><td>Digit</td><td>비공개 <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2402.19469">Humanoid Locomotion as Next Token Prediction</a> (2024)</td><td>걷기를 "다음 토큰 예측"으로, 영상·모캡까지 학습데이터로</td><td>—</td><td>트랜스포머 지도학습</td><td>Digit</td><td>비공개 <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2410.03654">Learning Humanoid Locomotion over Challenging Terrain</a> (2024)</td><td>트랜스포머 정책을 사전학습 후 RL 미세조정, 험지</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO</td><td>Digit</td><td>— <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2610.11505">DAMP</a> (2026)</td><td>잡음 섞인 관측에서 "숨은 상태"를 복원(belief) + AMP</td><td>—</td><td>PPO + AMP</td><td>휴머노이드</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+
+<tr class="grp"><td colspan="7">C. 사람 모션 모방 (AMP · 리타게팅 · 모션 트래킹)</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2501.05204">Disney BDX 이족 캐릭터</a> (2025)</td><td>애니메이터가 만든 걸음을 RL이 견고하게 재현</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + 모방 보상</td><td>BDX</td><td>비공개(→ Open Duck이 재현)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2406.10454">HumanPlus</a> (2024)</td><td>사람을 카메라로 보고 실시간 따라 하기 + 그 데이터로 모방학습</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + 트랜스포머 BC</td><td>Unitree H1</td><td>공개 <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2406.08858">OmniH2O</a> (2024)</td><td>VR·음성 등으로 전신 원격조종, 특권 선생→학생</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + DAgger</td><td>H1</td><td>공개 <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2412.13196">ExBody2</a> (2024)</td><td>표현력 있는 전신 동작 추종, 선생-학생</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO</td><td>G1, H1</td><td>— <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2502.01143">ASAP</a> (2025)</td><td>실물 데이터로 "시뮬과 현실 차이(델타 행동)" 모델을 학습해 시뮬을 고침</td><td>Isaac Gym/Sim <span class="tag t-mem">기억</span></td><td>PPO + 델타 모델</td><td>G1</td><td>공개(★2.1k, MIT)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2506.14770">GMT</a> (2025)</td><td>한 정책으로 아주 많은 사람 모션 추종(전문가 혼합)</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + 증류</td><td>G1</td><td>공개 <span class="tag t-mem">기억</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2508.08241">BeyondMimic</a> (2025)</td><td>고품질 모션 트래킹 + 확산 모델로 상황에 맞게 조합</td><td>Isaac Lab</td><td>PPO + 유도 확산</td><td>G1</td><td>공개(whole_body_tracking ★2.4k)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2511.07820">SONIC</a> (2025)</td><td>모션 트래킹을 대규모로 키워 "범용 동작 기반"으로</td><td>Isaac Lab <span class="tag t-mem">기억</span></td><td>PPO 대규모</td><td>G1</td><td>GR00T-WholeBodyControl ★3.9k <span class="tag t-mem">관계 추정</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2610.39327">SONIC-K1</a> (2026)</td><td><b>작은 로봇 + GPU 1장</b>으로 SONIC 재현. 실물에서 다리 떨림 → <b>지연·게인 랜덤화</b>로 해결</td><td>MuJoCo 평가</td><td>PPO 사후학습</td><td>Booster K1(소형)</td><td>공개</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2605.18611">State-Dependent AMP</a> (2026)</td><td>걷기·달리기·넘어짐 회복을 AMP 하나로</td><td>—</td><td>PPO + AMP</td><td>휴머노이드</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+
+<tr class="grp"><td colspan="7">D. 월드 모델 · 모델 기반</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2310.16828">TD-MPC2</a> (2023)</td><td>잠재 공간 세계모델 + 짧은 계획. 벤치마크에서 휴머노이드 제어</td><td>DMControl 등</td><td>모델 기반</td><td>— (시뮬)</td><td>공개(★1.0k)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2408.14472">Denoising World Model Learning</a> (2024)</td><td>험지 휴머노이드, 세계모델로 상태 잡음 제거</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + 세계모델</td><td>휴머노이드</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2502.16230">World Model Reconstruction</a> (2025)</td><td>관측으로 세계 상태를 복원해 정책 입력으로</td><td>—</td><td>PPO 계열</td><td>휴머노이드</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2505.18780">DreamPolicy</a> (2025)</td><td>세계모델 하나로 여러 지형 걷기 통합</td><td>—</td><td>세계모델 + 정책</td><td>—</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+
+<tr class="grp"><td colspan="7">E. 빠른 오프폴리시</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2505.22642">FastTD3</a> (2025)</td><td>병렬 env + 큰 배치로 TD3를 단순·빠르게. PPO와 벽시계 시간 대등 이상</td><td>HumanoidBench, Playground, Isaac Lab</td><td>TD3 개량</td><td>Booster T1 <span class="tag t-mem">기억</span></td><td>공개(★0.5k)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2512.01996">Learning Sim-to-Real Humanoid Locomotion in 15 Minutes</a> (2025)</td><td><b>RTX 4090 한 장, 15분</b>에 강한 랜덤화 하 걷기 정책. 최소한의 보상</td><td>Isaac Sim / MJWarp (holosoma) <span class="tag t-mem">추정</span></td><td>FastSAC, FastTD3</td><td>G1, T1</td><td>holosoma ★1.7k <span class="tag t-mem">관계 추정</span></td><td><span class="tag t-ok">확인함</span></td></tr>
+
+<tr class="grp"><td colspan="7">F. 확산 / 생성 정책</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2508.08241">BeyondMimic</a> (2025)</td><td>(위 C) 저수준은 RL 트래킹, 확산은 "어떤 동작을 할지" 생성</td><td>Isaac Lab</td><td>확산 + PPO</td><td>G1</td><td>공개</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2610.18147">Walk Like This</a> (2026)</td><td>예시 걸음을 보고 확산으로 스타일 걸음 생성(가상 캐릭터)</td><td>—</td><td>확산</td><td>없음(캐릭터)</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+
+<tr class="grp"><td colspan="7">G. 기초모델 (Foundation / Behavior Model)</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2503.14734">GR00T N1</a> (2025)</td><td>NVIDIA 휴머노이드용 시각-언어-행동 기초모델. 걷기 저수준은 별도 RL 제어기</td><td>Isaac 계열</td><td>VLA(확산 행동 헤드)</td><td>GR-1, G1 등 <span class="tag t-mem">기억</span></td><td>가중치 공개</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2610.15833">P-BFM</a> 외 BFM 논문들 (2026)</td><td>비지도 RL로 "아무 명령이나 따르는" 행동 기초모델</td><td>—</td><td>비지도 RL</td><td>휴머노이드</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+
+<tr class="grp"><td colspan="7">H. 실물 데이터로 보정 · 미세조정</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2502.01143">ASAP</a> (2025)</td><td>(위 C) 실물 기록 → 델타 행동 모델 → 시뮬에서 재학습</td><td>Isaac</td><td>PPO</td><td>G1</td><td>공개</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td>실물에서 직접 RL 학습/미세조정</td><td>휴머노이드 걷기를 실물에서 처음부터 배우는 건 여전히 드묾. 이번 검색에서 대표 논문을 못 찾음</td><td>—</td><td>SAC 계열이 많음 <span class="tag t-mem">기억</span></td><td>—</td><td>—</td><td><span class="tag t-no">못 찾음</span></td></tr>
+
+<tr class="grp"><td colspan="7">I. sim-to-real 액추에이터 모델링</td></tr>
+<tr><td><a href="https://arxiv.org/abs/1901.08652">Learning agile and dynamic motor skills (Actuator Net)</a> (2019)</td><td>모터 입출력을 측정해 작은 신경망으로 흉내 → 시뮬에 끼움. 원조</td><td>RaiSim <span class="tag t-mem">기억</span></td><td>TRPO/PPO</td><td>ANYmal</td><td>—</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://github.com/Rhoban/bam">BAM (Rhoban)</a> (레포, 2024~)</td><td><b>저가 서보(STS3215 포함)의 마찰 모델을 식별</b>해 MuJoCo 파라미터로 내보냄</td><td>MuJoCo</td><td>식별 도구</td><td>Open Duck Mini</td><td>공개(★0.6k, Apache-2.0)</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2607.02205">Actuator Reality Shaping</a> (2026)</td><td>시뮬을 현실에 맞추는 대신, <b>실제 모터 제어기를 고쳐</b> 이상적 2차 응답처럼 행동하게</td><td>—</td><td>2자유도 제어기 + RL</td><td>고감속 서보, 7축 팔</td><td>—</td><td><span class="tag t-ok">확인함</span></td></tr>
+<tr><td><a href="https://arxiv.org/abs/2610.18991">Contact-UAN</a> (2026)</td><td>비지도 액추에이터 네트워크를 잔차 세계모델로</td><td>—</td><td>—</td><td>휴머노이드</td><td>—</td><td><span class="tag t-ok">확인함</span>(제목만)</td></tr>
+</table></div>
+
+<div class="two">
+<div class="card"><b>꼬마 서보 이족에 실제로 중요한 흐름</b>
+<ul>
+<li><b>모터 식별 + 지연 랜덤화</b> (BAM, ToddlerBot, SONIC-K1 사후학습) — 1순위</li>
+<li><b>참조 동작 모방 보상</b> (Disney BDX → Open Duck) — 걸음이 예뻐지고 빨리 수렴</li>
+<li><b>MuJoCo sim2sim 검증</b> (Humanoid-Gym 이후 표준)</li>
+<li>비대칭 Critic — 코드 몇 줄로 공짜 이득</li>
+<li>(선택) FastSAC/FastTD3 — 튜닝 반복을 빠르게</li>
+</ul></div>
+<div class="card"><b>지금은 과한 것</b>
+<ul>
+<li>대규모 모션 트래킹(GMT, SONIC, BeyondMimic) — 수천 개 사람 모션, 큰 로봇용</li>
+<li>세계모델(Dreamer, TD-MPC2) — 튜닝 어렵고 실물 걷기 사례 적음</li>
+<li>확산 정책·GR00T 같은 기초모델 — 걷기 저수준 제어 문제와 다른 층</li>
+<li>트랜스포머 정책 — 평지 걷기는 작은 MLP(+히스토리)로 충분</li>
+<li>실물 직접 RL — 서보 꼬마는 넘어질 때마다 부서짐</li>
+</ul></div>
+</div>
+
+<h2 id="s2r">5. sim-to-real 핵심 — 초보용 체크리스트</h2>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="sim-to-real 흐름 그림">
+  <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="svgarrow"/></marker></defs>
+  <rect x="10" y="20" width="160" height="80" rx="10" class="svgwarn"/>
+  <text x="90" y="52" text-anchor="middle" class="svgtext" font-size="15" font-weight="700">① 실물 측정</text>
+  <text x="90" y="76" text-anchor="middle" class="svgmuted" font-size="12">서보 계단응답·지연·유격</text>
+  <rect x="190" y="20" width="160" height="80" rx="10" class="svgbox2"/>
+  <text x="270" y="52" text-anchor="middle" class="svgtext" font-size="15" font-weight="700">② 모델 맞추기</text>
+  <text x="270" y="76" text-anchor="middle" class="svgmuted" font-size="12">MJCF 질량·kp·마찰(BAM)</text>
+  <rect x="370" y="20" width="160" height="80" rx="10" class="svgbox2"/>
+  <text x="450" y="52" text-anchor="middle" class="svgtext" font-size="15" font-weight="700">③ GPU 학습</text>
+  <text x="450" y="76" text-anchor="middle" class="svgmuted" font-size="12">PPO + 랜덤화 + 잡음</text>
+  <rect x="550" y="20" width="160" height="80" rx="10" class="svgbox2"/>
+  <text x="630" y="52" text-anchor="middle" class="svgtext" font-size="15" font-weight="700">④ sim2sim</text>
+  <text x="630" y="76" text-anchor="middle" class="svgmuted" font-size="12">CPU MuJoCo·실제 주기로</text>
+  <rect x="370" y="140" width="160" height="80" rx="10" class="svgbox"/>
+  <text x="450" y="172" text-anchor="middle" class="svgtext" font-size="15" font-weight="700">⑥ 실물 걷기</text>
+  <text x="450" y="196" text-anchor="middle" class="svgmuted" font-size="12">줄에 매달고 시작</text>
+  <rect x="550" y="140" width="160" height="80" rx="10" class="svgbox"/>
+  <text x="630" y="172" text-anchor="middle" class="svgtext" font-size="15" font-weight="700">⑤ 실물 공중 시험</text>
+  <text x="630" y="196" text-anchor="middle" class="svgmuted" font-size="12">발 떼고 관절 추종 비교</text>
+  <path d="M170 60 H190" class="svgline" marker-end="url(#ar2)"/>
+  <path d="M350 60 H370" class="svgline" marker-end="url(#ar2)"/>
+  <path d="M530 60 H550" class="svgline" marker-end="url(#ar2)"/>
+  <path d="M630 100 V140" class="svgline" marker-end="url(#ar2)"/>
+  <path d="M550 180 H530" class="svgline" marker-end="url(#ar2)"/>
+  <path d="M370 180 H90 V100" class="svgline" stroke-dasharray="6 5" marker-end="url(#ar2)"/>
+  <text x="230" y="172" text-anchor="middle" class="svgmuted" font-size="12">안 맞으면 기록 들고 ①로</text>
+</svg>
+<figcaption>그림 2. sim-to-real 흐름. 실패 원인의 대부분은 ①②(모터·지연)에서 나옵니다.</figcaption>
+</figure>
+
+<div class="two">
+<div class="card"><b>모터·지연 (가장 중요)</b>
+<ul class="check">
+<li>서보에 계단 명령을 주고 각도를 기록 → 지연·최대속도·오버슈트 측정 (STS3215는 BAM 식별값 재사용 가능)</li>
+<li>시뮬 액추에이터 = 실제 서보 내부 P게인과 같은 <b>위치 PD</b>로 (토크 직접 출력 X)</li>
+<li>행동 지연을 1~3 제어주기 무작위로 (버스 서보 12개 읽기/쓰기 시간 실측 후 그 범위를 덮게)</li>
+<li>유격: 관절 마찰(frictionloss)·armature 랜덤화 + 관절각 관측에 ±1~2° 잡음/오프셋 <span class="tag t-mem">추정 범위</span></li>
+<li>토크 한계(forcerange)를 실측 정지토크보다 낮게 → 정책이 과하게 쓰지 않게</li>
+<li>영점 보정 도구 만들기 (ToddlerBot이 강조한 부분)</li>
+</ul></div>
+<div class="card"><b>관측·주기·랜덤화</b>
+<ul class="check">
+<li>제어 50 Hz(정책) / 시뮬 물리 500 Hz~1 kHz가 흔한 조합 <span class="tag t-mem">기억</span></li>
+<li>관측: IMU 자세(중력 방향)·각속도, 관절각·속도, 직전 행동, 명령, 보행 위상(sin/cos)</li>
+<li>선속도는 실물에서 못 재니 <b>Actor 입력에서 빼고 Critic에만</b></li>
+<li>IMU 잡음·바이어스, 장착 기울기 ±2~3° 랜덤</li>
+<li>질량 ±10~20%, 무게중심 이동, 바닥 마찰 0.4~1.2, 밀기(push) <span class="tag t-mem">흔한 범위</span></li>
+<li>PD 게인 ±20% 랜덤 (SONIC-K1이 효과 확인)</li>
+</ul></div>
+<div class="card"><b>보상 설계 (짧게 시작)</b>
+<ul class="check">
+<li>명령 속도 추종(전후·좌우·회전) — 주 보상</li>
+<li>발 공중시간 / 보행 위상에 맞춘 발 접촉</li>
+<li>참조 동작 모방(Open Duck 방식) — 꼬마 로봇에 특히 유효</li>
+<li>벌점: 행동 변화율(떨림), 관절 가속도·토크, 몸통 기울기, 발 끌기, 관절 한계</li>
+<li>좌우 대칭: 거울 데이터 증강 또는 대칭 벌점</li>
+<li>"15분" 논문: 보상은 최소한으로가 더 잘 됨 <span class="tag t-ok">초록 확인</span></li>
+</ul></div>
+<div class="card"><b>배포</b>
+<ul class="check">
+<li>ONNX로 내보내 라즈베리파이 등에서 실행 (Open Duck 런타임 참고)</li>
+<li>실물 주기가 시뮬과 정확히 같은지 측정 (타이머 지터)</li>
+<li>처음엔 끈에 매달고, 서보 온도 감시 (STS 과열 주의)</li>
+<li>실물 로그를 남겨 시뮬 리플레이와 비교</li>
+</ul></div>
+</div>
+
+<h2 id="proj">6. 참고 프로젝트</h2>
+<div class="pics">
+<figure><img src="img/open_duck_mini.jpg" alt="Open Duck Mini v2 사진" loading="lazy"><figcaption>Open Duck Mini — 출처 인용: github.com/apirrone/Open_Duck_Mini README (Apache-2.0 레포)</figcaption></figure>
+<figure><img src="img/toddlerbot.jpg" alt="ToddlerBot 배너 사진" loading="lazy"><figcaption>ToddlerBot — 출처 인용: github.com/hshi74/toddlerbot docs 배너 (MIT 레포)</figcaption></figure>
+</div>
+<p class="scrollhint">← 표는 옆으로 밀어서 보세요 →</p>
+<div class="tbl"><table>
+<tr><th>프로젝트</th><th>툴</th><th>알고리즘</th><th>하드웨어</th><th>코드</th><th>우리와의 관련</th></tr>
+<tr><td>Open Duck Mini v2</td><td><b>MuJoCo Playground</b>(Open Duck Playground, 옛 JAX판) <span class="tag t-ok">확인함</span></td><td>PPO + Disney식 모방 보상 <span class="tag t-ok">확인함</span></td><td><b>Feetech STS3215</b>, 부품 $400 이하 <span class="tag t-ok">확인함</span></td><td>공개 ★4.7k (+런타임·참조동작 생성기)</td><td><b>1단계 최우선 참고</b>: 같은 서보, BAM 모터 파라미터 공개</td></tr>
+<tr><td>Disney BDX</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO + 애니메이션 모방</td><td>자체(고성능 액추에이터)</td><td>비공개</td><td>방법론 원조</td></tr>
+<tr><td>ToddlerBot (2.0)</td><td>MuJoCo MJX <span class="tag t-ok">확인함</span></td><td>PPO + 참조 동작, 확산 정책(조작)</td><td>Dynamixel 서보, 3D프린트 <span class="tag t-mem">기억</span></td><td>공개 MIT ★0.8k, pip 설치</td><td>꼬마 + 모터 식별·영점 도구가 모범</td></tr>
+<tr><td>Berkeley Humanoid Lite</td><td>Isaac Lab <span class="tag t-ok">확인함</span></td><td>PPO(rsl_rl) <span class="tag t-mem">기억</span></td><td>3D프린트 사이클로이드 감속 BLDC, $5k 이하</td><td>공개 ★2.0k</td><td><b>2단계 최우선 참고</b> (QDD형)</td></tr>
+<tr><td>Berkeley Humanoid</td><td>Isaac Lab</td><td>PPO</td><td>QDD 자체 제작</td><td>환경 공개 ★0.3k (2024 이후 정체)</td><td>2단계 참고</td></tr>
+<tr><td>Booster T1 (booster_gym)</td><td>Isaac Gym <span class="tag t-mem">기억</span></td><td>PPO</td><td>상용 휴머노이드</td><td>공개 ★0.3k</td><td>배포 코드 구조 참고</td></tr>
+<tr><td>Unitree G1 (unitree_rl_gym)</td><td>Isaac Gym + MuJoCo sim2sim</td><td>PPO</td><td>상용</td><td>공개 ★3.7k</td><td>학습→sim2sim→실물 3단 구성 참고</td></tr>
+<tr><td>mjlab 예제</td><td>MJWarp</td><td>PPO</td><td>G1 등</td><td>공개 ★3.4k</td><td>우리 MJCF를 넣을 그릇</td></tr>
+<tr><td>holosoma (Amazon FAR)</td><td>Isaac Sim / MJWarp</td><td>PPO, <b>FastSAC</b></td><td>G1, T1</td><td>공개 ★1.7k</td><td>빠른 오프폴리시 시도 시</td></tr>
+</table></div>
+
+<h2 id="rec">7. 추천 레시피</h2>
+<div class="two">
+<div class="card"><h3 style="margin-top:0">1단계 — STS3215급 서보 꼬마 이족</h3>
+<ol>
+<li><b>로봇 모델</b>: CAD → <code>onshape-to-robot</code> 등으로 MJCF. 질량은 슬라이서 추정값으로 덮어쓰기(Open Duck 방식).</li>
+<li><b>모터</b>: BAM의 <code>feetech_sts3215_7_4V</code> 식별값을 그대로 넣고 시작, 나중에 우리 서보로 재식별.</li>
+<li><b>툴</b>: <b>mjlab</b> (Isaac Lab과 같은 매니저 API → 기존 경험 재사용). 대안: Open Duck Playground를 그대로 포크(빠른 성공, 단 옛 JAX판).</li>
+<li><b>알고리즘</b>: PPO(rsl_rl) + 비대칭 Critic + 참조 동작 모방 보상 + 지연·게인·마찰 랜덤화.</li>
+<li><b>검증</b>: CPU MuJoCo sim2sim → 공중 시험 → 끈 매달고 걷기.</li>
+</ol>
+<p class="note"><b>어디서</b>: 5080 PC에 <b>WSL2 Ubuntu</b>(mjlab 학습은 Linux) 또는 이 4060 노트북. 이 노트북은 설치 금지 조건이 풀리면 mjlab(uv 가상환경, 수 GB)이 Isaac Sim보다 훨씬 가벼움.<br>
+<b>학습 시간(추정)</b>: 12관절 꼬마, 4096 env, 평지 → 5080에서 20~60분, 4060 8GB(2048 env)에서 1~2시간 <span class="tag t-mem">추정</span>. 참고로 G1이 4090에서 FastSAC 15분 <span class="tag t-ok">확인함</span>.</p>
+</div>
+<div class="card"><h3 style="margin-top:0">2단계 — 60~80 cm, QDD 다리</h3>
+<ol>
+<li><b>참고</b>: Berkeley Humanoid Lite (Isaac Lab, 3D프린트 감속 BLDC).</li>
+<li><b>툴</b>: 1단계의 mjlab 계속 <b>또는</b> Isaac Lab 3.0 (Windows 5080 네이티브, BHL 코드 그대로). 둘 다 rsl_rl이라 보상·관측 코드는 거의 옮겨짐.</li>
+<li><b>모터</b>: QDD는 서보보다 모델이 쉬움 — 토크 상수·마찰·전류 한계 측정 → 필요하면 액추에이터 넷(측정 데이터로 작은 MLP).</li>
+<li><b>알고리즘</b>: PPO 기본. 반복이 느리다 싶으면 FastSAC/FastTD3(holosoma·FastTD3 레포)로 비교.</li>
+<li><b>확장</b>: 걷기 안정되면 AMP/모션 모방으로 자연스러움, 험지는 teacher-student.</li>
+</ol>
+<p class="note"><b>학습 시간(추정)</b>: 평지 속도추종 5080에서 1~2시간, 험지·푸시 포함 3~6시간 <span class="tag t-mem">추정</span>. 16GB면 4096~8192 env 가능, 8GB는 2048~4096.</p>
+</div>
+</div>
+
+<div class="card">
+<b>Isaac Sim 계속 vs 갈아타기 — 판단</b>
+<ul>
+<li><b>갈아탈 이유(1단계)</b>: 같은 서보 선례(Open Duck)와 서보 모델 도구(BAM)가 MuJoCo 기반 · 설치 수 GB vs 수십 GB · 8GB 노트북에서도 무리 없음 · sim2sim 검증 엔진과 학습 엔진이 같아 차이 적음 · mjlab은 Isaac Lab API라 배울 것 적음.</li>
+<li><b>Isaac Lab 남을 이유</b>: Windows 네이티브(5080 그대로) · 이미 익숙 · 2단계 참고 레포(BHL, BeyondMimic)가 Isaac Lab · 3.0에서 Newton(=MuJoCo Warp) 백엔드도 선택 가능해 두 진영이 수렴 중.</li>
+<li><b>결론</b>: 1단계는 mjlab(+Open Duck 참고)으로 시작, 2단계에서 BHL 코드를 쓰고 싶으면 Isaac Lab 3.0으로 돌아가도 손해 없음. 로컬 Isaac Lab 2.3은 그대로 둬도 됨.</li>
+</ul>
+</div>
+
+<h2 id="unk">8. 확인 못 한 것 / 주의</h2>
+<div class="card"><ul>
+<li>시뮬레이터별 <b>실제 steps/s 수치</b>는 직접 재지 않음 — 표의 속도는 등급 추정.</li>
+<li>Open Duck Playground가 Playground 1.0(PyTorch/Warp)으로 옮겼는지는 미확인 — 최근 커밋 2025-08이라 <b>옛 JAX판</b>일 가능성 높음 <span class="tag t-mem">추정</span>.</li>
+<li>mjlab의 Windows 네이티브 학습 가능 여부 — 문서엔 "평가는 Windows(WSL)"까지만 봄.</li>
+<li>각 논문의 시뮬레이터·코드 공개 여부 중 <span class="tag t-mem">기억</span> 표시는 미검증. 특히 "15분" 논문 ↔ holosoma, SONIC ↔ GR00T-WholeBodyControl 관계는 추정.</li>
+<li>"실물에서 직접 RL" 대표 논문은 이번 arXiv 검색으로 못 찾음.</li>
+<li>ToddlerBot 서보 종류(Dynamixel)와 Disney BDX 학습 툴(Isaac Gym)은 기억.</li>
+<li>학습 시간은 전부 어림값. 서보 꼬마 학습 시간 공개 수치는 못 찾음.</li>
+</ul></div>
+
+<h2 id="refs">9. 참고 링크</h2>
+<div class="card"><b>툴 / 레포</b>
+<ul class="refs">
+<li><a href="https://github.com/isaac-sim/IsaacLab">isaac-sim/IsaacLab</a> — v3.0.0 (2026-10-20)</li>
+<li><a href="https://github.com/mujocolab/mjlab">mujocolab/mjlab</a> · <a href="https://mujocolab.github.io/mjlab/">문서</a></li>
+<li><a href="https://github.com/google-deepmind/mujoco_playground">google-deepmind/mujoco_playground</a> · <a href="https://playground.mujoco.org">playground.mujoco.org</a></li>
+<li><a href="https://github.com/google-deepmind/mujoco_warp">google-deepmind/mujoco_warp</a> · <a href="https://github.com/google-deepmind/mujoco">google-deepmind/mujoco</a></li>
+<li><a href="https://github.com/newton-physics/newton">newton-physics/newton</a> · <a href="https://github.com/Genesis-Embodied-AI/genesis-world">Genesis</a> · <a href="https://github.com/google/brax">google/brax</a></li>
+<li><a href="https://github.com/leggedrobotics/legged_gym">legged_gym</a> · <a href="https://github.com/roboterax/humanoid-gym">humanoid-gym</a> · <a href="https://github.com/leggedrobotics/rsl_rl">rsl_rl</a></li>
+<li><a href="https://github.com/unitreerobotics/unitree_rl_gym">unitree_rl_gym</a> · <a href="https://github.com/BoosterRobotics/booster_gym">booster_gym</a> · <a href="https://github.com/amazon-far/holosoma">holosoma</a></li>
+<li><a href="https://github.com/huggingface/lerobot">lerobot</a> · <a href="https://github.com/mani-skill/ManiSkill">ManiSkill</a></li>
+<li><a href="https://github.com/younggyoseo/FastTD3">FastTD3</a> · <a href="https://github.com/nicklashansen/tdmpc2">tdmpc2</a> · <a href="https://github.com/danijar/dreamerv3">dreamerv3</a> · <a href="https://github.com/xbpeng/MimicKit">MimicKit (AMP 등)</a></li>
+<li><a href="https://github.com/LeCAR-Lab/ASAP">ASAP</a> · <a href="https://github.com/HybridRobotics/whole_body_tracking">whole_body_tracking (BeyondMimic)</a> · <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">GR00T-WholeBodyControl</a></li>
+</ul>
+<b>꼬마·하드웨어 프로젝트</b>
+<ul class="refs">
+<li><a href="https://github.com/apirrone/Open_Duck_Mini">Open_Duck_Mini</a> · <a href="https://github.com/apirrone/Open_Duck_Playground">Open_Duck_Playground</a> · <a href="https://github.com/apirrone/Open_Duck_Mini/blob/v2/docs/sim2real.md">sim2real.md</a> · <a href="https://github.com/apirrone/Open_Duck_reference_motion_generator">참조 동작 생성기</a> · <a href="https://github.com/apirrone/Open_Duck_Mini_Runtime">런타임</a></li>
+<li><a href="https://github.com/Rhoban/bam">Rhoban/bam</a> (서보 식별, <code>params/feetech_sts3215_7_4V</code>)</li>
+<li><a href="https://github.com/hshi74/toddlerbot">toddlerbot</a> · <a href="https://toddlerbot.github.io/">사이트</a></li>
+<li><a href="https://github.com/HybridRobotics/berkeley-humanoid-lite">berkeley-humanoid-lite</a> · <a href="https://github.com/HybridRobotics/isaac_berkeley_humanoid">isaac_berkeley_humanoid</a></li>
+</ul>
+<b>논문 (arXiv)</b>
+<ul class="refs">
+<li>2502.08844 MuJoCo Playground · 2601.22074 mjlab · 2404.05695 Humanoid-Gym · 2506.15132 Booster Gym</li>
+<li>2502.00893 ToddlerBot · 2504.17249 Berkeley Humanoid Lite · 2407.21781 Berkeley Humanoid · 2501.05204 Disney BDX</li>
+<li>2505.22642 FastTD3 · 2512.01996 Humanoid Locomotion in 15 Minutes · 2310.16828 TD-MPC2</li>
+<li>2303.03381 Real-World Humanoid Locomotion · 2402.19469 Next Token Prediction · 2410.03654 Challenging Terrain</li>
+<li>2406.10454 HumanPlus · 2406.08858 OmniH2O · 2412.13196 ExBody2 · 2502.01143 ASAP · 2506.14770 GMT · 2508.08241 BeyondMimic · 2511.07820 SONIC · 2610.39327 SONIC-K1</li>
+<li>2503.14734 GR00T N1 · 2610.15833 P-BFM · 2505.18780 DreamPolicy · 2502.16230 World Model Reconstruction · 2408.14472 Denoising World Model</li>
+<li>1901.08652 Actuator Net · 2607.02205 Actuator Reality Shaping · 2610.18991 Contact-UAN · 2610.11505 DAMP · 2605.18611 State-Dependent AMP · 2610.18147 Walk Like This</li>
+</ul>
+<p class="note">모든 arXiv 링크 형식: <code>https://arxiv.org/abs/번호</code>. 조사 방법: arXiv API, GitHub API, 공식 README·문서 직접 조회(웹 검색 엔진 미사용). 2026-11-16.</p>
+</div>
+
+</div>
+</body>
+</html>
