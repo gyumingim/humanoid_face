@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모터 감속기 생성기</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>드론 모터 + 감속기 생성기</h1>
+    <div class="sub">휴머노이드 관절용 · BLDC 아웃러너 + 3D프린트 유성기어 + FOC + 자석 엔코더 · 숫자 넣으면 설계·3D·STL</div>
+  </div>
+  <div class="sp"></div>
+  <button id="themeBtn" type="button">화면 밝기</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="gear" class="on" type="button">① 유성 감속기</button>
+  <button data-tab="brg" type="button">② 프린트 베어링 단독</button>
+  <button data-tab="gbrg" type="button">③ 기어 베어링 (학습용)</button>
+</nav>
+
+<main>
+<!-- ================= 왼쪽: 입력 ================= -->
+<div>
+  <form id="fGear" class="form" autocomplete="off" onsubmit="return false">
+    <div class="card">
+      <h2>1. 모터</h2>
+      <div class="row wide"><select id="preset"></select></div>
+      <div class="hint">프리셋 치수·나사 위치는 <b>추정</b>입니다. 실제 모터를 자로 재서 고치세요.</div>
+      <div class="row"><label>바깥지름 (mm)</label><input data-k="motor.od" type="number" step="0.1"></div>
+      <div class="row"><label>높이 (mm)</label><input data-k="motor.h" type="number" step="0.1"></div>
+      <div class="row"><label>축 지름 (mm)</label><input data-k="motor.shaft" type="number" step="0.1"></div>
+      <h3>바닥(고정자) 고정나사</h3>
+      <div class="row"><label>나사 원 지름 (mm)</label><input data-k="motor.baseBC" type="number" step="0.1"></div>
+      <div class="row"><label>개수</label><input data-k="motor.baseN" type="number" min="2" max="8"></div>
+      <div class="row"><label>나사 크기 M</label><select data-k="motor.baseM"><option>2</option><option>2.5</option><option>3</option><option>4</option></select></div>
+      <h3>윗면(로터) 나사 — 선기어 붙이는 곳</h3>
+      <div class="row"><label>나사 원 지름 (mm)</label><input data-k="motor.rotorBC" type="number" step="0.1"></div>
+      <div class="row"><label>개수</label><input data-k="motor.rotorN" type="number" min="2" max="8"></div>
+      <div class="row"><label>나사 크기 M</label><select data-k="motor.rotorM"><option>2</option><option>2.5</option><option>3</option></select></div>
+      <h3>전기</h3>
+      <div class="row"><label>KV (rpm/V)</label><input data-k="motor.kv" type="number" step="1"></div>
+      <div class="row"><label>연속 전류 (A)<small>발열로 계속 버티는 값</small></label><input data-k="motor.icont" type="number" step="0.5"></div>
+      <div class="row"><label>피크 전류 (A)<small>잠깐(1~2초)</small></label><input data-k="motor.ipeak" type="number" step="0.5"></div>
+      <div class="row"><label>모터 무게 (g)</label><input data-k="motor.weight" type="number" step="1"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 목표</h2>
+      <div class="row"><label>관절 종류</label><select data-k="joint" id="jointSel"><option value="other">기타 관절 (6~9:1)</option><option value="knee">무릎·고관절 피치 (12~15:1)</option></select></div>
+      <div class="row wide seg">
+        <label><input type="radio" name="tm" data-k="targetMode" value="ratio"> 감속비로</label>
+        <label><input type="radio" name="tm" data-k="targetMode" value="torque"> 토크+속도로 추천</label>
+      </div>
+      <div class="row" id="rowRatio"><label>목표 감속비 (:1)</label><input data-k="ratio" type="number" step="0.1" min="3" max="25"></div>
+      <div class="row tmT"><label>필요 관절 토크 (N·m, 피크)</label><input data-k="reqTorque" type="number" step="0.5"></div>
+      <div class="row tmT"><label>원하는 관절 속도 (rpm)<small>1 rpm = 6 °/s</small></label><input data-k="reqSpeed" type="number" step="5"></div>
+      <div class="row"><label>전원 전압 (V)</label><input data-k="V" type="number" step="1"></div>
+      <div class="row"><label>기어 효율</label><input data-k="eff" type="number" step="0.01" min="0.5" max="1"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. 기어</h2>
+      <div class="row"><label>모듈 m (mm)<small>이 크기. 힘 받는 관절 1.5 권장 (0.6~2)</small></label><input data-k="m" type="number" step="0.05" min="0.6" max="2"></div>
+      <div class="row"><label>기어 두께 (mm)<small>두꺼울수록 튼튼</small></label><input data-k="T" type="number" step="0.5" min="4" max="40"></div>
+      <div class="row"><label>유성기어 개수</label><select data-k="N"><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="row"><label>재질</label><select data-k="material" id="matSel"></select></div>
+      <div class="hint" id="matNote"></div>
+      <div class="row"><label>선기어를 금속으로 (구매/가공)<small>가장 약한 부품. 프린트 STL은 시험용</small></label><input data-k="sunMetal" type="checkbox"></div>
+      <div class="row"><label>선기어 고정 방식</label><select data-k="sunMount"><option value="rotor">로터 볼트 (아웃러너 윗면)</option><option value="shaft">모터 축 구멍</option></select></div>
+    </div>
+
+    <div class="card">
+      <h2>4. 베어링</h2>
+      <div class="row"><label>유성기어 베어링</label><select data-k="planetBrg"><option value="std">표준 베어링 구매 (권장)</option><option value="bushing">강철 핀 + 미끄럼 부싱</option><option value="printed">프린트 베어링 (가벼운 하중·시험용)</option></select></div>
+      <div class="row"><label>출력 베어링</label><select data-k="outBrg"><option value="std">표준 68xx/67xx 구매 (권장)</option><option value="printed">프린트 베어링 (가벼운 하중·시험용)</option></select></div>
+      <div class="row"><label>관절 반경 하중 (N)<small>무릎 ≈ 200~300 (추정)</small></label><input data-k="radialLoad" type="number" step="10"></div>
+      <div id="printedOpts">
+        <h3>프린트 베어링 설정</h3>
+        <div class="row"><label>구름체</label><select data-k="printed.kind"><option value="ball">볼</option><option value="roller">롤러 (시판 강철 핀)</option></select></div>
+        <div class="row pBall"><label>볼 종류</label><select data-k="printed.ballSource"><option value="printed">프린트 공 (반구 2개 + 핀)</option><option value="bb">6mm 에어소프트 BB (싸고 더 둥긂)</option><option value="steel">강구 (가장 튼튼)</option></select></div>
+        <div class="row pBall"><label>볼 지름 (mm)</label><input data-k="printed.Db" type="number" step="0.5" min="3" max="12"></div>
+        <div class="row pBall"><label>홈 모양</label><select data-k="printed.groove"><option value="V">V홈 (프린트 쉬움)</option><option value="circle">둥근 홈</option></select></div>
+        <div class="row pBall"><label>케이지 넣기</label><input data-k="printed.cage" type="checkbox"></div>
+        <div class="row pBall"><label>볼 넣는 방법</label><select data-k="printed.assembly"><option value="split">레이스 반쪽 둘 (붙이기)</option><option value="slot">한 덩어리 + 채움 홈</option></select></div>
+        <div class="row pRoll"><label>강철 핀 지름 (mm)</label><select data-k="printed.rollerD"><option>1.5</option><option>2</option><option>2.5</option><option>3</option><option>4</option></select></div>
+        <div class="row pRoll"><label>핀 길이 (mm)</label><input data-k="printed.rollerL" type="number" step="0.5"></div>
+        <div class="row"><label>반경 틈 (mm)<small>P1S 기준 0.2</small></label><input data-k="printed.c" type="number" step="0.05"></div>
+        <div class="row pHemi"><label>반구 연결 핀 지름 (mm)<small>1.75 = 필라멘트</small></label><input data-k="printed.pinD" type="number" step="0.05"></div>
+        <div class="row pHemi"><label>핀 구멍 여유 (mm)</label><input data-k="printed.holeClr" type="number" step="0.05"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5. 프린터 공차 <span class="est">P1S 0.4노즐 기준</span></h2>
+      <div class="row"><label>맞물림 틈 (mm)<small>기어 이 사이 여유</small></label><input data-k="backlash" type="number" step="0.05"></div>
+      <div class="row"><label>베어링 자리 + (mm)</label><input data-k="tolBearing" type="number" step="0.01"></div>
+      <div class="row"><label>축·나사 구멍 + (mm)</label><input data-k="tolShaft" type="number" step="0.01"></div>
+      <div class="ctrl"><button type="button" class="btn ghost sm" id="resetBtn">기본값으로</button></div>
+    </div>
+  </form>
+
+  <form id="fBrg" class="form hide" autocomplete="off" onsubmit="return false">
+    <div class="card">
+      <h2>프린트 베어링 단독 생성</h2>
+      <div class="hint">가벼운 하중·시험용. 힘 받는 관절에는 표준 베어링을 쓰세요.</div>
+      <div class="row"><label>안지름 ID (mm)</label><input data-b="ID" type="number" step="0.5" value="20"></div>
+      <div class="row"><label>바깥지름 OD (mm)<small>0 = 자동(최소)</small></label><input data-b="OD" type="number" step="0.5" value="0"></div>
+      <div class="row"><label>폭 W (mm)<small>0 = 자동</small></label><input data-b="W" type="number" step="0.5" value="0"></div>
+      <div class="row"><label>구름체</label><select data-b="kind"><option value="ball">볼</option><option value="roller">롤러 (강철 핀)</option></select></div>
+      <div class="row bBall"><label>볼 종류</label><select data-b="ballSource"><option value="printed">프린트 공 (반구+핀)</option><option value="bb">6mm BB</option><option value="steel">강구</option></select></div>
+      <div class="row"><label>볼/핀 지름 (mm)</label><input data-b="Db" type="number" step="0.5" value="6"></div>
+      <div class="row bRoll"><label>핀 길이 (mm)</label><input data-b="Lr" type="number" step="0.5" value="6"></div>
+      <div class="row"><label>개수<small>0 = 최대</small></label><input data-b="n" type="number" step="1" value="0"></div>
+      <div class="row"><label>반경 틈 (mm)</label><input data-b="c" type="number" step="0.05" value="0.2"></div>
+      <div class="row bBall"><label>홈 모양</label><select data-b="groove"><option value="V">V홈</option><option value="circle">둥근 홈</option></select></div>
+      <div class="row bBall"><label>케이지</label><input data-b="cage" type="checkbox"></div>
+      <div class="row bBall"><label>볼 넣는 방법</label><select data-b="assembly"><option value="split">반쪽 둘</option><option value="slot">채움 홈</option></select></div>
+      <div class="row bHemi"><label>반구 핀 지름 (mm)</label><input data-b="pinD" type="number" step="0.05" value="1.75"></div>
+      <div class="row bHemi"><label>핀 구멍 여유 (mm)</label><input data-b="holeClr" type="number" step="0.05" value="0.15"></div>
+    </div>
+  </form>
+
+  <form id="fGbrg" class="form hide" autocomplete="off" onsubmit="return false">
+    <div class="card">
+      <h2>기어 베어링 (프린트-인-플레이스)</h2>
+      <div class="hint">선·유성·링이 한 번에 맞물린 채 출력되는 헤링본 기어 베어링. 출력하고 손으로 비틀어 풀면 돌아감. 유성기어 원리 익히기·공차 시험용.</div>
+      <div class="row"><label>바깥지름 (mm)</label><input data-g="OD" type="number" step="1" value="50"></div>
+      <div class="row"><label>가운데 구멍 (mm)</label><input data-g="ID" type="number" step="0.5" value="8"></div>
+      <div class="row"><label>두께 (mm)</label><input data-g="W" type="number" step="0.5" value="12"></div>
+      <div class="row"><label>유성 개수</label><select data-g="N"><option>4</option><option selected>5</option><option>6</option></select></div>
+      <div class="row"><label>맞물림 틈 (mm)<small>한 번에 출력은 0.4~0.6</small></label><input data-g="backlash" type="number" step="0.05" value="0.5"></div>
+      <div class="row"><label>나선각 (°)</label><input data-g="helix" type="number" step="5" value="30"></div>
+    </div>
+  </form>
+</div>
+
+<!-- ================= 오른쪽: 결과 ================= -->
+<div>
+  <div class="card" id="resCard">
+    <h2 id="resTitle">설계 결과</h2>
+    <div class="tiles" id="tiles"></div>
+    <ul class="msgs" id="msgs"></ul>
+  </div>
+
+  <div class="card">
+    <h2>3D 미리보기</h2>
+    <div id="view"><div class="ov" id="ov">마우스: 왼쪽 끌기=회전, 휠=확대, 오른쪽 끌기=이동</div></div>
+    <div class="ctrl">
+      <label>분해도 <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+      <label><input type="checkbox" id="cutaway"> 반 잘라 보기</label>
+      <button type="button" class="btn ghost sm" id="fitBtn">시점 맞추기</button>
+      <button type="button" class="btn sm" id="zipBtn">전체 STL (ZIP)</button>
+    </div>
+    <div class="tbl-wrap"><table class="parts"><thead><tr><th>보기</th><th>부품</th><th>개수</th><th>출력 방법</th><th>STL</th></tr></thead><tbody id="partsBody"></tbody></table></div>
+    <div class="hint">STL 단위 mm, 출력 방향으로 눕혀 저장. 층을 쌓아 만든 부품은 겹친 몸체가 여럿일 수 있음 — 슬라이서가 자동으로 합침.</div>
+  </div>
+
+  <div class="card" id="detailCard">
+    <div id="detail"></div>
+  </div>
+
+  <div class="card explain" id="explain">
+    <h2>처음이면 읽어 보세요</h2>
+    <div class="svgwrap">
+      <div>
+        <svg viewBox="0 0 260 260" role="img" aria-label="유성기어 구조 그림">
+          <circle cx="130" cy="130" r="118" fill="none" stroke="#2f6fc6" stroke-width="14" opacity=".85"/>
+          <circle cx="130" cy="130" r="64" fill="none" stroke="#8a63c9" stroke-width="5" stroke-dasharray="6 5"/>
+          <circle cx="130" cy="130" r="30" fill="#e08a2e"/>
+          <g fill="#3aa55d">
+            <circle cx="130" cy="66" r="34"/><circle cx="185.4" cy="162" r="34"/><circle cx="74.6" cy="162" r="34"/>
+          </g>
+          <g fill="#8a63c9"><circle cx="130" cy="66" r="5"/><circle cx="185.4" cy="162" r="5"/><circle cx="74.6" cy="162" r="5"/></g>
+          <text x="130" y="135" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">선</text>
+          <text x="130" y="52" text-anchor="middle" font-size="12" fill="#fff">유성</text>
+          <text x="130" y="16" text-anchor="middle" font-size="12" fill="currentColor">링 (고정)</text>
+          <text x="214" y="112" font-size="11" fill="#8a63c9">캐리어</text>
+        </svg>
+      </div>
+      <div>
+        <p><b>유성기어</b>는 해와 행성처럼 생겼어요. 가운데 <b style="color:#e08a2e">선기어</b>(모터가 돌림), 둘레의 <b style="color:#3aa55d">유성기어</b> 3~5개, 바깥의 이빨이 안쪽에 난 <b style="color:#2f6fc6">링기어</b>(하우징에 고정), 유성기어들의 축을 잡고 있는 <b style="color:#8a63c9">캐리어</b>(출력)가 있어요.</p>
+        <p>링이 고정되면 캐리어는 선기어보다 <b>1 + 링 잇수 ÷ 선 잇수</b> 배 느리게 돌아요. 이게 감속비예요.</p>
+      </div>
+    </div>
+    <h3>감속비가 바꾸는 것</h3>
+    <ul>
+      <li>감속비 8이면 <b>토크(힘)는 약 8배</b>(효율 90% 빼고), <b>속도는 1/8</b>.</li>
+      <li>모터 토크 ≈ 8.27 ÷ KV × 전류 (N·m). KV가 낮을수록 같은 전류로 힘이 셈.</li>
+      <li>모터 쪽 관성(무게감)은 <b>감속비²</b>배로 커져서 출력에서 느껴져요. 20:1을 넘으면 넘어질 때 충격을 못 흘려요.</li>
+    </ul>
+    <h3>왜 다리에 저감속(6~9:1, 무릎 12~15:1)이 좋을까</h3>
+    <ul>
+      <li><b>역구동</b>: 출력 쪽에서 손으로 밀면 모터가 같이 돌아요 → 착지 충격을 모터 전류로 느끼고 부드럽게 받을 수 있음(힘 센서 없이도).</li>
+      <li><b>충격</b>: 감속비가 크면 충격이 기어 이에 그대로 걸려 부러지기 쉬워요.</li>
+      <li>1단 유성은 대략 3~10:1이 편하고, 12:1 이상은 링이 커지므로 2단이 맞아요(다음 버전).</li>
+    </ul>
+    <h3>출력 팁 (P1S)</h3>
+    <ul>
+      <li>기어는 <b>눕혀서</b>(이가 위아래로 서게), 레이어 0.12~0.16mm, 벽 4겹 이상, 인필 40% 이상.</li>
+      <li>재질: 시험은 PLA/PLA+. <b>PETG는 기어로 쓰면 빨리 닳아요.</b> 무릎처럼 힘 받는 곳은 <b>PA/PA-CF</b>(경화 노즐 필요) 또는 PLA+에 그리스.</li>
+      <li>가장 약한 건 <b>선기어</b>(잇수가 적고 모든 힘이 지나감). 금속 선기어를 사거나, 기어 두께를 늘리세요.</li>
+      <li>프린트 기어 현실 한계(추정): 출력 연속 10~15 N·m, 피크 25~30 N·m. FOC 드라이버에서 전류 제한을 꼭 거세요.</li>
+      <li>출력 후 맞물림이 빡빡하면 맞물림 틈을 0.05씩 늘려 다시 생성.</li>
+    </ul>
+    <h3>조립 순서</h3>
+    <ol>
+      <li>모터 컵 윗면 6곳, 출력 허브에 열압입 인서트를 인두로 박기.</li>
+      <li>모터를 컵 바닥에 나사로 고정(나사가 코일에 닿지 않게 길이 확인). 축 아래 끝에 엔코더 자석 접착.</li>
+      <li>(로터 볼트 방식) 로터 어댑터를 로터에 볼트로 고정 → 선기어를 육각에 끼움.</li>
+      <li>캐리어 아래에 유성 핀 볼트를 아래에서 끼우고, 유성기어(베어링 끼운 것)를 핀에 꽂고, 스페이서를 올림.</li>
+      <li>캐리어 위를 덮고 육각 홈에 너트 → 볼트 조임. 손으로 돌려 걸림 확인.</li>
+      <li>링기어를 컵 위에 얹으며 유성기어와 맞물리게 돌려 넣기 → 출력 베어링을 덮개에 눌러 끼우고 허브에 씌움 → 하우징 볼트 6개.</li>
+      <li>그리스 바르고, 처음엔 전류를 낮게 걸어 시험.</li>
+    </ol>
+    <h3>엔코더 메모</h3>
+    <ul>
+      <li>모터 축 끝 자석(지름방향 착자 Ø6×2.5) + AS5047P 또는 MT6701 보드를 1~2mm 떨어뜨려 컵 바닥 밑에(M2 구멍 2개, 간격 18mm — 보드에 맞게 확인).</li>
+      <li><b>모터 쪽 엔코더만으로는 전원 켤 때 관절 각도를 모릅니다</b>(감속비만큼 여러 바퀴 중 어디인지 모름). 출력 쪽에 두 번째 절대 엔코더를 달거나, 끝까지 천천히 밀어 기계 멈춤으로 원점을 잡으세요(호밍).</li>
+    </ul>
+    <h3 id="ballNote">프린트 베어링 솔직한 이야기</h3>
+    <ul>
+      <li>프린트 공(반구 2개 + 핀)은 극 근처에 <b>층 계단</b>, 적도에 <b>접착 이음매</b>, 핀 구멍이 남아 둥글기 오차가 0.1~0.3mm쯤 됩니다 → 강구보다 거칠고 마찰·마모가 큼.</li>
+      <li>플라스틱 공은 점접촉이라 <b>공 하나당 약 10~15N</b>에서 찌그러지기 시작해요(추정). 무릎은 200~300N이 걸리므로 <b>가벼운 하중·시험용</b>으로만.</li>
+      <li>그래도 만든다면: 반구는 0.08~0.1mm 레이어, 납작면 아래, 이음매는 레이스 홈과 닿지 않는 방향으로, 살짝 사포질, 그리스 듬뿍 (PLA는 아세톤 매끈하게 하기 안 됨).</li>
+      <li>같은 프린트 레이스에 <b>6mm 에어소프트 BB</b>나 <b>강구</b>를 넣는 게 더 싸고 둥글어서 많이 쓰는 방법이에요. 강철 핀을 롤러로 쓰는 롤러 베어링은 선접촉이라 더 버팁니다.</li>
+    </ul>
+  </div>
+
+  <div class="card next">
+    <b>다음 버전 예정:</b> 사이클로이드 감속기(효율 약 0.6~0.8), 2단 유성 (12~15:1 무릎용)
+  </div>
+</div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

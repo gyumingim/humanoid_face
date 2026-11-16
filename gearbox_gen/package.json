@@ -1,0 +1,1 @@
+{ "name": "gearbox-gen", "private": true, "type": "module", "description": "브라우저/노드 공용 감속기 생성기 (의존성 없음, npm install 불필요)" }
