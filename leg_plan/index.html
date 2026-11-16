@@ -1,0 +1,283 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다리 모터 계획</title><style>
+:root{--bg:#f4f6fa;--card:#fff;--fg:#1d2433;--mut:#5c667a;--line:#dde3ee;--acc:#1f5fbf;--accbg:#e8f0fc;--ok:#127a3d;--warn:#a65b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12161e;--card:#1b212c;--fg:#e6eaf2;--mut:#a3adc0;--line:#2e3646;--acc:#7fb0ff;--accbg:#1f2b40;--ok:#5fd08e;--warn:#ffb562}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:hidden}
+header{background:var(--acc);color:#fff;padding:18px 16px}header h1{margin:0;font-size:1.35rem}header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+main{max-width:980px;margin:0 auto;padding:0 16px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}nav a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:21px;background:var(--card);border:1px solid var(--line);color:var(--acc);text-decoration:none}
+h2{font-size:1.25rem;margin:28px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--acc)}h3{font-size:1.05rem;margin:18px 0 6px}
+.box{background:var(--accbg);border:2px solid var(--acc);border-radius:12px;padding:14px 16px;margin:16px 0}
+.box h2{border:0;margin:0 0 8px;padding:0}.box ul{padding-left:20px;margin:6px 0}.box li{margin:6px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--accbg);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ph{background:#fff;display:flex;align-items:center;justify-content:center;height:170px}.ph img{max-width:100%;max-height:170px;object-fit:contain}
+.noimg{color:#888;font-size:15px}.bd{padding:10px 14px 14px}.bd h4{margin:0 0 4px;font-size:1rem}.bd p{margin:3px 0}
+.small{font-size:15px}.muted{color:var(--mut)}.price b{color:var(--acc)}
+img{max-width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;margin-top:8px;border-radius:8px;background:var(--acc);color:#fff!important;text-decoration:none}
+a{color:var(--acc)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.steps{counter-reset:s}.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+</style></head><body>
+<header><h1>휴머노이드 다리 모터, 어떻게 가장 싸게 살까</h1><p>2026-11-16 조사 · 국내 가격(디바이스마트·알시뱅크) + 알리익스프레스 목록가 · 모터 무게를 로봇 무게에 넣어 다시 계산</p></header>
+<main>
+<div class="box"><h2>결론 먼저</h2>
+<ul>
+<li><b>S (40 cm 꼬마)</b>: Feetech/Waveshare ST3215 ×12 → <b>266,590원</b>, 다리 1.0 kg (로봇 1.6 kg)<br><span class="small muted">국내에서 살 수 있는 것만 쓰면: Hiwonder LX-824HV ×10 + Hiwonder LX-224HV ×2 → <b>363,000원</b>, 다리 1.0 kg (로봇 1.6 kg)</span></li>
+<li><b>M (75 cm)</b>: RobStride 01 ×4 + CubeMars AK45-36 V3 ×2 + RobStride 00 ×2 + Damiao DM-J4310-2EC ×2 → <b>2,812,480원</b>, 다리 4.4 kg (로봇 7.4 kg)<br><span class="small muted">직구 목록가로 사면: RobStride 06 ×6 + RobStride 00 ×4 → <b>1,964,302원</b>, 다리 6.0 kg (로봇 9.0 kg)</span></li>
+<li><b>L (120 cm)</b>: Damiao DM-J4340P-2EC ×4 + RobStride 04 ×6 + RobStride 03 ×2 → <b>5,465,900원</b>, 다리 14.7 kg (로봇 22.7 kg)<br><span class="small muted">직구 목록가로 사면: RobStride 06 ×4 + RobStride 04 ×6 + RobStride 03 ×2 → <b>3,693,370원</b>, 다리 15.8 kg (로봇 23.8 kg)</span></li>
+<li><b>자작 QDD(드론·롤러 모터 + 프린트 감속기)는 추천하지 않습니다.</b> M에서 국내가로는 자작: 모터뱅크 BL5283 + 프린트 15:1 ×8 + RobStride 00 ×2 → <b>2,671,420원</b>, 다리 9.7 kg (로봇 12.7 kg) 로 완제품보다 141,060원 싸지만, 로봇이 5.3 kg 무거워지고 관절 8개를 직접 만들어야 합니다(첫 관절에 1~2달). 직구 완제품(1,964,302원)이 더 쌉니다. L에서는 자작 관절이 무릎 힘을 못 냅니다.</li>
+</ul>
+<h3>지금 살 것 (1단계, 걷기 배우기)</h3>
+<p>Feetech STS3215(12V, 30kg·cm) <b>14개</b>(12개 + 예비 2) + 서보 드라이버 보드 1개(8,910원, 11-16 조회 가격). 직구 목록가 가운데 값으로 약 <b>434,510원</b> (목록 범위 개당 20,981원~46,100원). 계산상으로는 더 싼 7.4V판(19kg·cm)도 되지만 무릎 순간 힘 여유가 15%뿐입니다. 개당 약 1만 원 더 주고 12V판을 사면 여유가 약 80%로 늘어납니다. 디바이스마트에는 이 서보가 없어 직구(알리)로만 확인됐습니다. 이 서보는 로봇팔 탄창용으로 이미 계획한 ST3215와 같은 통신이라 코드도 같이 씁니다.</p>
+<p class="small warn">알리 가격은 검색 목록에 나온 "가장 싼 옵션" 값입니다. 옵션(7.4V/12V, 기어비, 브래킷 포함)마다 값이 달라서 장바구니에 넣기 전에 옵션 이름에 <b>12V · 30KG(C018)</b>이 있는지 꼭 확인하세요. 배송비 별도, 150달러 넘으면 관세·부가세가 붙을 수 있습니다.</p>
+</div>
+<nav><a href="#how">계산 방법</a><a href="#S">S 40cm</a><a href="#M">M 75cm</a><a href="#L">L 120cm</a><a href="#stages">단계별 구매</a><a href="#cands">후보 전체</a><a href="#unk">확인 못 한 것</a></nav>
+
+<section id="how"><h2>계산 방법 (쉽게)</h2>
+<ul>
+<li>로봇 무게 = 몸통(가정값) + 다리 틀 + <b>모터 무게 전부</b>. 모터를 고르면 무게가 바뀌니, 필요한 힘을 다시 계산하고 모터를 다시 고르기를 바뀌지 않을 때까지 되풀이했습니다.</li>
+<li><b>무릎</b>: 한 발로 서서 무릎을 45° 굽혀 버티는 힘 = "계속" 힘. 60° 굽힌 상태의 2배 = "순간" 힘(걷다가 발 디딤·착지).</li>
+<li><b>고관절 피치</b> = 무릎의 70~80%. <b>고관절 롤</b> = 로봇무게 × 고관절 간격 절반(계속 0.7배, 순간 2배). <b>고관절 요</b> = 무릎의 15~30%. <b>발목</b> = 로봇무게 × 발 길이(폭)의 20%(계속) / 50%(순간).</li>
+<li>모터가 낼 수 있는 힘은 깎아서 봤습니다. 완제품: 계속 = <b>정격 × 0.6</b>(출력물 속에서 열이 덜 빠짐), 순간 = 피크 × 0.7. 버스 서보: 계속 = 정지토크 × 0.3, 순간 = 정지토크 × 0.7. 자작: 프린트 감속기 한계(계속 12, 순간 27 N·m)도 넘지 않게.</li>
+<li>자작 관절값 = 모터 + XDrive V3.6 반 개(2축 보드로 추정, 74,800원) + AS5047P 엔코더 35,500원 + 베어링·볼트·필라멘트 3만 원(어림). 드라이버 가격은 foc 조사(11-16) 값입니다. ODrive Micro(158,100원)를 쓰면 관절마다 약 8만 원 더 듭니다.</li>
+<li>총액 = 모터 + PC와 잇는 통신 어댑터(큰 로봇은 다리마다 하나씩). <b>배터리·전원·배선·몸체 재료·예비품은 빠져 있습니다.</b></li>
+<li>한 회사 모터만 쓰면 통신 방식이 하나라 초보에게 쉽습니다. 섞는 조합도 같이 계산했습니다. <b>M 국내 최저 조합은 4가지 모터(CubeMars·Damiao·RobStride 2종)를 섞어서 통신 방식이 3가지</b>가 됩니다. 한 회사로만 하면 CubeMars AK45-36 10개(308만 원, 24V 하나)가 가장 단순하지만 36:1이라 넘어질 때 기어 충격이 크고 느립니다(정격 40 rpm).</li>
+</ul></section>
+<section id="S"><h2>S · 키 40 cm 꼬마 이족</h2>
+<p class="small">가정: 허벅지 8.5 cm · 정강이 8.5 cm · 발 10×6 cm · 고관절 간격의 절반 3.5 cm. 몸통(틀·3S 1000mAh 배터리·ESP32/라즈베리파이 제로·IMU) 0.6 kg, 다리 틀·발 0.3 kg, 팔 없음.</p>
+<h3>가장 싼 조합 (직구 목록가)</h3>
+<p>Feetech/Waveshare ST3215 ×12 → <b>266,590원</b>, 다리 1.0 kg (로봇 1.6 kg)</p><div class="tw"><table><tr><th>품목</th><th>관절</th><th>수량</th><th>단가</th><th>합</th></tr><tr><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>고관절 요(비틀기), 고관절 롤(옆으로), 고관절 피치(앞뒤), 무릎, 발목 피치, 발목 롤</td><td>12개</td><td>21,235원</td><td>254,820원</td></tr><tr><td>Seeed XIAO용 버스 서보 드라이버 보드(5~12V, ST/SC)</td><td>PC↔모터 통신</td><td>1개</td><td>11,770원</td><td>11,770원</td></tr></table></div>
+<h3>관절별 필요한 힘 (모터 무게 넣고 1번 다시 계산한 값, N·m)</h3>
+<div class="tw"><table><tr><th>관절</th><th>계속</th><th>순간</th><th>고른 모터</th><th>모터가 낼 수 있는 계속/순간</th></tr><tr><td>고관절 요(비틀기)</td><td>0.07</td><td>0.35</td><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>0.57 / 1.33</td></tr><tr><td>고관절 롤(옆으로)</td><td>0.37</td><td>1.07</td><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>0.57 / 1.33</td></tr><tr><td>고관절 피치(앞뒤)</td><td>0.31</td><td>0.93</td><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>0.57 / 1.33</td></tr><tr><td>무릎</td><td>0.44</td><td>1.16</td><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>0.57 / 1.33</td></tr><tr><td>발목 피치</td><td>0.31</td><td>0.77</td><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>0.57 / 1.33</td></tr><tr><td>발목 롤</td><td>0.18</td><td>0.46</td><td>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</td><td>0.57 / 1.33</td></tr></table></div>
+<h3>다른 조합과 비교</h3>
+<div class="tw"><table><tr><th>모터 계열</th><th>가격 기준</th><th>총액(모터+통신)</th><th>다리 무게</th><th>로봇 무게</th><th>쓴 모터 / 안 되는 이유</th></tr><tr><td>Feetech</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>266,590원</b></td><td>1.0 kg</td><td>1.6 kg</td><td>Feetech/Waveshare ST3215</td></tr><tr><td>Hiwonder</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>363,000원</b></td><td>1.0 kg</td><td>1.6 kg</td><td>Hiwonder LX-224HV, Hiwonder LX-824HV</td></tr></table></div>
+</section><section id="M"><h2>M · 키 75 cm</h2>
+<p class="small">가정: 허벅지 18.0 cm · 정강이 18.0 cm · 발 16×9 cm · 고관절 간격의 절반 7.0 cm. 몸통 틀 0.8 + 배터리 0.35 + 컴퓨터 0.3 + 머리 0.4 + 가벼운 팔 0.9 + 배선 0.25 = 3.0 kg, 다리 틀 1.0 kg, 다리당 5관절(고관절 요 뺌), 피부 없음.</p>
+<h3>가장 싼 조합 (국내가)</h3>
+<p>RobStride 01 ×4 + CubeMars AK45-36 V3 ×2 + RobStride 00 ×2 + Damiao DM-J4310-2EC ×2 → <b>2,812,480원</b>, 다리 4.4 kg (로봇 7.4 kg)</p><div class="tw"><table><tr><th>품목</th><th>관절</th><th>수량</th><th>단가</th><th>합</th></tr><tr><td>RobStride 01</td><td>고관절 롤(옆으로), 고관절 피치(앞뒤)</td><td>4개</td><td>259,490원</td><td>1,037,960원</td></tr><tr><td>CubeMars AK45-36 V3</td><td>무릎</td><td>2개</td><td>297,000원</td><td>594,000원</td></tr><tr><td>RobStride 00</td><td>발목 피치</td><td>2개</td><td>249,480원</td><td>498,960원</td></tr><tr><td>Damiao DM-J4310-2EC</td><td>발목 롤</td><td>2개</td><td>227,590원</td><td>455,180원</td></tr><tr><td>RobStride USB-to-CAN 어댑터</td><td>PC↔모터 통신</td><td>2개</td><td>30,030원</td><td>60,060원</td></tr><tr><td>CANable V2.0 S USB-CAN</td><td>PC↔모터 통신</td><td>2개</td><td>55,000원</td><td>110,000원</td></tr><tr><td>Damiao USB-CAN 보드</td><td>PC↔모터 통신</td><td>2개</td><td>28,160원</td><td>56,320원</td></tr></table></div><p class="small">자작 관절을 섞은 가장 싼 조합(국내가): 자작: 모터뱅크 BL5283 + 프린트 15:1 ×8 + RobStride 00 ×2 → <b>2,671,420원</b>, 다리 9.7 kg (로봇 12.7 kg)</p>
+<h3>관절별 필요한 힘 (모터 무게 넣고 4번 다시 계산한 값, N·m)</h3>
+<div class="tw"><table><tr><th>관절</th><th>계속</th><th>순간</th><th>고른 모터</th><th>모터가 낼 수 있는 계속/순간</th></tr><tr><td>고관절 롤(옆으로)</td><td>3.58</td><td>10.22</td><td>RobStride 01</td><td>3.60 / 11.90</td></tr><tr><td>고관절 피치(앞뒤)</td><td>3.14</td><td>9.36</td><td>RobStride 01</td><td>3.60 / 11.90</td></tr><tr><td>무릎</td><td>4.48</td><td>11.70</td><td>CubeMars AK45-36 V3</td><td>4.80 / 16.80</td></tr><tr><td>발목 피치</td><td>2.33</td><td>5.84</td><td>RobStride 00</td><td>3.00 / 9.80</td></tr><tr><td>발목 롤</td><td>1.31</td><td>3.28</td><td>Damiao DM-J4310-2EC</td><td>1.80 / 4.90</td></tr></table></div>
+<h3>다른 조합과 비교</h3>
+<div class="tw"><table><tr><th>모터 계열</th><th>가격 기준</th><th>총액(모터+통신)</th><th>다리 무게</th><th>로봇 무게</th><th>쓴 모터 / 안 되는 이유</th></tr><tr><td>RobStride</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>1,964,302원</b></td><td>6.0 kg</td><td>9.0 kg</td><td>RobStride 00, RobStride 06</td></tr><tr><td>자작 + RobStride</td><td>국내가</td><td><b>2,671,420원</b></td><td>9.7 kg</td><td>12.7 kg</td><td>RobStride 00, 자작: 모터뱅크 BL5283 + 프린트 15:1</td></tr><tr><td>RobStride + Damiao + CubeMars + 모터뱅크</td><td>국내가</td><td><b>2,812,480원</b></td><td>4.4 kg</td><td>7.4 kg</td><td>CubeMars AK45-36 V3, Damiao DM-J4310-2EC, RobStride 00, RobStride 01</td></tr><tr><td>Damiao</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>3,066,700원</b></td><td>4.5 kg</td><td>7.5 kg</td><td>Damiao DM-J4310-2EC, Damiao DM-J4340P-2EC</td></tr><tr><td>CubeMars</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>3,080,000원</b></td><td>4.5 kg</td><td>7.5 kg</td><td>CubeMars AK45-36 V3</td></tr><tr><td>Damiao</td><td>국내가</td><td><b>3,306,380원</b></td><td>4.5 kg</td><td>7.5 kg</td><td>Damiao DM-J4310-2EC, Damiao DM-J4340P-2EC</td></tr><tr><td>RobStride</td><td>국내가</td><td><b>3,573,240원</b></td><td>6.0 kg</td><td>9.0 kg</td><td>RobStride 00, RobStride 06</td></tr><tr><td>모터뱅크</td><td>직구 목록가 섞음(싼 쪽)</td><td>안 됨</td><td>-</td><td>7.0 kg</td><td>힘 부족: 고관절 롤(옆으로), 고관절 피치(앞뒤), 무릎, 발목 피치</td></tr></table></div>
+</section><section id="L"><h2>L · 키 120 cm</h2>
+<p class="small">가정: 허벅지 29.0 cm · 정강이 29.0 cm · 발 22×11 cm · 고관절 간격의 절반 10.0 cm. 몸통 2 + 48V 배터리 0.9 + 컴퓨터 0.6 + 머리 1.0 + 팔(모터 포함) 3.0 + 배선 0.5 = 8 kg, 다리 틀 3 kg, 피부 없음(피부 넣으면 +3~4 kg).</p>
+<h3>가장 싼 조합 (국내가)</h3>
+<p>Damiao DM-J4340P-2EC ×4 + RobStride 04 ×6 + RobStride 03 ×2 → <b>5,465,900원</b>, 다리 14.7 kg (로봇 22.7 kg)</p><div class="tw"><table><tr><th>품목</th><th>관절</th><th>수량</th><th>단가</th><th>합</th></tr><tr><td>Damiao DM-J4340P-2EC</td><td>고관절 요(비틀기), 발목 롤</td><td>4개</td><td>349,360원</td><td>1,397,440원</td></tr><tr><td>RobStride 04</td><td>고관절 롤(옆으로), 고관절 피치(앞뒤), 무릎</td><td>6개</td><td>508,970원</td><td>3,053,820원</td></tr><tr><td>RobStride 03</td><td>발목 피치</td><td>2개</td><td>449,130원</td><td>898,260원</td></tr><tr><td>Damiao USB-CAN 보드</td><td>PC↔모터 통신</td><td>2개</td><td>28,160원</td><td>56,320원</td></tr><tr><td>RobStride USB-to-CAN 어댑터</td><td>PC↔모터 통신</td><td>2개</td><td>30,030원</td><td>60,060원</td></tr></table></div><p class="small">자작 관절로는 힘이 모자라 조합이 안 나옵니다(프린트 감속기 한계).</p>
+<h3>관절별 필요한 힘 (모터 무게 넣고 4번 다시 계산한 값, N·m)</h3>
+<div class="tw"><table><tr><th>관절</th><th>계속</th><th>순간</th><th>고른 모터</th><th>모터가 낼 수 있는 계속/순간</th></tr><tr><td>고관절 요(비틀기)</td><td>3.41</td><td>17.82</td><td>Damiao DM-J4340P-2EC</td><td>5.40 / 18.90</td></tr><tr><td>고관절 롤(옆으로)</td><td>15.60</td><td>44.58</td><td>RobStride 04</td><td>24.00 / 84.00</td></tr><tr><td>고관절 피치(앞뒤)</td><td>15.91</td><td>47.52</td><td>RobStride 04</td><td>24.00 / 84.00</td></tr><tr><td>무릎</td><td>22.73</td><td>59.40</td><td>RobStride 04</td><td>24.00 / 84.00</td></tr><tr><td>발목 피치</td><td>9.81</td><td>24.52</td><td>RobStride 03</td><td>12.00 / 42.00</td></tr><tr><td>발목 롤</td><td>4.90</td><td>12.26</td><td>Damiao DM-J4340P-2EC</td><td>5.40 / 18.90</td></tr></table></div>
+<h3>다른 조합과 비교</h3>
+<div class="tw"><table><tr><th>모터 계열</th><th>가격 기준</th><th>총액(모터+통신)</th><th>다리 무게</th><th>로봇 무게</th><th>쓴 모터 / 안 되는 이유</th></tr><tr><td>RobStride</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>3,693,370원</b></td><td>15.8 kg</td><td>23.8 kg</td><td>RobStride 03, RobStride 04, RobStride 06</td></tr><tr><td>RobStride + Damiao + CubeMars + 모터뱅크</td><td>국내가</td><td><b>5,465,900원</b></td><td>14.7 kg</td><td>22.7 kg</td><td>Damiao DM-J4340P-2EC, RobStride 03, RobStride 04</td></tr><tr><td>RobStride</td><td>국내가</td><td><b>5,688,980원</b></td><td>15.8 kg</td><td>23.8 kg</td><td>RobStride 03, RobStride 04, RobStride 06</td></tr><tr><td>CubeMars</td><td>직구 목록가 섞음(싼 쪽)</td><td><b>13,299,000원</b></td><td>11.4 kg</td><td>19.4 kg</td><td>CubeMars AK10-9 V3, CubeMars AK45-36 V3, CubeMars AK80-64</td></tr><tr><td>Damiao</td><td>직구 목록가 섞음(싼 쪽)</td><td>안 됨</td><td>-</td><td>14.6 kg</td><td>힘 부족: 고관절 롤(옆으로), 고관절 피치(앞뒤), 무릎</td></tr><tr><td>모터뱅크</td><td>직구 목록가 섞음(싼 쪽)</td><td>안 됨</td><td>-</td><td>14.6 kg</td><td>힘 부족: 고관절 요(비틀기), 고관절 롤(옆으로), 고관절 피치(앞뒤), 무릎, 발목 피치, 발목 롤</td></tr><tr><td>자작 + RobStride</td><td>국내가</td><td>안 됨</td><td>-</td><td>25.3 kg</td><td>힘 부족: 무릎</td></tr></table></div>
+</section>
+
+<section id="stages"><h2>단계별로 살 것</h2>
+<div class="step"><h3>1단계 — 가장 싸게 걷기 배우기 (S, 40 cm)</h3>
+<div class="tw"><table><tr><th>품목</th><th>수량</th><th>가격</th><th>링크</th></tr><tr><td>Feetech STS3215 / ST3215 12V 30kg (12개 + 예비 2개)</td><td>14</td><td>20,981원~46,100원 /개 (직구 목록가)</td><td><a href="https://www.aliexpress.com/item/1005012084839956.html">링크</a></td></tr><tr><td>Serial Bus Servo Driver Board (DRI0057, 9~12.6V)</td><td>1</td><td>8,910원</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16057610">링크</a></td></tr><tr><td>3S 리튬폴리머 배터리·12V 전원</td><td>1</td><td>가진 것 쓰기(미조사)</td><td>-</td></tr></table></div>
+<p class="small">할 일: 다리 6관절 × 2 꼬마 이족을 출력물로 만들고 한 발 서기 → 제자리 걸음 → 걷기. 걷기 제어(무게중심, 자세 센서)는 여기서 다 배웁니다. 넘어져도 싸게 고칩니다.</p></div>
+<div class="step"><h3>2단계 — 큰 관절 1개 시험</h3>
+<div class="tw"><table><tr><th>품목</th><th>수량</th><th>가격</th><th>링크</th></tr><tr><td>RobStride 02 (무릎·고관절 시험용)</td><td>1</td><td>289,410원 (직구 목록가 가운데 183,123원)</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060124">링크</a></td></tr><tr><td>RobStride USB-to-CAN 어댑터</td><td>1</td><td>30,030원</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060188">링크</a></td></tr><tr><td>24~48V 직류 전원(로봇팔 24V 전원 재사용 가능)</td><td>1</td><td>가진 것</td><td>-</td></tr></table></div>
+<p class="small">할 일: 무릎 하나를 만들어 추를 달고 30분 버티며 온도 재기(목표: 정격의 60%에서 70 ℃ 아래). 여기서 "정격×0.6" 가정이 맞는지 확인한 뒤 3단계 수량을 삽니다. RobStride 02는 M 크기 다리의 작은 관절 후보이기도 해서 버리는 돈이 아닙니다.</p></div>
+<div class="step"><h3>3단계 — 본 다리 (M 75 cm 권장)</h3>
+<p>RobStride 01 ×4 + CubeMars AK45-36 V3 ×2 + RobStride 00 ×2 + Damiao DM-J4310-2EC ×2 → <b>2,812,480원</b>, 다리 4.4 kg (로봇 7.4 kg)</p>
+<p class="small">직구 목록가로 사면: RobStride 06 ×6 + RobStride 00 ×4 → <b>1,964,302원</b>, 다리 6.0 kg (로봇 9.0 kg). L(120 cm)은 Damiao DM-J4340P-2EC ×4 + RobStride 04 ×6 + RobStride 03 ×2 → <b>5,465,900원</b>, 다리 14.7 kg (로봇 22.7 kg)라서 처음 만드는 다리로는 무겁고 비쌉니다(넘어지면 위험). M에서 걷게 된 다음 생각하세요.</p></div>
+</section>
+
+<section id="cands"><h2>후보 전체 (사진·가격·사양)</h2>
+<p class="small muted">"계산에 쓴 값"은 위에서 말한 대로 깎은 값입니다. 국내가는 디바이스마트(오늘 수집 자료)·알시뱅크 값입니다.</p>
+<div class="grid"><div class="card"><div class="ph"><img src="img/st3215.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>Feetech/Waveshare ST3215 (7.4V, 19kg·cm)</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 12,920원 ~ 41,300원 (가운데 21,235원, 15건)</p>
+<p class="small">정지 1.90 N·m ·  · 55 g · 6~7.4V · TTL 버스(반이중)</p>
+<p class="small">엔코더: 자기 엔코더 12bit(출력축, 전원 꺼도 각도 앎)</p><p class="small">계산에 쓴 값: 연속 0.57 / 순간 1.33 N·m</p><p class="small muted">출처: 제목</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005013504924916.html">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/st3215.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>Feetech ST3215/STS3215 12V판 (30kg·cm)</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 20,981원 ~ 46,100원 (가운데 30,400원, 19건)</p>
+<p class="small">정지 2.94 N·m ·  · 55 g · 12V · TTL 버스</p>
+<p class="small">엔코더: 자기 엔코더 12bit(출력축)</p><p class="small">계산에 쓴 값: 연속 0.88 / 순간 2.06 N·m</p><p class="small muted">출처: 제목</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005012084839956.html">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/sts3250.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>Feetech STS3250 (12V, 50kg·cm)</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 58,140원 ~ 149,200원 (가운데 77,200원, 37건)</p>
+<p class="small">정지 4.90 N·m ·  · 70 g · 12V · TTL 버스</p>
+<p class="small">엔코더: 자기 엔코더 12bit(출력축)</p><p class="small">계산에 쓴 값: 연속 1.47 / 순간 3.43 N·m</p><p class="small muted">출처: 제목(무게 미확인)</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005010177226721.html">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_15399250.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>Hiwonder LX-224HV (20kg·cm)</h4>
+<p class="price">국내: <b>33,000원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정지 1.96 N·m ·  · 62 g · 9~12V · TTL 버스</p>
+<p class="small">엔코더: 가변저항(240°)</p><p class="small">계산에 쓴 값: 연속 0.59 / 순간 1.37 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15399250">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_15399258.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>Hiwonder LX-824HV (17kg·cm)</h4>
+<p class="price">국내: <b>29,700원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정지 1.67 N·m ·  · 57 g · 9~12V · TTL 버스</p>
+<p class="small">엔코더: 가변저항(240°)</p><p class="small">계산에 쓴 값: 연속 0.50 / 순간 1.17 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15399258">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_15394196.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>HPRO ZX30S (30kg·cm)</h4>
+<p class="price">국내: <b>41,580원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정지 2.94 N·m ·  · 무게 미확인 · 5~8.4V · TTL 버스</p>
+<p class="small">엔코더: 미확인(가변저항 추정)</p><p class="small">계산에 쓴 값: 연속 0.88 / 순간 2.06 N·m</p><p class="small muted">출처: 요약</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15394196">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>Fashionstar HA8-U25H-M (25kg·cm, 정격 3.4kg·cm)</h4>
+<p class="price">국내: <b>44,990원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정지 2.45 N·m ·  · 무게 미확인 · 12V · TTL 버스</p>
+<p class="small">엔코더: 자기 절대 엔코더 12bit</p><p class="small">계산에 쓴 값: 연속 0.33 / 순간 1.72 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060186">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_16060115.png" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 05</h4>
+<p class="price">국내: <b>219,560원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 112,762원 ~ 150,700원 (가운데 123,400원, 6건)</p>
+<p class="small">정격 1.6 / 피크 5.5 N·m · 7.75:1 · 191 g · 15~60V · CAN 1Mbps</p>
+<p class="small">엔코더: 듀얼 자기 엔코더(출력축)</p><p class="small">계산에 쓴 값: 연속 0.96 / 순간 3.85 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060115">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>RobStride EduLite 05</h4>
+<p class="price">국내: <b>159,720원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 102,200원 ~ 115,000원 (가운데 106,800원, 4건)</p>
+<p class="small">정격 1.8 / 피크 6 N·m · 9:1 · 242 g · 15~60V · CAN</p>
+<p class="small">엔코더: 듀얼 자기 엔코더</p><p class="small">계산에 쓴 값: 연속 1.08 / 순간 4.20 N·m</p><p class="small muted">출처: 상세(정격은 기존 표)</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060075">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_16060126.png" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 00</h4>
+<p class="price">국내: <b>249,480원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 124,161원 ~ 235,000원 (가운데 152,956원, 7건)</p>
+<p class="small">정격 5 / 피크 14 N·m · 10:1 · 310 g · 24~60V · CAN 1Mbps</p>
+<p class="small">엔코더: 듀얼 자기 엔코더</p><p class="small">계산에 쓴 값: 연속 3.00 / 순간 9.80 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060126">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_16060125.png" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 01</h4>
+<p class="price">국내: <b>259,490원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 145,391원 ~ 187,000원 (가운데 166,195원, 2건)</p>
+<p class="small">정격 6 / 피크 17 N·m · 7.75:1 · 380 g · 24~48V · CAN 1Mbps</p>
+<p class="small">엔코더: 자기 엔코더(1개)</p><p class="small">계산에 쓴 값: 연속 3.60 / 순간 11.90 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060125">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_16060124.png" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 02</h4>
+<p class="price">국내: <b>289,410원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 141,536원 ~ 257,400원 (가운데 183,123원, 12건)</p>
+<p class="small">정격 6 / 피크 17 N·m · 7.75:1 · 405 g · 24~60V · CAN 1Mbps</p>
+<p class="small">엔코더: 듀얼 자기 엔코더(출력축)</p><p class="small">계산에 쓴 값: 연속 3.60 / 순간 11.90 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060124">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/rs06.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 06</h4>
+<p class="price">국내: <b>419,210원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 179,930원 ~ 336,600원 (가운데 215,403원, 6건)</p>
+<p class="small">정격 11 / 피크 36 N·m · 10:1(기억) · 620 g · 24~60V · CAN</p>
+<p class="small">엔코더: 듀얼 자기 엔코더</p><p class="small">계산에 쓴 값: 연속 6.60 / 순간 25.20 N·m</p><p class="small muted">출처: 피크=상세 / 정격·무게=기억(확인 필요)</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060114">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/rs03.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 03</h4>
+<p class="price">국내: <b>449,130원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 223,988원 ~ 421,000원 (가운데 293,849원, 20건)</p>
+<p class="small">정격 20 / 피크 60 N·m · 9:1 · 880 g · 24~60V · CAN</p>
+<p class="small">엔코더: 듀얼 자기 엔코더</p><p class="small">계산에 쓴 값: 연속 12.00 / 순간 42.00 N·m</p><p class="small muted">출처: 피크=상세 / 정격·무게=알리 제목</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060123">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/rs04.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>RobStride 04</h4>
+<p class="price">국내: <b>508,970원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 264,968원 ~ 477,600원 (가운데 364,000원, 13건)</p>
+<p class="small">정격 40 / 피크 120 N·m · 9:1 · 1420 g · 24~60V · CAN</p>
+<p class="small">엔코더: 듀얼 자기 엔코더</p><p class="small">계산에 쓴 값: 연속 24.00 / 순간 84.00 N·m</p><p class="small muted">출처: 피크=상세 / 정격·무게=기억(확인 필요)</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060113">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_16060231.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>Damiao DM-J4310-2EC</h4>
+<p class="price">국내: <b>227,590원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 165,537원 ~ 392,600원 (가운데 241,800원, 16건)</p>
+<p class="small">정격 3 / 피크 7 N·m · 10:1 · 300 g · 24V · CAN 1Mbps</p>
+<p class="small">엔코더: 듀얼 엔코더(출력축 절대)</p><p class="small">계산에 쓴 값: 연속 1.80 / 순간 4.90 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060231">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/dm4340.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>Damiao DM-J4340P-2EC</h4>
+<p class="price">국내: <b>349,360원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: 162,400원 ~ 434,035원 (가운데 319,400원, 18건)</p>
+<p class="small">정격 9 / 피크 27 N·m · 40:1 · 360 g · 24/48V · CAN</p>
+<p class="small">엔코더: 듀얼 엔코더</p><p class="small">계산에 쓴 값: 연속 5.40 / 순간 18.90 N·m</p><p class="small muted">출처: 가격=요약 / 토크·무게=기억(확인 필요)</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16019401">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>Damiao DM-J6006-2EC</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 340,800원 ~ 340,800원 (가운데 340,800원, 1건)</p>
+<p class="small">정격 4 / 피크 12 N·m · 6:1 · 440 g · 24~48V · CAN</p>
+<p class="small">엔코더: 듀얼 14bit</p><p class="small">계산에 쓴 값: 연속 2.40 / 순간 8.40 N·m</p><p class="small muted">출처: 정격=알리 제목 / 피크·무게=기억</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005012800098520.html">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>Damiao DM-J8006-2EC</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 312,200원 ~ 387,600원 (가운데 349,900원, 2건)</p>
+<p class="small">정격 8 / 피크 20 N·m · 6:1 · 650 g · 24~48V · CAN</p>
+<p class="small">엔코더: 듀얼 엔코더</p><p class="small">계산에 쓴 값: 연속 4.80 / 순간 14.00 N·m</p><p class="small muted">출처: 정격=알리 제목 / 피크·무게=기억</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005012791281337.html">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/dm8009.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>Damiao DM-J8009-2EC</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 541,696원 ~ 898,400원 (가운데 686,400원, 7건)</p>
+<p class="small">정격 20 / 피크 40 N·m · 9:1 · 800 g · 24~48V · CAN</p>
+<p class="small">엔코더: 듀얼 14bit</p><p class="small">계산에 쓴 값: 연속 12.00 / 순간 28.00 N·m</p><p class="small muted">출처: 정격=알리 제목 / 피크·무게=기억</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005013082801097.html">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/motors_16070140.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>CubeMars AK45-36 V3</h4>
+<p class="price">국내: <b>297,000원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 8 / 피크 24 N·m · 36:1 · 349 g · 24V · CAN/UART</p>
+<p class="small">엔코더: 듀얼 엔코더</p><p class="small">계산에 쓴 값: 연속 4.80 / 순간 16.80 N·m</p><p class="small muted">출처: 상세</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16070140">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>CubeMars AK70-10 (+드라이버)</h4>
+<p class="price">국내: <b>794,200원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 8.3 / 피크 24.8 N·m · 10:1 · 521 g · 24/48V · CAN</p>
+<p class="small">엔코더: 모터축</p><p class="small">계산에 쓴 값: 연속 4.98 / 순간 17.36 N·m</p><p class="small muted">출처: 가격=목록 / 토크=기억</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15264700">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>CubeMars AK10-9 V3 (+드라이버)</h4>
+<p class="price">국내: <b>1,271,600원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 18 / 피크 53 N·m · 9:1 · 960 g · 48V · CAN</p>
+<p class="small">엔코더: 듀얼</p><p class="small">계산에 쓴 값: 연속 10.80 / 순간 37.10 N·m</p><p class="small muted">출처: 가격=목록 / 토크=기억</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15590071">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>CubeMars AK80-64 (+드라이버)</h4>
+<p class="price">국내: <b>1,576,300원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 48 / 피크 120 N·m · 64:1 · 850 g · 48V · CAN</p>
+<p class="small">엔코더: 모터축</p><p class="small">계산에 쓴 값: 연속 28.80 / 순간 84.00 N·m</p><p class="small muted">출처: 가격=목록 / 토크=기억</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15264706">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/gom8010.webp" alt="" loading="lazy"></div><div class="bd">
+<h4>Unitree GO-M8010-6</h4>
+<p class="price">국내: <b>국내 못 찾음</b></p><p class="small">직구 목록가: 254,200원 ~ 494,200원 (가운데 263,800원, 5건)</p>
+<p class="small">정격 미확인 / 피크 23.7 N·m · 6.33:1 · 530 g · 24V · RS-485(전용)</p>
+<p class="small">엔코더: 출력축 엔코더(기억)</p><p class="small">계산 제외(사양 부족)</p><p class="small muted">출처: 기억(정격 미확인 → 계산 제외)</p>
+<a class="btn" href="https://www.aliexpress.com/item/1005012541593669.html">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>MyActuator RMD-X8-P20-120-E</h4>
+<p class="price">국내: <b>1,045,000원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 미확인 / 피크 120 N·m · 20:1 · 무게 미확인 · 48V · CAN</p>
+<p class="small">엔코더: 듀얼</p><p class="small">계산 제외(사양 부족)</p><p class="small muted">출처: 가격=목록(사양 미확인 → 계산 제외)</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=15743902">상품 보기</a></div></div><div class="card"><div class="ph"><div class="noimg">사진 없음</div></div><div class="bd">
+<h4>Hightorque HTDW-5047-36</h4>
+<p class="price">국내: <b>336,820원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 미확인 / 피크 16 N·m · 36:1 · 무게 미확인 · ? · CAN</p>
+<p class="small">엔코더: 절대</p><p class="small">계산 제외(사양 부족)</p><p class="small muted">출처: 요약, 품절(계산 제외)</p>
+<a class="btn" href="https://www.devicemart.co.kr/goods/view?no=16060095">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_23389.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>자작: T-MOTOR P80 III + 프린트 9:1</h4>
+<p class="price">국내: <b>463,400원 (모터 323,100원, 11-16 조회 + 드라이버·엔코더·부품 140,300원 어림, 재고 넉넉)</b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 13.3 / 피크 37.9 N·m · 9:1(프린트) · 885 g · 24V · 드라이버 따라(CAN)</p>
+<p class="small">엔코더: 출력축 엔코더 따로 달아야 함</p><p class="small">계산에 쓴 값: 연속 12.00 / 순간 26.53 N·m</p><p class="small muted">출처: 알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산</p>
+<a class="btn" href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=23389">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_23049.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>자작: DUALSKY XM9025HD-6 + 프린트 9:1</h4>
+<p class="price">국내: <b>408,300원 (모터 268,000원, 11-16 조회 + 드라이버·엔코더·부품 140,300원 어림, 재고 8개)</b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 14.4 / 피크 31.6 N·m · 9:1(프린트) · 1250 g · 24V · 드라이버 따라(CAN)</p>
+<p class="small">엔코더: 출력축 엔코더 따로 달아야 함</p><p class="small">계산에 쓴 값: 연속 12.00 / 순간 22.12 N·m</p><p class="small muted">출처: 알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산</p>
+<a class="btn" href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=23049">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_15491.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>자작: DUALSKY XM7015HD-11 + 프린트 9:1</h4>
+<p class="price">국내: <b>298,300원 (모터 158,000원, 11-16 조회 + 드라이버·엔코더·부품 140,300원 어림, 재고 2개)</b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 6.2 / 피크 17.7 N·m · 9:1(프린트) · 600 g · 24V · 드라이버 따라(CAN)</p>
+<p class="small">엔코더: 출력축 엔코더 따로 달아야 함</p><p class="small">계산에 쓴 값: 연속 6.20 / 순간 12.39 N·m</p><p class="small muted">출처: 알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산</p>
+<a class="btn" href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=15491">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_89659.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>자작: EMAX GT5345-09 + 프린트 9:1</h4>
+<p class="price">국내: <b>279,300원 (모터 139,000원, 11-16 조회 + 드라이버·엔코더·부품 140,300원 어림, 재고 1개)</b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 10.4 / 피크 22.3 N·m · 9:1(프린트) · 1100 g · 24V · 드라이버 따라(CAN)</p>
+<p class="small">엔코더: 출력축 엔코더 따로 달아야 함</p><p class="small">계산에 쓴 값: 연속 10.40 / 순간 15.61 N·m</p><p class="small muted">출처: 알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산</p>
+<a class="btn" href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=89659">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_16885.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>자작: S5010 360KV + 프린트 9:1</h4>
+<p class="price">국내: <b>178,300원 (모터 38,000원, 11-16 조회 + 드라이버·엔코더·부품 140,300원 어림, 재고 58개)</b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 미확인 / 피크 미확인 N·m · 9:1(프린트) · 무게 미확인 · 24V · 드라이버 따라(CAN)</p>
+<p class="small">엔코더: 출력축 엔코더 따로 달아야 함</p><p class="small">계산 제외(사양 부족)</p><p class="small muted">출처: 알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산</p>
+<a class="btn" href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=16885">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_motorbank_1000034855.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>자작: 모터뱅크 BL5283 + 프린트 15:1</h4>
+<p class="price">국내: <b>250,300원 (모터 110,000원, 11-16 조회 + 드라이버·엔코더·부품 140,300원 어림, 주문 가능 (수량 비공개))</b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 11.2 / 피크 31.9 N·m · 15:1(프린트) · 1010 g · 24/36V · 드라이버 따라(CAN)</p>
+<p class="small">엔코더: 홀센서만 → 출력축 엔코더 따로</p><p class="small">계산에 쓴 값: 연속 11.20 / 순간 22.33 N·m</p><p class="small muted">출처: 모터뱅크 11-16 조회 / 토크=leg_motors_motorbank 계산(어림). PU 타이어 일체형이라 벗겨내야 함</p>
+<a class="btn" href="https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000034855">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_motorbank_1000014312.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>모터뱅크 MSAC-5371 (CAN판, 감속기 없음) + 프린트 9:1</h4>
+<p class="price">국내: <b>294,000원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 미확인 / 피크 미확인 N·m · 9:1(프린트, 직접) · 무게 미확인 · 24~36V · EasyCAN 1Mbps (RS-485판 MSA4-5371 220,000원은 19200bps로 느림)</p>
+<p class="small">엔코더: 15bit 멀티턴 절대(배터리)</p><p class="small">계산 제외(사양 부족)</p><p class="small muted">출처: 모터뱅크 11-16 조회. 9:1이면 계속 약 7.3 N·m(어림), 순간 토크·토크 모드 미확인 → 계산 제외</p>
+<a class="btn" href="https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000014312">상품 보기</a></div></div><div class="card"><div class="ph"><img src="img/leg_motors_motorbank_1000031987.jpg" alt="" loading="lazy"></div><div class="bd">
+<h4>모터뱅크 GSA56-2425 (24V, CAN MIT)</h4>
+<p class="price">국내: <b>317,900원 <span class="muted">(11-16 조회 가격)</span></b></p><p class="small">직구 목록가: -</p>
+<p class="small">정격 3.0 / 피크 7.0 N·m · 10:1 · 300 g · 24V · CAN 1Mbps(MIT)</p>
+<p class="small">엔코더: 14bit ×2(모터축+출력축)</p><p class="small">계산에 쓴 값: 연속 1.80 / 순간 4.90 N·m</p><p class="small muted">출처: 모터뱅크 11-16 조회, 상세 글</p>
+<a class="btn" href="https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000031987">상품 보기</a></div></div></div></section>
+
+<section id="unk"><h2>확인 못 한 것</h2>
+<ul>
+<li>디바이스마트가 오늘 저녁 접속이 막혀(연결 시간 초과) <b>새로 검색하지 못했고</b>, 오늘 낮에 다른 조사(motors 폴더)가 모아 둔 목록·가격을 썼습니다. RobStride 03/04/06, Damiao 4340P 가격도 그 목록 값입니다.</li>
+<li>디바이스마트 목록에 <b>Feetech ST3215/STS3215/STS3250, Xiaomi CyberGear, Damiao 6006/8006/8009, Steadywin, Unitree GO-M8010은 없었습니다</b>(국내가 없음).</li>
+<li>알리익스프레스: 검색 목록 가격만 얻었고 상품 페이지(옵션별 가격)는 열리지 않았습니다. 목록 가격은 가장 싼 옵션 값이라 실제 모터 본체 값과 다를 수 있습니다. 너무 싸거나 비싼 값(부품·묶음으로 보이는 것)은 뺐습니다. 배송비·관세 미포함.</li>
+<li>RobStride·CubeMars·Damiao 공식몰: 자바스크립트로만 그려져 가격을 못 읽었습니다(직구 가격 확인 실패).</li>
+<li>Steadywin GIM8108: 알리 목록가가 3.9만~52만 원으로 옵션(모터만/드라이버 포함)에 따라 너무 달라 계산에서 뺐습니다.</li>
+<li>기억으로 넣은 사양(표시함): RobStride 04·06 정격·무게, Damiao 4340P·6006·8006·8009 피크·무게, CubeMars AK70/AK10/AK80-64 토크, STS3250 무게. 사기 전 상품 사양서로 확인하세요.</li>
+<li>로봇 몸통 무게·다리 길이는 가정값입니다. 피부(실리콘)를 입히면 L은 3~4 kg 더 무거워지고 결과가 달라집니다.</li>
+<li>Hiwonder 서보용 PC 연결 보드의 국내 가격은 못 찾았습니다.</li>
+<li>모터뱅크(11-16 조회): MSA4-5371(220,000원, RS-485 19200bps)·MSAC-5371(CAN판 264,000원)은 드라이버·멀티턴 엔코더가 다 들어 있어 좋아 보이지만 순간 토크와 토크 모드가 확인되지 않아 계산에서 뺐습니다. 9:1 프린트 감속이면 계속 약 7.3 N·m(어림). GSA56-2425(317,900원, 3/7 N·m)는 같은 힘의 RobStride 00·Damiao 4310보다 비싸서 뽑히지 않았습니다. BL5283은 PU 타이어가 붙어 나오는 롤러 모터라 벗겨내야 하고, 토크는 어림값입니다.</li>
+<li>XDrive V3.6(149,600원)이 2축 보드라는 것은 추정입니다(사양 확인 필요).</li>
+<li>M 직구 최저 조합의 RobStride 06 정격 토크(11 N·m)와 무게(620 g)는 기억값입니다. 이 값이 틀리면 M 직구 조합이 바뀝니다.</li>
+</ul>
+<p class="small muted">원자료: <a href="candidates.tsv">candidates.tsv</a> · <a href="sizing.json">sizing.json</a> · <a href="best.json">best.json</a> · raw/ 폴더(검색 결과) · tools/plan.py(이 페이지를 만든 계산)</p>
+</section>
+</main></body></html>

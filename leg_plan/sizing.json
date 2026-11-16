@@ -1,0 +1,1233 @@
+{
+ "robots": {
+  "S": {
+   "title": "S · 키 40 cm 꼬마 이족",
+   "H": 0.4,
+   "thigh": 0.085,
+   "shank": 0.085,
+   "foot_l": 0.1,
+   "foot_w": 0.06,
+   "hip_half": 0.035,
+   "upper": 0.6,
+   "struct": 0.3,
+   "joints": [
+    "hip_yaw",
+    "hip_roll",
+    "hip_pitch",
+    "knee",
+    "ankle_pitch",
+    "ankle_roll"
+   ],
+   "note": "몸통(틀·3S 1000mAh 배터리·ESP32/라즈베리파이 제로·IMU) 0.6 kg, 다리 틀·발 0.3 kg, 팔 없음"
+  },
+  "M": {
+   "title": "M · 키 75 cm",
+   "H": 0.75,
+   "thigh": 0.18,
+   "shank": 0.18,
+   "foot_l": 0.16,
+   "foot_w": 0.09,
+   "hip_half": 0.07,
+   "upper": 3.0,
+   "struct": 1.0,
+   "joints": [
+    "hip_roll",
+    "hip_pitch",
+    "knee",
+    "ankle_pitch",
+    "ankle_roll"
+   ],
+   "note": "몸통 틀 0.8 + 배터리 0.35 + 컴퓨터 0.3 + 머리 0.4 + 가벼운 팔 0.9 + 배선 0.25 = 3.0 kg, 다리 틀 1.0 kg, 다리당 5관절(고관절 요 뺌), 피부 없음"
+  },
+  "L": {
+   "title": "L · 키 120 cm",
+   "H": 1.2,
+   "thigh": 0.29,
+   "shank": 0.29,
+   "foot_l": 0.22,
+   "foot_w": 0.11,
+   "hip_half": 0.1,
+   "upper": 8.0,
+   "struct": 3.0,
+   "joints": [
+    "hip_yaw",
+    "hip_roll",
+    "hip_pitch",
+    "knee",
+    "ankle_pitch",
+    "ankle_roll"
+   ],
+   "note": "몸통 2 + 48V 배터리 0.9 + 컴퓨터 0.6 + 머리 1.0 + 팔(모터 포함) 3.0 + 배선 0.5 = 8 kg, 다리 틀 3 kg, 피부 없음(피부 넣으면 +3~4 kg)"
+  }
+ },
+ "results": {
+  "S": [
+   {
+    "ok": true,
+    "fams": [
+     "feetech"
+    ],
+    "price": "price_ali",
+    "robot_kg": 1.56,
+    "leg_kg": 0.96,
+    "total": 266590,
+    "motors": 254820,
+    "adapters": 11770,
+    "joints": {
+     "hip_yaw": {
+      "motor": "st3215_7",
+      "need_cont": 0.07,
+      "need_peak": 0.35,
+      "cont_ok": 0.57,
+      "peak_ok": 1.33
+     },
+     "hip_roll": {
+      "motor": "st3215_7",
+      "need_cont": 0.37,
+      "need_peak": 1.07,
+      "cont_ok": 0.57,
+      "peak_ok": 1.33
+     },
+     "hip_pitch": {
+      "motor": "st3215_7",
+      "need_cont": 0.31,
+      "need_peak": 0.93,
+      "cont_ok": 0.57,
+      "peak_ok": 1.33
+     },
+     "knee": {
+      "motor": "st3215_7",
+      "need_cont": 0.44,
+      "need_peak": 1.16,
+      "cont_ok": 0.57,
+      "peak_ok": 1.33
+     },
+     "ankle_pitch": {
+      "motor": "st3215_7",
+      "need_cont": 0.31,
+      "need_peak": 0.77,
+      "cont_ok": 0.57,
+      "peak_ok": 1.33
+     },
+     "ankle_roll": {
+      "motor": "st3215_7",
+      "need_cont": 0.18,
+      "need_peak": 0.46,
+      "cont_ok": 0.57,
+      "peak_ok": 1.33
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "hiwonder"
+    ],
+    "price": "price_dom",
+    "robot_kg": 1.59,
+    "leg_kg": 0.99,
+    "total": 363000,
+    "motors": 363000,
+    "adapters": 0,
+    "joints": {
+     "hip_yaw": {
+      "motor": "lx824",
+      "need_cont": 0.07,
+      "need_peak": 0.36,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "hip_roll": {
+      "motor": "lx824",
+      "need_cont": 0.38,
+      "need_peak": 1.09,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "hip_pitch": {
+      "motor": "lx824",
+      "need_cont": 0.32,
+      "need_peak": 0.95,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "knee": {
+      "motor": "lx224",
+      "need_cont": 0.45,
+      "need_peak": 1.18,
+      "cont_ok": 0.59,
+      "peak_ok": 1.37
+     },
+     "ankle_pitch": {
+      "motor": "lx824",
+      "need_cont": 0.31,
+      "need_peak": 0.78,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "ankle_roll": {
+      "motor": "lx824",
+      "need_cont": 0.19,
+      "need_peak": 0.47,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "hiwonder"
+    ],
+    "price": "price_ali",
+    "robot_kg": 1.59,
+    "leg_kg": 0.99,
+    "total": 363000,
+    "motors": 363000,
+    "adapters": 0,
+    "joints": {
+     "hip_yaw": {
+      "motor": "lx824",
+      "need_cont": 0.07,
+      "need_peak": 0.36,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "hip_roll": {
+      "motor": "lx824",
+      "need_cont": 0.38,
+      "need_peak": 1.09,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "hip_pitch": {
+      "motor": "lx824",
+      "need_cont": 0.32,
+      "need_peak": 0.95,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "knee": {
+      "motor": "lx224",
+      "need_cont": 0.45,
+      "need_peak": 1.18,
+      "cont_ok": 0.59,
+      "peak_ok": 1.37
+     },
+     "ankle_pitch": {
+      "motor": "lx824",
+      "need_cont": 0.31,
+      "need_peak": 0.78,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     },
+     "ankle_roll": {
+      "motor": "lx824",
+      "need_cont": 0.19,
+      "need_peak": 0.47,
+      "cont_ok": 0.5,
+      "peak_ok": 1.17
+     }
+    }
+   }
+  ],
+  "M": [
+   {
+    "ok": true,
+    "fams": [
+     "robstride"
+    ],
+    "price": "price_dom",
+    "robot_kg": 8.96,
+    "leg_kg": 5.96,
+    "total": 3573240,
+    "motors": 3513180,
+    "adapters": 60060,
+    "joints": {
+     "hip_roll": {
+      "motor": "rs06",
+      "need_cont": 4.31,
+      "need_peak": 12.31,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_pitch": {
+      "motor": "rs06",
+      "need_cont": 3.85,
+      "need_peak": 11.5,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "knee": {
+      "motor": "rs06",
+      "need_cont": 5.5,
+      "need_peak": 14.37,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "ankle_pitch": {
+      "motor": "rs00",
+      "need_cont": 2.81,
+      "need_peak": 7.03,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     },
+     "ankle_roll": {
+      "motor": "rs00",
+      "need_cont": 1.58,
+      "need_peak": 3.96,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "robstride"
+    ],
+    "price": "price_ali",
+    "robot_kg": 8.96,
+    "leg_kg": 5.96,
+    "total": 1964302,
+    "motors": 1904242,
+    "adapters": 60060,
+    "joints": {
+     "hip_roll": {
+      "motor": "rs06",
+      "need_cont": 4.31,
+      "need_peak": 12.31,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_pitch": {
+      "motor": "rs06",
+      "need_cont": 3.85,
+      "need_peak": 11.5,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "knee": {
+      "motor": "rs06",
+      "need_cont": 5.5,
+      "need_peak": 14.37,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "ankle_pitch": {
+      "motor": "rs00",
+      "need_cont": 2.81,
+      "need_peak": 7.03,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     },
+     "ankle_roll": {
+      "motor": "rs00",
+      "need_cont": 1.58,
+      "need_peak": 3.96,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "damiao"
+    ],
+    "price": "price_dom",
+    "robot_kg": 7.48,
+    "leg_kg": 4.48,
+    "total": 3306380,
+    "motors": 3250060,
+    "adapters": 56320,
+    "joints": {
+     "hip_roll": {
+      "motor": "dm4340",
+      "need_cont": 3.6,
+      "need_peak": 10.27,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "hip_pitch": {
+      "motor": "dm4340",
+      "need_cont": 3.13,
+      "need_peak": 9.35,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "knee": {
+      "motor": "dm4340",
+      "need_cont": 4.47,
+      "need_peak": 11.69,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "ankle_pitch": {
+      "motor": "dm4340",
+      "need_cont": 2.35,
+      "need_peak": 5.87,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "ankle_roll": {
+      "motor": "dm4310",
+      "need_cont": 1.32,
+      "need_peak": 3.3,
+      "cont_ok": 1.8,
+      "peak_ok": 4.9
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "damiao"
+    ],
+    "price": "price_ali",
+    "robot_kg": 7.48,
+    "leg_kg": 4.48,
+    "total": 3066700,
+    "motors": 3010380,
+    "adapters": 56320,
+    "joints": {
+     "hip_roll": {
+      "motor": "dm4340",
+      "need_cont": 3.6,
+      "need_peak": 10.27,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "hip_pitch": {
+      "motor": "dm4340",
+      "need_cont": 3.13,
+      "need_peak": 9.35,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "knee": {
+      "motor": "dm4340",
+      "need_cont": 4.47,
+      "need_peak": 11.69,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "ankle_pitch": {
+      "motor": "dm4340",
+      "need_cont": 2.35,
+      "need_peak": 5.87,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "ankle_roll": {
+      "motor": "dm4310",
+      "need_cont": 1.32,
+      "need_peak": 3.3,
+      "cont_ok": 1.8,
+      "peak_ok": 4.9
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "cubemars"
+    ],
+    "price": "price_dom",
+    "robot_kg": 7.49,
+    "leg_kg": 4.49,
+    "total": 3080000,
+    "motors": 2970000,
+    "adapters": 110000,
+    "joints": {
+     "hip_roll": {
+      "motor": "ak4536",
+      "need_cont": 3.6,
+      "need_peak": 10.29,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "hip_pitch": {
+      "motor": "ak4536",
+      "need_cont": 3.12,
+      "need_peak": 9.31,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "knee": {
+      "motor": "ak4536",
+      "need_cont": 4.45,
+      "need_peak": 11.64,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "ankle_pitch": {
+      "motor": "ak4536",
+      "need_cont": 2.35,
+      "need_peak": 5.88,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "ankle_roll": {
+      "motor": "ak4536",
+      "need_cont": 1.32,
+      "need_peak": 3.31,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "cubemars"
+    ],
+    "price": "price_ali",
+    "robot_kg": 7.49,
+    "leg_kg": 4.49,
+    "total": 3080000,
+    "motors": 2970000,
+    "adapters": 110000,
+    "joints": {
+     "hip_roll": {
+      "motor": "ak4536",
+      "need_cont": 3.6,
+      "need_peak": 10.29,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "hip_pitch": {
+      "motor": "ak4536",
+      "need_cont": 3.12,
+      "need_peak": 9.31,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "knee": {
+      "motor": "ak4536",
+      "need_cont": 4.45,
+      "need_peak": 11.64,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "ankle_pitch": {
+      "motor": "ak4536",
+      "need_cont": 2.35,
+      "need_peak": 5.88,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "ankle_roll": {
+      "motor": "ak4536",
+      "need_cont": 1.32,
+      "need_peak": 3.31,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "robstride",
+     "damiao",
+     "cubemars",
+     "motorbank"
+    ],
+    "price": "price_dom",
+    "robot_kg": 7.44,
+    "leg_kg": 4.44,
+    "total": 2812480,
+    "motors": 2586100,
+    "adapters": 226380,
+    "joints": {
+     "hip_roll": {
+      "motor": "rs01",
+      "need_cont": 3.58,
+      "need_peak": 10.22,
+      "cont_ok": 3.6,
+      "peak_ok": 11.9
+     },
+     "hip_pitch": {
+      "motor": "rs01",
+      "need_cont": 3.14,
+      "need_peak": 9.36,
+      "cont_ok": 3.6,
+      "peak_ok": 11.9
+     },
+     "knee": {
+      "motor": "ak4536",
+      "need_cont": 4.48,
+      "need_peak": 11.7,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "ankle_pitch": {
+      "motor": "rs00",
+      "need_cont": 2.33,
+      "need_peak": 5.84,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     },
+     "ankle_roll": {
+      "motor": "dm4310",
+      "need_cont": 1.31,
+      "need_peak": 3.28,
+      "cont_ok": 1.8,
+      "peak_ok": 4.9
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "robstride",
+     "damiao",
+     "cubemars",
+     "motorbank"
+    ],
+    "price": "price_ali",
+    "robot_kg": 8.96,
+    "leg_kg": 5.96,
+    "total": 1964302,
+    "motors": 1904242,
+    "adapters": 60060,
+    "joints": {
+     "hip_roll": {
+      "motor": "rs06",
+      "need_cont": 4.31,
+      "need_peak": 12.31,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_pitch": {
+      "motor": "rs06",
+      "need_cont": 3.85,
+      "need_peak": 11.5,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "knee": {
+      "motor": "rs06",
+      "need_cont": 5.5,
+      "need_peak": 14.37,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "ankle_pitch": {
+      "motor": "rs00",
+      "need_cont": 2.81,
+      "need_peak": 7.03,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     },
+     "ankle_roll": {
+      "motor": "rs00",
+      "need_cont": 1.58,
+      "need_peak": 3.96,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "diy",
+     "robstride"
+    ],
+    "price": "price_dom",
+    "robot_kg": 12.7,
+    "leg_kg": 9.7,
+    "total": 2671420,
+    "motors": 2501360,
+    "adapters": 170060,
+    "joints": {
+     "hip_roll": {
+      "motor": "diybl5283",
+      "need_cont": 6.1,
+      "need_peak": 17.44,
+      "cont_ok": 11.2,
+      "peak_ok": 22.33
+     },
+     "hip_pitch": {
+      "motor": "diybl5283",
+      "need_cont": 5.29,
+      "need_peak": 15.79,
+      "cont_ok": 11.2,
+      "peak_ok": 22.33
+     },
+     "knee": {
+      "motor": "diybl5283",
+      "need_cont": 7.55,
+      "need_peak": 19.74,
+      "cont_ok": 11.2,
+      "peak_ok": 22.33
+     },
+     "ankle_pitch": {
+      "motor": "diybl5283",
+      "need_cont": 3.99,
+      "need_peak": 9.97,
+      "cont_ok": 11.2,
+      "peak_ok": 22.33
+     },
+     "ankle_roll": {
+      "motor": "rs00",
+      "need_cont": 2.24,
+      "need_peak": 5.61,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "diy",
+     "robstride"
+    ],
+    "price": "price_ali",
+    "robot_kg": 8.96,
+    "leg_kg": 5.96,
+    "total": 1964302,
+    "motors": 1904242,
+    "adapters": 60060,
+    "joints": {
+     "hip_roll": {
+      "motor": "rs06",
+      "need_cont": 4.31,
+      "need_peak": 12.31,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_pitch": {
+      "motor": "rs06",
+      "need_cont": 3.85,
+      "need_peak": 11.5,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "knee": {
+      "motor": "rs06",
+      "need_cont": 5.5,
+      "need_peak": 14.37,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "ankle_pitch": {
+      "motor": "rs00",
+      "need_cont": 2.81,
+      "need_peak": 7.03,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     },
+     "ankle_roll": {
+      "motor": "rs00",
+      "need_cont": 1.58,
+      "need_peak": 3.96,
+      "cont_ok": 3.0,
+      "peak_ok": 9.8
+     }
+    }
+   },
+   {
+    "ok": false,
+    "fams": [
+     "motorbank"
+    ],
+    "M": 7.0,
+    "bad": [
+     "고관절 롤(옆으로)",
+     "고관절 피치(앞뒤)",
+     "무릎",
+     "발목 피치"
+    ]
+   },
+   {
+    "ok": false,
+    "fams": [
+     "motorbank"
+    ],
+    "M": 7.0,
+    "bad": [
+     "고관절 롤(옆으로)",
+     "고관절 피치(앞뒤)",
+     "무릎",
+     "발목 피치"
+    ]
+   }
+  ],
+  "L": [
+   {
+    "ok": true,
+    "fams": [
+     "robstride"
+    ],
+    "price": "price_dom",
+    "robot_kg": 23.76,
+    "leg_kg": 15.76,
+    "total": 5688980,
+    "motors": 5628920,
+    "adapters": 60060,
+    "joints": {
+     "hip_yaw": {
+      "motor": "rs06",
+      "need_cont": 3.54,
+      "need_peak": 18.49,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_roll": {
+      "motor": "rs04",
+      "need_cont": 16.32,
+      "need_peak": 46.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "rs04",
+      "need_cont": 16.51,
+      "need_peak": 49.3,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "rs04",
+      "need_cont": 23.58,
+      "need_peak": 61.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "rs03",
+      "need_cont": 10.26,
+      "need_peak": 25.64,
+      "cont_ok": 12.0,
+      "peak_ok": 42.0
+     },
+     "ankle_roll": {
+      "motor": "rs06",
+      "need_cont": 5.13,
+      "need_peak": 12.82,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "robstride"
+    ],
+    "price": "price_ali",
+    "robot_kg": 23.76,
+    "leg_kg": 15.76,
+    "total": 3693370,
+    "motors": 3633310,
+    "adapters": 60060,
+    "joints": {
+     "hip_yaw": {
+      "motor": "rs06",
+      "need_cont": 3.54,
+      "need_peak": 18.49,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_roll": {
+      "motor": "rs04",
+      "need_cont": 16.32,
+      "need_peak": 46.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "rs04",
+      "need_cont": 16.51,
+      "need_peak": 49.3,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "rs04",
+      "need_cont": 23.58,
+      "need_peak": 61.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "rs03",
+      "need_cont": 10.26,
+      "need_peak": 25.64,
+      "cont_ok": 12.0,
+      "peak_ok": 42.0
+     },
+     "ankle_roll": {
+      "motor": "rs06",
+      "need_cont": 5.13,
+      "need_peak": 12.82,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     }
+    }
+   },
+   {
+    "ok": false,
+    "fams": [
+     "damiao"
+    ],
+    "M": 14.6,
+    "bad": [
+     "고관절 롤(옆으로)",
+     "고관절 피치(앞뒤)",
+     "무릎",
+     "발목 피치"
+    ]
+   },
+   {
+    "ok": false,
+    "fams": [
+     "damiao"
+    ],
+    "M": 14.6,
+    "bad": [
+     "고관절 롤(옆으로)",
+     "고관절 피치(앞뒤)",
+     "무릎"
+    ]
+   },
+   {
+    "ok": true,
+    "fams": [
+     "cubemars"
+    ],
+    "price": "price_dom",
+    "robot_kg": 19.42,
+    "leg_kg": 11.42,
+    "total": 13299000,
+    "motors": 13189000,
+    "adapters": 110000,
+    "joints": {
+     "hip_yaw": {
+      "motor": "ak4536",
+      "need_cont": 2.86,
+      "need_peak": 14.94,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "hip_roll": {
+      "motor": "ak8064",
+      "need_cont": 13.33,
+      "need_peak": 38.09,
+      "cont_ok": 28.8,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "ak8064",
+      "need_cont": 13.34,
+      "need_peak": 39.84,
+      "cont_ok": 28.8,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "ak8064",
+      "need_cont": 19.06,
+      "need_peak": 49.81,
+      "cont_ok": 28.8,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "ak109",
+      "need_cont": 8.38,
+      "need_peak": 20.95,
+      "cont_ok": 10.8,
+      "peak_ok": 37.1
+     },
+     "ankle_roll": {
+      "motor": "ak4536",
+      "need_cont": 4.19,
+      "need_peak": 10.48,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "cubemars"
+    ],
+    "price": "price_ali",
+    "robot_kg": 19.42,
+    "leg_kg": 11.42,
+    "total": 13299000,
+    "motors": 13189000,
+    "adapters": 110000,
+    "joints": {
+     "hip_yaw": {
+      "motor": "ak4536",
+      "need_cont": 2.86,
+      "need_peak": 14.94,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     },
+     "hip_roll": {
+      "motor": "ak8064",
+      "need_cont": 13.33,
+      "need_peak": 38.09,
+      "cont_ok": 28.8,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "ak8064",
+      "need_cont": 13.34,
+      "need_peak": 39.84,
+      "cont_ok": 28.8,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "ak8064",
+      "need_cont": 19.06,
+      "need_peak": 49.81,
+      "cont_ok": 28.8,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "ak109",
+      "need_cont": 8.38,
+      "need_peak": 20.95,
+      "cont_ok": 10.8,
+      "peak_ok": 37.1
+     },
+     "ankle_roll": {
+      "motor": "ak4536",
+      "need_cont": 4.19,
+      "need_peak": 10.48,
+      "cont_ok": 4.8,
+      "peak_ok": 16.8
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "robstride",
+     "damiao",
+     "cubemars",
+     "motorbank"
+    ],
+    "price": "price_dom",
+    "robot_kg": 22.72,
+    "leg_kg": 14.72,
+    "total": 5465900,
+    "motors": 5349520,
+    "adapters": 116380,
+    "joints": {
+     "hip_yaw": {
+      "motor": "dm4340",
+      "need_cont": 3.41,
+      "need_peak": 17.82,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     },
+     "hip_roll": {
+      "motor": "rs04",
+      "need_cont": 15.6,
+      "need_peak": 44.58,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "rs04",
+      "need_cont": 15.91,
+      "need_peak": 47.52,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "rs04",
+      "need_cont": 22.73,
+      "need_peak": 59.4,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "rs03",
+      "need_cont": 9.81,
+      "need_peak": 24.52,
+      "cont_ok": 12.0,
+      "peak_ok": 42.0
+     },
+     "ankle_roll": {
+      "motor": "dm4340",
+      "need_cont": 4.9,
+      "need_peak": 12.26,
+      "cont_ok": 5.4,
+      "peak_ok": 18.9
+     }
+    }
+   },
+   {
+    "ok": true,
+    "fams": [
+     "robstride",
+     "damiao",
+     "cubemars",
+     "motorbank"
+    ],
+    "price": "price_ali",
+    "robot_kg": 23.76,
+    "leg_kg": 15.76,
+    "total": 3693370,
+    "motors": 3633310,
+    "adapters": 60060,
+    "joints": {
+     "hip_yaw": {
+      "motor": "rs06",
+      "need_cont": 3.54,
+      "need_peak": 18.49,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_roll": {
+      "motor": "rs04",
+      "need_cont": 16.32,
+      "need_peak": 46.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "rs04",
+      "need_cont": 16.51,
+      "need_peak": 49.3,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "rs04",
+      "need_cont": 23.58,
+      "need_peak": 61.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "rs03",
+      "need_cont": 10.26,
+      "need_peak": 25.64,
+      "cont_ok": 12.0,
+      "peak_ok": 42.0
+     },
+     "ankle_roll": {
+      "motor": "rs06",
+      "need_cont": 5.13,
+      "need_peak": 12.82,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     }
+    }
+   },
+   {
+    "ok": false,
+    "fams": [
+     "diy",
+     "robstride"
+    ],
+    "M": 25.32,
+    "bad": [
+     "무릎"
+    ]
+   },
+   {
+    "ok": true,
+    "fams": [
+     "diy",
+     "robstride"
+    ],
+    "price": "price_ali",
+    "robot_kg": 23.76,
+    "leg_kg": 15.76,
+    "total": 3693370,
+    "motors": 3633310,
+    "adapters": 60060,
+    "joints": {
+     "hip_yaw": {
+      "motor": "rs06",
+      "need_cont": 3.54,
+      "need_peak": 18.49,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     },
+     "hip_roll": {
+      "motor": "rs04",
+      "need_cont": 16.32,
+      "need_peak": 46.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "hip_pitch": {
+      "motor": "rs04",
+      "need_cont": 16.51,
+      "need_peak": 49.3,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "knee": {
+      "motor": "rs04",
+      "need_cont": 23.58,
+      "need_peak": 61.62,
+      "cont_ok": 24.0,
+      "peak_ok": 84.0
+     },
+     "ankle_pitch": {
+      "motor": "rs03",
+      "need_cont": 10.26,
+      "need_peak": 25.64,
+      "cont_ok": 12.0,
+      "peak_ok": 42.0
+     },
+     "ankle_roll": {
+      "motor": "rs06",
+      "need_cont": 5.13,
+      "need_peak": 12.82,
+      "cont_ok": 6.6,
+      "peak_ok": 25.2
+     }
+    }
+   },
+   {
+    "ok": false,
+    "fams": [
+     "motorbank"
+    ],
+    "M": 14.6,
+    "bad": [
+     "고관절 요(비틀기)",
+     "고관절 롤(옆으로)",
+     "고관절 피치(앞뒤)",
+     "무릎",
+     "발목 피치",
+     "발목 롤"
+    ]
+   },
+   {
+    "ok": false,
+    "fams": [
+     "motorbank"
+    ],
+    "M": 14.6,
+    "bad": [
+     "고관절 요(비틀기)",
+     "고관절 롤(옆으로)",
+     "고관절 피치(앞뒤)",
+     "무릎",
+     "발목 피치",
+     "발목 롤"
+    ]
+   }
+  ]
+ },
+ "rules": {
+  "servo": "연속 사용 = 정지토크×0.3, 순간 = 정지토크×0.7",
+  "qdd": "연속 = 정격×0.6, 순간 = 피크×0.7",
+  "diy": "연속 = min(leg_motors jc9, 12), 순간 = min(jp9×0.7, 27) (프린트 감속기 한계)"
+ }
+}

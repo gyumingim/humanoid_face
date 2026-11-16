@@ -1,0 +1,36 @@
+id	name	kind	fam	price_dom	price_ali_med	ali_min	ali_max	ali_n	rated_or_stall	peak	cont_ok	peak_ok	mass_kg	ratio	volt	comm	enc	src	link
+st3215_7	Feetech/Waveshare ST3215 (7.4V, 19kg·cm)	servo	feetech		21235	12920	41300	15	1.9		0.57	1.33	0.055		6~7.4V	TTL 버스(반이중)	자기 엔코더 12bit(출력축, 전원 꺼도 각도 앎)	제목	
+st3215_12	Feetech ST3215/STS3215 12V판 (30kg·cm)	servo	feetech		30400	20981	46100	19	2.94		0.88	2.06	0.055		12V	TTL 버스	자기 엔코더 12bit(출력축)	제목	
+sts3250	Feetech STS3250 (12V, 50kg·cm)	servo	feetech		77200	58140	149200	37	4.9		1.47	3.43	0.07		12V	TTL 버스	자기 엔코더 12bit(출력축)	제목(무게 미확인)	
+lx224	Hiwonder LX-224HV (20kg·cm)	servo	hiwonder	33000					1.96		0.59	1.37	0.062		9~12V	TTL 버스	가변저항(240°)	상세	https://www.devicemart.co.kr/goods/view?no=15399250
+lx824	Hiwonder LX-824HV (17kg·cm)	servo	hiwonder	29700					1.67		0.5	1.17	0.057		9~12V	TTL 버스	가변저항(240°)	상세	https://www.devicemart.co.kr/goods/view?no=15399258
+zx30	HPRO ZX30S (30kg·cm)	servo	hpro	41580					2.94		0.88	2.06			5~8.4V	TTL 버스	미확인(가변저항 추정)	요약	https://www.devicemart.co.kr/goods/view?no=15394196
+ha8	Fashionstar HA8-U25H-M (25kg·cm, 정격 3.4kg·cm)	servo	fashionstar	44990					2.45		0.33	1.72			12V	TTL 버스	자기 절대 엔코더 12bit	상세	https://www.devicemart.co.kr/goods/view?no=16060186
+rs05	RobStride 05	qdd	robstride	219560	123400	112762	150700	6	1.6	5.5	0.96	3.85	0.191	7.75:1	15~60V	CAN 1Mbps	듀얼 자기 엔코더(출력축)	상세	https://www.devicemart.co.kr/goods/view?no=16060115
+edu05	RobStride EduLite 05	qdd	robstride	159720	106800	102200	115000	4	1.8	6	1.08	4.2	0.242	9:1	15~60V	CAN	듀얼 자기 엔코더	상세(정격은 기존 표)	https://www.devicemart.co.kr/goods/view?no=16060075
+rs00	RobStride 00	qdd	robstride	249480	152956	124161	235000	7	5	14	3.0	9.8	0.31	10:1	24~60V	CAN 1Mbps	듀얼 자기 엔코더	상세	https://www.devicemart.co.kr/goods/view?no=16060126
+rs01	RobStride 01	qdd	robstride	259490	166195	145391	187000	2	6	17	3.6	11.9	0.38	7.75:1	24~48V	CAN 1Mbps	자기 엔코더(1개)	상세	https://www.devicemart.co.kr/goods/view?no=16060125
+rs02	RobStride 02	qdd	robstride	289410	183123	141536	257400	12	6	17	3.6	11.9	0.405	7.75:1	24~60V	CAN 1Mbps	듀얼 자기 엔코더(출력축)	상세	https://www.devicemart.co.kr/goods/view?no=16060124
+rs06	RobStride 06	qdd	robstride	419210	215403	179930	336600	6	11	36	6.6	25.2	0.62	10:1(기억)	24~60V	CAN	듀얼 자기 엔코더	피크=상세 / 정격·무게=기억(확인 필요)	https://www.devicemart.co.kr/goods/view?no=16060114
+rs03	RobStride 03	qdd	robstride	449130	293849	223988	421000	20	20	60	12.0	42.0	0.88	9:1	24~60V	CAN	듀얼 자기 엔코더	피크=상세 / 정격·무게=알리 제목	https://www.devicemart.co.kr/goods/view?no=16060123
+rs04	RobStride 04	qdd	robstride	508970	364000	264968	477600	13	40	120	24.0	84.0	1.42	9:1	24~60V	CAN	듀얼 자기 엔코더	피크=상세 / 정격·무게=기억(확인 필요)	https://www.devicemart.co.kr/goods/view?no=16060113
+dm4310	Damiao DM-J4310-2EC	qdd	damiao	227590	241800	165537	392600	16	3	7	1.8	4.9	0.3	10:1	24V	CAN 1Mbps	듀얼 엔코더(출력축 절대)	상세	https://www.devicemart.co.kr/goods/view?no=16060231
+dm4340	Damiao DM-J4340P-2EC	qdd	damiao	349360	319400	162400	434035	18	9	27	5.4	18.9	0.36	40:1	24/48V	CAN	듀얼 엔코더	가격=요약 / 토크·무게=기억(확인 필요)	https://www.devicemart.co.kr/goods/view?no=16019401
+dm6006	Damiao DM-J6006-2EC	qdd	damiao		340800	340800	340800	1	4	12	2.4	8.4	0.44	6:1	24~48V	CAN	듀얼 14bit	정격=알리 제목 / 피크·무게=기억	
+dm8006	Damiao DM-J8006-2EC	qdd	damiao		349900	312200	387600	2	8	20	4.8	14.0	0.65	6:1	24~48V	CAN	듀얼 엔코더	정격=알리 제목 / 피크·무게=기억	
+dm8009	Damiao DM-J8009-2EC	qdd	damiao		686400	541696	898400	7	20	40	12.0	28.0	0.8	9:1	24~48V	CAN	듀얼 14bit	정격=알리 제목 / 피크·무게=기억	
+ak4536	CubeMars AK45-36 V3	qdd	cubemars	297000					8	24	4.8	16.8	0.349	36:1	24V	CAN/UART	듀얼 엔코더	상세	https://www.devicemart.co.kr/goods/view?no=16070140
+ak7010	CubeMars AK70-10 (+드라이버)	qdd	cubemars	794200					8.3	24.8	4.98	17.36	0.521	10:1	24/48V	CAN	모터축	가격=목록 / 토크=기억	https://www.devicemart.co.kr/goods/view?no=15264700
+ak109	CubeMars AK10-9 V3 (+드라이버)	qdd	cubemars	1271600					18	53	10.8	37.1	0.96	9:1	48V	CAN	듀얼	가격=목록 / 토크=기억	https://www.devicemart.co.kr/goods/view?no=15590071
+ak8064	CubeMars AK80-64 (+드라이버)	qdd	cubemars	1576300					48	120	28.8	84.0	0.85	64:1	48V	CAN	모터축	가격=목록 / 토크=기억	https://www.devicemart.co.kr/goods/view?no=15264706
+gom8010	Unitree GO-M8010-6	qdd	unitree		263800	254200	494200	5	None	23.7		16.59	0.53	6.33:1	24V	RS-485(전용)	출력축 엔코더(기억)	기억(정격 미확인 → 계산 제외)	
+rmdx8	MyActuator RMD-X8-P20-120-E	qdd	myactuator	1045000					None	120		84.0		20:1	48V	CAN	듀얼	가격=목록(사양 미확인 → 계산 제외)	https://www.devicemart.co.kr/goods/view?no=15743902
+htdw5047	Hightorque HTDW-5047-36	qdd	hightorque	336820					None	16		11.2		36:1	?	CAN	절대	요약, 품절(계산 제외)	https://www.devicemart.co.kr/goods/view?no=16060095
+diy23389	자작: T-MOTOR P80 III + 프린트 9:1	diy	diy	463400					13.3	37.9	12.0	26.53	0.885	9:1(프린트)	24V	드라이버 따라(CAN)	출력축 엔코더 따로 달아야 함	알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산	https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=23389
+diy23049	자작: DUALSKY XM9025HD-6 + 프린트 9:1	diy	diy	408300					14.4	31.6	12.0	22.12	1.25	9:1(프린트)	24V	드라이버 따라(CAN)	출력축 엔코더 따로 달아야 함	알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산	https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=23049
+diy15491	자작: DUALSKY XM7015HD-11 + 프린트 9:1	diy	diy	298300					6.2	17.7	6.2	12.39	0.6	9:1(프린트)	24V	드라이버 따라(CAN)	출력축 엔코더 따로 달아야 함	알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산	https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=15491
+diy89659	자작: EMAX GT5345-09 + 프린트 9:1	diy	diy	279300					10.4	22.3	10.4	15.61	1.1	9:1(프린트)	24V	드라이버 따라(CAN)	출력축 엔코더 따로 달아야 함	알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산	https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=89659
+diy16885	자작: S5010 360KV + 프린트 9:1	diy	diy	178300					None	None				9:1(프린트)	24V	드라이버 따라(CAN)	출력축 엔코더 따로 달아야 함	알시뱅크 11-16 조회 모터값 + 드라이버(XDrive 반 개)·엔코더·부품 어림 / 토크=leg_motors 계산	https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=16885
+diybl5283	자작: 모터뱅크 BL5283 + 프린트 15:1	diy	diy	250300					11.2	31.9	11.2	22.33	1.01	15:1(프린트)	24/36V	드라이버 따라(CAN)	홀센서만 → 출력축 엔코더 따로	모터뱅크 11-16 조회 / 토크=leg_motors_motorbank 계산(어림). PU 타이어 일체형이라 벗겨내야 함	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000034855
+msac5371	모터뱅크 MSAC-5371 (CAN판, 감속기 없음) + 프린트 9:1	qdd	motorbank	294000					None	None				9:1(프린트, 직접)	24~36V	EasyCAN 1Mbps (RS-485판 MSA4-5371 220,000원은 19200bps로 느림)	15bit 멀티턴 절대(배터리)	모터뱅크 11-16 조회. 9:1이면 계속 약 7.3 N·m(어림), 순간 토크·토크 모드 미확인 → 계산 제외	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000014312
+gsa56	모터뱅크 GSA56-2425 (24V, CAN MIT)	qdd	motorbank	317900					3.0	7.0	1.8	4.9	0.3	10:1	24V	CAN 1Mbps(MIT)	14bit ×2(모터축+출력축)	모터뱅크 11-16 조회, 상세 글	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000031987
