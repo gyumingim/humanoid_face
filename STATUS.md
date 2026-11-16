@@ -33,7 +33,10 @@
 - [ ] `leg_plan/` **(최우선)** 하체 모터 최저가 구하기: 크기 S(40 cm 서보)/M(70–80 cm)/L(120 cm)별 최저가 조합, 모터 무게 포함 반복 계산, 단계별 구매 목록
 - [ ] `gears/` 감속기 9종 설명(애니메이션+사진): 유성, 사이클로이드, 하모닉, 3K 복합 유성, 벨트, 케이블, 링크/리니어, 웜, 평기어
 - [ ] `rl_walk/` 걷기 강화학습 조사: Isaac Lab vs MuJoCo Playground/MJX/Genesis/Newton 등, PPO vs 최신 알고리즘, 최신 논문 방식(모션 모방·월드 모델·FastTD3 등), sim-to-real 체크리스트, 1·2단계 레시피
-- [ ] 결과를 폰으로 보기: localhost는 폰에서 안 열림 → 모든 페이지 반응형 확인 후 목차 페이지와 함께 claude.ai 비공개 아티팩트로 올리기
+- [x] 11-16 완료: leg_plan(1단계 = STS3215 12V × 14 약 43만 원, 40 cm 꼬마 이족), gears, rl_walk(1단계 mjlab/MuJoCo + PPO, Open Duck Mini 선례), foc, gearbox_gen, leg_motors_motorbank(어깨 후보 MSA4-5371 220,000원)
+- [ ] 디바이스마트가 11-16 저녁 접속 막힘(과다 조회 추정) → 열리면 foc 키워드(FOC, SimpleFOC, AS5047, AS5600, MT6701, CAN) 재조회·사진/사양 보완. 조회는 천천히.
+- [ ] gearbox_gen: 2단 유성·사이클로이드·3K 추가, `node gen.mjs` 실제 실행 확인(5080), 슬라이서·실출력 확인, 모터 나사 패턴 실측
+- [x] 11-16 폰으로 보기: 비공개 아티팩트 https://claude.ai/artifact/LKo7AhbHcbW3Ki85KXWW34 (루트 index.html 목차 + 하위 페이지·검토 HTML). 검토 md→HTML은 `python3 tools/md2html.py`, 폰 보완은 `tools/phone_fix.py`(한 번만). 페이지를 고치면 같은 아티팩트에 다시 올려야 폰에 반영됨
 - [ ] 하체 방향 결정: (A) 성인 상체 고정형 + 하체 받침대 / (B) 키 80 cm 걷는 로봇 / (C) 성인 크기 걷기(고가)
 
 ## 사용자 선호

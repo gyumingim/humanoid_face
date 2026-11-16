@@ -1,0 +1,105 @@
+<meta charset="utf-8">
+<title>휴머노이드 프로젝트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: 파란 띠 머리 + 한 줄 읽기 칸. 맨 위 "오늘 결론" 상자, 그 아래 분야별 카드 묶음(하체 → 상체·얼굴 → AI → 검토) */
+:root{
+  --bg:#f2f5fa; --card:#ffffff; --fg:#1b2433; --mut:#586376; --line:#d9e0ea;
+  --band:#1f5fbf; --bandfg:#ffffff; --acc:#1f5fbf; --accbg:#e8f0fc;
+  --key:#0f7a4a; --keybg:#e4f4ec;
+  --f-body:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --card:#18202b; --fg:#e5eaf2; --mut:#a2adbf; --line:#2b3543;
+  --band:#1d4a8f; --bandfg:#ffffff; --acc:#86b4ff; --accbg:#1c2a40;
+  --key:#6fd3a0; --keybg:#163126; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --card:#18202b; --fg:#e5eaf2; --mut:#a2adbf; --line:#2b3543;
+  --band:#1d4a8f; --bandfg:#ffffff; --acc:#86b4ff; --accbg:#1c2a40;
+  --key:#6fd3a0; --keybg:#163126; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);word-break:keep-all;overflow-wrap:anywhere}
+.band{background:var(--band);color:var(--bandfg)}
+.band .in,main{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band .in{padding-block:20px 18px}
+.band h1{margin:0;font-size:1.5rem;line-height:1.3;text-wrap:balance}
+.band p{margin:6px 0 0;font-size:15px;opacity:.9}
+main{padding-block:16px 56px;display:flex;flex-direction:column;gap:22px}
+.today{background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:16px 18px}
+.today h2{margin:0 0 10px;font-size:1.15rem;color:var(--acc)}
+.today ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:10px}
+.today li::marker{color:var(--acc);font-weight:700}
+.today b{color:var(--fg)}
+.today .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.today .go{display:inline-block;margin-top:2px;font-size:15px}
+section{display:flex;flex-direction:column;gap:10px;min-width:0}
+section>h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:640px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.card{display:flex;flex-direction:column;gap:4px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--fg);text-decoration:none}
+a.card:hover{border-color:var(--acc)}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a.card .t{font-weight:700;font-size:1.05rem;color:var(--acc)}
+a.card .t::after{content:" →"}
+a.card .d{font-size:15px;color:var(--mut);line-height:1.55}
+a.card.main{border:2px solid var(--key);background:var(--keybg)}
+a.card.main .t{color:var(--key)}
+.pill{display:inline-block;align-self:flex-start;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--key);color:var(--card)}
+footer{font-size:15px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+</style>
+
+<div class="band"><div class="in">
+  <h1>휴머노이드 프로젝트</h1>
+  <p>2026-11-16 조사·설계·검토 모음 · 폰에서 보기</p>
+</div></div>
+
+<main>
+<div class="today">
+  <h2>오늘 결론</h2>
+  <ol>
+    <li><b>하체 1단계는 STS3215 12V(30kg·cm) 14개</b>(12개 + 예비 2), 약 <span class="num">43만 원</span>으로 <b>키 40 cm 꼬마 이족</b>을 만들어요. 여기서 걷기 제어를 싸게 배워요.<br><a class="go" href="leg_plan/index.html">하체 최저가 계획 보기</a></li>
+    <li><b>걷기 학습은 mjlab(MuJoCo) + PPO</b>로 해요. 같은 서보로 걸은 Open Duck Mini가 선례이고, 서보 마찰 모델(BAM)도 공개돼 있어요.<br><a class="go" href="rl_walk/index.html">걷기 강화학습 정리 보기</a></li>
+    <li><b>비싼 모터(RobStride·AK45-36 등)는 1개씩만</b> 사서 출력물 속 온도·토크·원점을 재 본 다음 수량을 정해요.</li>
+    <li><b>얼굴은 10×10 cm 실리콘 시험판부터</b> 부어 두께·판 방식·고정 방법을 비교해요. 정지 머리보다 먼저예요.<br><a class="go" href="review/01_face.html">얼굴 검토 보기</a></li>
+    <li><b>AI는 클라우드 음성→음성으로 먼저 체험</b>하고(검토 권고), 로컬로 한 조각씩 바꿔요. 웹을 읽는 에이전트에는 팔 도구를 주지 않아요.<br><a class="go" href="review/03_ai_brain.html">AI 두뇌 검토 보기</a></li>
+  </ol>
+</div>
+
+<section>
+  <h2>하체 · 다리</h2>
+  <div class="cards">
+    <a class="card main" href="leg_plan/index.html"><span class="pill">가장 중요</span><span class="t">하체 최저가 계획</span><span class="d">모터 무게를 넣어 다시 계산한 S 40 cm · M 75 cm · L 120 cm 조합과 단계별 구매 목록</span></a>
+    <a class="card" href="rl_walk/index.html"><span class="t">걷기 강화학습</span><span class="d">시뮬레이터·알고리즘·최신 논문 비교, sim-to-real 체크리스트, 1·2단계 추천 레시피</span></a>
+    <a class="card" href="leg_motors/index.html"><span class="t">다리 모터 · 알시뱅크</span><span class="d">저KV 대형 아웃러너 후보와 9:1·15:1 관절 토크 계산, 레오파드 47종 제외 이유</span></a>
+    <a class="card" href="leg_motors_motorbank/index.html"><span class="t">다리 모터 · 모터뱅크</span><span class="d">일체형 서보·롤러 아웃러너·고감속 액추에이터·인휠 모터 비교</span></a>
+    <a class="card" href="foc/index.html"><span class="t">FOC 드라이버 · 엔코더</span><span class="d">ODrive S1·Micro 세트, 자석 엔코더, CAN 연결, 전원·제동 주의점</span></a>
+    <a class="card" href="gears/index.html"><span class="t">감속기 한눈에 보기</span><span class="d">유성·사이클로이드·하모닉 등 9가지를 움직이는 그림으로 설명</span></a>
+    <a class="card" href="gearbox_gen/index.html"><span class="t">감속기 생성기</span><span class="d">모터 치수를 넣으면 유성 감속기 설계·강도 점검·3D 미리보기</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>상체 · 얼굴</h2>
+  <div class="cards">
+    <a class="card" href="motors/index.html"><span class="t">어깨 모터 후보</span><span class="d">30만 원 이하 각도·속도 제어 모터 비교, 1순위 AK45-36 V3</span></a>
+    <a class="card" href="report/index.html"><span class="t">로봇 얼굴 리서치</span><span class="d">기존 얼굴 로봇 11종, 피부·작동기·제어·눈, 입·턱 6채널 시제품</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>AI</h2>
+  <div class="cards">
+    <a class="card" href="ai_brain/index.html"><span class="t">AI 두뇌 설계안</span><span class="d">듣기→생각→표정과 말→보고 판단하기 흐름, 지연·VRAM 예산, 감정 TTS</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>검토</h2>
+  <div class="cards">
+    <a class="card" href="review/index.html"><span class="t">Fable 검토 01~05</span><span class="d">얼굴·어깨·AI 두뇌·다리 구동기·다리 모터 조사를 다시 본 검토</span></a>
+  </div>
+</section>
+
+<footer>상품 사진과 이름은 판매처·제조사 페이지에서 인용한 비교 자료예요. 가격은 2026-11-16 조회 값이고 배송비·관세는 빠져 있어요. 감속기 생성기의 STL 내려받기는 이 링크에서 막혀 있어서, 내려받기는 PC에서 해요.</footer>
+</main>
