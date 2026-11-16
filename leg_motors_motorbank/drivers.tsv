@@ -1,0 +1,11 @@
+no	name	kind	v	a	fb	comm	mode	price	stock	url	fit
+1000035859	리드샤인 ELD2-RS7015B 저전압 서보 드라이버	FOC(정현파) 서보 드라이버	24~70V	정격 15A / 순간 45A, 400W	증분형 A/B/Z 엔코더(차동 5V)	RS-485 Modbus RTU, 펄스+방향, ±10V	위치·속도·토크	284900	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000035859	관절용으로 쓸 수 있는 유일한 진짜 서보 드라이버. 단 AS5047/MT6701을 ABZ 출력으로 써야 하고 크기 159×98×33mm, 가격이 큼.
+1000017890	BLD-330C BLDC 드라이버	홀센서 BLDC 드라이버	9~60V	16A	홀센서	RS-485 / CAN	속도·전류·위치(홀 기준)	258500	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000017890	전류(토크) 모드가 있지만 홀 기준이라 저속 관절 위치 정밀도가 떨어짐. 자석 엔코더 입력 없음.
+1000015869	엠디로봇 MD100 BLDC 드라이버	홀센서 BLDC 드라이버	12~24V	7A, 100W	홀/ENC	RS-485, CAN, RC, 펄스	속도 위주	121000	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000015869	AGV 바퀴용. 7A라 다리 관절엔 작음.
+1000006608	엠디로봇 MD200 (정현파)	정현파 BLDC 속도 제어기	12~24V	10A, 200W	홀센서	RS-485 19200	속도(50~5000rpm)	176000	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000006608	속도 제어기. 관절 토크 제어 불가.
+1000036804	BLD-400R4P	홀센서 BLDC 드라이버	15~48V	69~300W	홀센서	RS-485 Modbus	속도	133900	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000036804	속도 제어기.
+1000035896	BDD-1.4K-60A	홀센서 BLDC 드라이버	12~24V	정격 60A, 1.4kW	홀센서	아날로그/PWM	속도	132000	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000035896	전류는 크지만 속도 제어기.
+1000015926	BLC-160	홀센서 BLDC 컨트롤러	6~60V	16A, 380W	홀센서	PWM	속도	36300	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000015926	싸지만 속도 제어기.
+1000030770	BLD-4015 (BLOR 전용)	BLDC 속도 드라이버	12~36V	(미표기)	센서리스/홀	가변저항 VSP, FR	속도	67100	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000030770	BLOR 짐벌 모터를 그냥 돌리는 용도. 관절 제어 불가.
+1000032028	GSA80-USB (GSA 시리즈 전용 USB-CAN)	USB-CAN 어댑터	-	-	-	USB↔CAN	-	81400	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000032028	GSA80/115 설정·제어용.
+1000035506	USB to CAN 컨버터 (GSA56 전용)	USB-CAN 어댑터	-	-	-	USB↔CAN	-	32900	주문 가능 (수량 비공개)	https://www.motorbank.kr/goods/goods_view.php?goodsNo=1000035506	GSA56 설정·제어용.
