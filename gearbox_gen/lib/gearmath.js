@@ -100,11 +100,11 @@ export function findCombos(opts) {
   }
   const sizeR = opts.sizeR || 0;
   for (const o of out) {
-    let s = (Math.abs(o.ratio - target) / target) * 6;
+    let s = (Math.abs(o.ratio - target) / target) * 10;
     if (o.Zs < 17) s += (17 - o.Zs) * 0.08;
     if (!o.sunPlanetOk) s += 1.5;
     if (o.Zr - o.Zp < 12) s += 1;
-    if (sizeR) { const over = (o.ringRootR - sizeR) / sizeR; s += over > 0 ? over * 8 : -over * 1.5; }
+    if (sizeR) { const over = (o.ringRootR - sizeR) / sizeR; s += over > 0 ? over * 5 : -over * 1.5; }
     o.score = s;
   }
   out.sort((a, b) => a.score - b.score);
