@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관절 FOC 드라이버 가이드</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1c2230; --sub:#5a6476; --line:#dde2ea;
+  --accent:#2563c9; --accent-soft:#e7efff; --ok:#1f8a4c; --ok-soft:#e5f5ec;
+  --warn:#b35c00; --warn-soft:#fff2e0; --bad:#b42323; --bad-soft:#fde8e8;
+  --pow:#d9480f; --can:#2563c9; --enc:#1f8a4c; --ph:#7048e8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151c; --card:#1a2029; --ink:#e6eaf1; --sub:#9aa5b8; --line:#2c3442;
+    --accent:#6ea3ff; --accent-soft:#1d2b45; --ok:#4cc27e; --ok-soft:#173326;
+    --warn:#f0a050; --warn-soft:#3a2a14; --bad:#ff7b7b; --bad-soft:#3a1c1c;
+    --pow:#ff8a50; --can:#6ea3ff; --enc:#4cc27e; --ph:#a48bff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151c; --card:#1a2029; --ink:#e6eaf1; --sub:#9aa5b8; --line:#2c3442;
+  --accent:#6ea3ff; --accent-soft:#1d2b45; --ok:#4cc27e; --ok-soft:#173326;
+  --warn:#f0a050; --warn-soft:#3a2a14; --bad:#ff7b7b; --bad-soft:#3a1c1c;
+  --pow:#ff8a50; --can:#6ea3ff; --enc:#4cc27e; --ph:#a48bff;
+}
+*{box-sizing:border-box}
+img,svg{max-width:100%}
+body{overflow-x:hidden}
+.wrap,.card,.prod,.set,.nm,h1,h2,h3,h4,p,li{overflow-wrap:anywhere}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.65;font-size:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+header.top{background:var(--accent);color:#fff;padding:20px 16px}
+header.top h1{margin:0 auto;max-width:1080px;font-size:1.45rem}
+header.top p{margin:6px auto 0;max-width:1080px;opacity:.9;font-size:.92rem}
+h2{font-size:1.25rem;margin:34px 0 12px;padding-left:10px;border-left:5px solid var(--accent)}
+h3{font-size:1.05rem;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.prose p,.prose li{max-width:75ch}
+.analogy{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.small{font-size:.86rem;color:var(--sub)}
+a{color:var(--accent)}
+.answer{border:2px solid var(--accent)}
+.answer h2{margin-top:0;border:0;padding:0}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.set{border:1px solid var(--line);border-radius:10px;padding:12px}
+.set h3{margin-top:0}
+.line{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.line img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line);flex:none}
+.line .nm{flex:1;min-width:0;font-size:.93rem}
+.line .pr{font-weight:700;white-space:nowrap}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;border-top:2px solid var(--ink);padding-top:8px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.prod img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px}
+.prod .noimg{height:150px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:8px;color:var(--sub);font-size:.85rem;text-align:center;padding:8px}
+.prod h4{margin:8px 0 4px;font-size:.98rem;line-height:1.35}
+.prod .price{font-size:1.15rem;font-weight:800}
+.prod .shop{font-size:.8rem;color:var(--sub)}
+.prod p{margin:6px 0;font-size:.9rem}
+.prod .go{margin-top:auto;padding-top:8px}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;margin:2px 4px 2px 0;font-weight:600}
+.t-leg{background:var(--accent-soft);color:var(--accent)}
+.t-small{background:var(--ok-soft);color:var(--ok)}
+.t-no{background:var(--bad-soft);color:var(--bad)}
+.t-warn{background:var(--warn-soft);color:var(--warn)}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.warnbox{background:var(--warn-soft);border-left:5px solid var(--warn)}
+.badbox{background:var(--bad-soft);border-left:5px solid var(--bad)}
+.okbox{background:var(--ok-soft);border-left:5px solid var(--ok)}
+svg.diagram{width:100%;height:auto;max-height:360px}
+svg .t{font-size:14px;font-weight:700;text-anchor:middle;fill:var(--ink)}
+svg .ts{font-size:11.5px;text-anchor:middle;fill:var(--sub)}
+svg .tl{font-size:11.5px;fill:var(--sub)}
+svg .b-pow{fill:var(--warn-soft);stroke:var(--pow);stroke-width:2}
+svg .b-drv{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+svg .b-mot{fill:var(--card);stroke:var(--ph);stroke-width:2}
+svg .b-enc{fill:var(--ok-soft);stroke:var(--enc);stroke-width:2}
+svg .b-pc{fill:var(--card);stroke:var(--ink);stroke-width:2}
+svg .l-pow{stroke:var(--pow);stroke-width:5;fill:none}
+svg .l-ph{stroke:var(--ph);stroke-width:3;fill:none}
+svg .l-enc{stroke:var(--enc);stroke-width:2;fill:none;stroke-dasharray:6 4}
+svg .l-can{stroke:var(--can);stroke-width:3;fill:none}
+svg .fillink{fill:var(--sub)}
+svg .fillcan{fill:var(--can)}
+nav.toc{font-size:.9rem}
+nav.toc a{margin-right:12px;white-space:nowrap}
+@media (max-width:560px){ body{font-size:15px} .prod img,.prod .noimg{height:120px} }
+</style>
+</head>
+<body>
+<header class="top"><h1>휴머노이드 관절용 FOC 드라이버 · 자석 엔코더 구매 가이드</h1>
+<p>드론·짐벌 BLDC 모터 + 3D프린트 감속기로 관절 만들 때 필요한 "두뇌(드라이버)"와 "눈(엔코더)". 2026-11-16 국내 쇼핑몰 직접 조회 기준.</p></header>
+<div class="wrap">
+<nav class="toc card"><a href="#answer">① 이것만 사면 됨</a><a href="#basics">② 기초 설명</a><a href="#cands">③ 후보</a><a href="#compare">④ 비교표</a><a href="#match">궁합</a><a href="#caution">⑤ 주의</a><a href="#unknown">⑥ 확인 못 한 것</a></nav>
+
+<section id="answer" class="card answer">
+<h2>① 결론: 이것만 사면 됨</h2>
+<p class="small">가격은 각 쇼핑몰 검색 목록에 뜬 판매가(엘레파츠는 VAT 포함가로 환산된 값). 배송비 별도. 모터는 별도 — 알시뱅크 저KV 모터 조사 결과 참고(대략 짐벌 모터 2~5만원, 5010~8108급 다리 모터 5~20만원대).</p>
+<div class="sets">
+<div class="set">
+<h3><span class="tag t-leg">다리용</span> 관절 1개 세트 (24V, 연속 10~20A)</h3>
+<div class="line"><div class="noimg" style="width:56px;height:56px;font-size:.7rem;flex:none">사진 없음</div><div class="nm"><b>ODrive S1</b> — 드라이버(엔코더 칩 보드에 내장, CAN·USB)<br><span class="small">디바이스마트</span> · <a href="https://www.devicemart.co.kr/goods/view?no=15604447">링크</a></div><div class="pr">407,000원</div></div>
+<div class="line"><div class="noimg" style="width:56px;height:56px;font-size:.7rem;flex:none">사진 없음</div><div class="nm"><b>CAN 케이블 0.5m</b> (ODrive JST-GH)<br><span class="small">엘레파츠</span> · <a href="https://www.eleparts.co.kr/goods/view?no=17703370">링크</a></div><div class="pr">8,470원</div></div>
+<div class="line"><img src="img/rc_xt60h.jpg" alt="XT60H 커넥터"><div class="nm"><b>XT60H 커넥터 암수</b> (전원)<br><span class="small">알시뱅크</span> · <a href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=14042">링크</a></div><div class="pr">1,800원</div></div>
+<div class="line"><div class="noimg" style="width:56px;height:56px;font-size:.7rem;flex:none">자석</div><div class="nm"><b>지름방향 착자 자석</b> (S1 동봉 여부 확인 필요 — 없으면 따로)<br><span class="small">국내 몰에서 단품 못 찾음</span></div><div class="pr">?</div></div>
+<div class="total"><span>관절 1개당</span><span>417,270원</span></div>
+<p class="small"><b>처음 한 번만</b>(모든 관절 공용): ODrive USB-CAN 어댑터 <a href="https://www.eleparts.co.kr/goods/view?no=17719892">107,200원</a> + 6S 리튬이온 배터리 <a href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=102511">65,000원</a> = <b>172,200원</b>. → 첫 관절까지 <b>약 589,470원</b>.<br>
+<b>2순위(아끼기)</b>: XDrive V3.6 FOC <a href="https://www.devicemart.co.kr/goods/view?no=15775523">149,600원</a>(2채널로 추정 → 관절 2개) + AS5047P 엔코더 보드 35,500원×2 + 제동 저항. 관절당 약 11만원대지만 사양·제동저항 동봉은 <b>확인 필요</b>.</p>
+</div>
+<div class="set">
+<h3><span class="tag t-small">작은 관절용</span> 관절 1개 세트 (짐벌 모터, 몇 A)</h3>
+<div class="line"><div class="noimg" style="width:56px;height:56px;font-size:.7rem;flex:none">사진 없음</div><div class="nm"><b>ODrive Micro</b> — 드라이버 + 엔코더 내장 + <b>자석 포함</b>(상품명 표기)<br><span class="small">엘레파츠(해외재고)</span> · <a href="https://www.eleparts.co.kr/goods/view?no=17657405">링크</a></div><div class="pr">158,100원</div></div>
+<div class="line"><div class="noimg" style="width:56px;height:56px;font-size:.7rem;flex:none">사진 없음</div><div class="nm"><b>CAN 케이블 0.15m</b><br><span class="small">엘레파츠</span> · <a href="https://www.eleparts.co.kr/goods/view?no=17703369">링크</a></div><div class="pr">4,690원</div></div>
+<div class="line"><img src="img/mc_xt30.jpg" alt="XT30 커넥터"><div class="nm"><b>XT30U 커넥터</b> (전원)<br><span class="small">메카솔루션</span> · <a href="https://mechasolution.com/goods/goods_view.php?goodsNo=598019">링크</a></div><div class="pr">600원</div></div>
+<div class="total"><span>관절 1개당</span><span>163,390원</span></div>
+<p class="small">USB-CAN 어댑터·전원은 다리용과 <b>같은 걸 공용</b>. 같은 회사(ODrive) 제품이라 PC 프로그램·CAN 명령이 다리와 똑같아 편합니다. 디바이스마트에도 같은 제품이 341,000원에 있으나 엘레파츠 쪽이 훨씬 쌉니다(해외 재고라 배송 1~2주·취소 불가일 수 있음).<br>
+<b>2순위(아끼기·직접 코딩)</b>: ST B-G431B-ESC1 <a href="https://www.eleparts.co.kr/goods/view?no=8145910">73,000원</a> + AS5047P 엔코더 보드 <a href="https://www.eleparts.co.kr/goods/view?no=3366786">35,500원</a> + SN65HVD230 CAN 모듈 <a href="https://www.eleparts.co.kr/goods/view?no=1024348">9,042원</a> + XT30 600원 = <b>118,142원</b> (+자석). SimpleFOC(아두이노식 오픈소스 FOC 라이브러리)로 직접 펌웨어를 올려야 해서 초보에겐 어렵습니다.</p>
+</div>
+</div>
+</section>
+<section id="basics">
+<h2>② 처음 보는 사람을 위한 설명</h2>
+
+<div class="card prose">
+<h3>FOC가 뭐예요? (드론 ESC와 뭐가 다른가)</h3>
+<p><b>BLDC 모터</b>(브러시 없는 모터, 드론·짐벌에 쓰는 동그란 모터)는 전선 3가닥에 전기를 <b>순서대로 바꿔 가며</b> 넣어야 돕니다. 이 순서를 정해 주는 게 드라이버입니다.</p>
+<ul>
+<li><b>드론 ESC</b>(전자 변속기): "빨리 돌아라"만 잘합니다. 모터가 <b>지금 몇 도에 있는지 모르고</b> 대충 순서대로 밀어 줍니다. 멈춰서 버티기, 천천히 정확히 돌기를 못 합니다. → 프로펠러용.</li>
+<li><b>FOC 드라이버</b>(Field Oriented Control, 우리말로 "벡터 제어"): 모터 축이 <b>정확히 몇 도인지 보면서</b> 가장 힘이 잘 나는 방향으로 전기를 넣습니다. 그래서 <b>멈춘 채 힘주기(토크 유지)</b>, 아주 느리게 돌기, "딱 30도만 가서 서기"가 됩니다. → 로봇 관절용.</li>
+</ul>
+<p class="analogy">비유: ESC는 눈 감고 자전거 페달을 박자 맞춰 밟는 사람, FOC는 페달 위치를 보면서 지금 제일 힘이 실리는 쪽으로 밟는 사람입니다. 언덕(무거운 다리)에서 서 있을 수 있는 건 후자뿐입니다.</p>
+
+<h3>엔코더(각도 센서)는 왜 필요해요?</h3>
+<p>FOC는 "모터가 지금 몇 도인가"를 알아야 합니다. 그걸 알려 주는 부품이 <b>엔코더</b>(회전 각도 센서)입니다. 여기서 쓰는 건 <b>자석 엔코더</b>: 모터 축 끝에 작은 동전 모양 자석을 붙이고, 그 바로 앞(1~2mm)에 칩을 두면 자석이 도는 방향을 읽어 각도를 알아냅니다. 닿지 않아서 닳지 않습니다.</p>
+<ul>
+<li>자석은 반드시 <b>지름방향 착자(diametric)</b> — 동전의 한쪽 반은 N극, 다른 반은 S극인 자석. 흔한 냉장고 자석처럼 앞면 N·뒷면 S인 것(축방향 착자)은 <b>안 됩니다</b>.</li>
+<li><b>AS5047P</b>: SPI(빠른 유선 통신) 14비트(한 바퀴를 16384칸으로 나눔), 아주 빠름 → FOC용 <b>추천</b>. ABI(펄스 신호) 출력도 있어 ODrive v3.6에 바로 꽂힘.</li>
+<li><b>MT6701</b>: 싸고(칩 3~4천원) SPI/ABI/I2C 다 됨. 국내에선 칩만 보이고 완성 모듈은 드뭄.</li>
+<li><b>AS5048A</b>: SPI 14비트. 좋지만 비쌈.</li>
+<li><b>AS5600</b>: I2C(느린 2선 통신) 12비트. 싸고 흔하지만 <b>느려서 고속 FOC에는 비추</b>. 짐벌 모터를 천천히 돌리는 SimpleFOC 연습용으론 OK.</li>
+</ul>
+<p class="analogy">감속기(3D프린트 기어) 때문에 모터는 관절보다 6~10배 빨리 돕니다. 그래서 각도 센서도 빨라야 합니다. AS5600은 "느린 카메라로 빠른 공 찍기"와 비슷합니다.</p>
+
+<h3>CAN은 뭐예요?</h3>
+<p>관절이 10개 넘으면 드라이버마다 USB 선을 PC에 꽂을 수 없습니다. <b>CAN</b>(자동차에서 쓰는 튼튼한 2선 통신)은 <b>전선 2가닥(CANH, CANL)에 드라이버 여러 개를 줄줄이 연결</b>하고, 각자 번호(ID)를 붙여 PC가 "3번 관절 20도로" 하고 부르는 방식입니다.</p>
+<ul>
+<li>PC 쪽에는 <b>USB-CAN 어댑터</b> 하나만 있으면 됩니다.</li>
+<li>CAN 선의 <b>양 끝에 120Ω 저항</b>(종단 저항)이 있어야 합니다. 중간 장치엔 붙이지 않습니다. 많은 보드·어댑터에 스위치나 점퍼로 들어 있습니다.</li>
+<li>드라이버에 CAN 칩이 없으면(예: SimpleFOC 소형 보드) <b>CAN 트랜시버 모듈</b>(마이컴 신호 ↔ CAN 선 변환기)을 따로 붙입니다.</li>
+</ul>
+<p class="analogy">비유: CAN은 한 줄로 이어진 단체 무전기. 모두가 같은 채널을 듣고, 자기 번호가 불리면 대답합니다.</p>
+</div>
+
+<div class="card">
+<h3>한 장으로 보는 연결도</h3>
+<div class="tbl"><svg style="min-width:620px" viewBox="0 0 760 330" role="img" aria-label="모터, 엔코더, 드라이버, CAN, PC 연결도" class="diagram">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fillink"/></marker>
+  </defs>
+  <!-- battery -->
+  <rect x="20" y="20" width="150" height="56" rx="8" class="b-pow"/>
+  <text x="95" y="44" class="t">전원 24V</text><text x="95" y="63" class="ts">배터리 / 파워서플라이</text>
+  <!-- driver 1 -->
+  <rect x="260" y="20" width="170" height="70" rx="8" class="b-drv"/>
+  <text x="345" y="48" class="t">FOC 드라이버 1</text><text x="345" y="68" class="ts">CAN ID 1</text>
+  <!-- driver 2 -->
+  <rect x="260" y="200" width="170" height="70" rx="8" class="b-drv"/>
+  <text x="345" y="228" class="t">FOC 드라이버 2</text><text x="345" y="248" class="ts">CAN ID 2</text>
+  <!-- motors -->
+  <circle cx="560" cy="55" r="34" class="b-mot"/><text x="560" y="52" class="t">모터</text><text x="560" y="69" class="ts">+감속기</text>
+  <circle cx="560" cy="235" r="34" class="b-mot"/><text x="560" y="232" class="t">모터</text><text x="560" y="249" class="ts">+감속기</text>
+  <!-- encoders -->
+  <rect x="630" y="35" width="110" height="40" rx="6" class="b-enc"/><text x="685" y="52" class="ts">자석+엔코더</text><text x="685" y="67" class="ts">(축 끝)</text>
+  <rect x="630" y="215" width="110" height="40" rx="6" class="b-enc"/><text x="685" y="232" class="ts">자석+엔코더</text><text x="685" y="247" class="ts">(축 끝)</text>
+  <!-- PC -->
+  <rect x="20" y="230" width="150" height="56" rx="8" class="b-pc"/>
+  <text x="95" y="254" class="t">PC / 노트북</text><text x="95" y="273" class="ts">USB-CAN 어댑터</text>
+  <!-- power lines -->
+  <path d="M170,48 L260,48" class="l-pow" marker-end="url(#ar)"/>
+  <path d="M215,48 L215,215 L260,215" class="l-pow" marker-end="url(#ar)"/>
+  <text x="222" y="140" class="tl">굵은 선 = 전원</text>
+  <!-- motor phase -->
+  <path d="M430,55 L524,55" class="l-ph" marker-end="url(#ar)"/><text x="477" y="46" class="tl">3상 선</text>
+  <path d="M430,235 L524,235" class="l-ph" marker-end="url(#ar)"/>
+  <!-- encoder feedback -->
+  <path d="M685,75 Q685,110 430,82" class="l-enc" marker-end="url(#ar)"/><text x="600" y="112" class="tl">각도(SPI)</text>
+  <path d="M685,255 Q685,300 430,262" class="l-enc" marker-end="url(#ar)"/>
+  <!-- CAN bus -->
+  <path d="M170,258 L215,258 L215,160 L345,160 L345,90" class="l-can"/>
+  <path d="M345,160 L345,200" class="l-can"/>
+  <text x="250" y="154" class="tl">CAN 2선 (H/L)</text>
+  <circle cx="345" cy="160" r="4" class="fillcan"/>
+  <text x="440" y="170" class="tl">… 3번, 4번 관절도 같은 줄에</text>
+</svg></div>
+<p class="small">(폰에서는 그림을 옆으로 밀어 보세요) PC → USB-CAN → (CAN 2선) → 드라이버 여러 개. 드라이버 → 모터(3가닥), 모터 축 끝의 자석을 엔코더가 읽어 드라이버에 알려 줌. 전원은 굵은 선으로 각 드라이버에 따로.</p>
+</div>
+</section>
+<section id="cands">
+<h2>③ 후보 카드</h2>
+<p class="small">"사양"은 제조사 공개 사양을 기억해 적은 값이고, 쇼핑몰 상세 페이지로는 확인하지 못했습니다(아래 ⑥ 참고). 사기 전 상세 페이지에서 꼭 다시 보세요.</p>
+<h3>FOC 드라이버</h3>
+<div class="grid">
+<div class="prod"><div class="noimg">사진 못 받음<br>(디바이스마트 접속 불가)</div><h4>ODrive S1</h4><div class="price">407,000원</div><div class="shop">디바이스마트</div><p><span class="tag t-leg">다리 1순위</span></p><p>1채널. 12~48V, 연속 약 40A·순간 약 80A(제조사 사양, 확인 필요). 자석 엔코더 보드 내장, CAN·USB-C·UART. ODrive 0.6 펌웨어 + 공식 PC 프로그램(GUI) 있음.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15604447">상품 보기</a> · 단자형 <a href="https://www.devicemart.co.kr/goods/view?no=15604446">ODS1-ST 407,000원</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>ODrive Micro (ODMICRO)</h4><div class="price">158,100원</div><div class="shop">엘레파츠(해외재고) · 디바이스마트 341,000원</div><p><span class="tag t-small">작은 관절 1순위</span></p><p>1채널, 손바닥보다 작음. 약 12~32V, 연속 수 A급(약 7A, 확인 필요). 엔코더 내장·<b>자석 포함</b>, CAN·USB. 짐벌 모터·작은 5010급 저부하 관절.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=17657405">엘레파츠</a> · <a href="https://www.devicemart.co.kr/goods/view?no=15604448">디바이스마트</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>ODrive Pro</h4><div class="price">572,000원</div><div class="shop">디바이스마트</div><p><span class="tag t-leg">무릎·고관절 고출력</span></p><p>1채널, 최대 약 58V, 연속 약 70A(확인 필요). 8108급 큰 모터에 여유. 처음 사기엔 과함.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15604444">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>XDrive V3.6 FOC</h4><div class="price">149,600원</div><div class="shop">디바이스마트</div><p><span class="tag t-leg">다리 2순위(저가)</span><span class="tag t-warn">사양 확인 필요</span></p><p>ODrive v3.6 설계를 따른 호환 보드로 보임. v3.6이면 <b>2채널</b>(모터 2개), 24V형/56V형, 엔코더 별도(ABI/SPI), CAN·USB, <b>제동 저항 필수</b>.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15775523">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>ODrive V3.6 BLDC 모터 드라이버 (호환품 추정)</h4><div class="price">195,800원</div><div class="shop">디바이스마트</div><p><span class="tag t-warn">확인 필요</span></p><p>정품 v3.6(627,000원, 단종 예정 NRND)과 다른 상품. 위 XDrive와 같은 계열로 보임.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15775550">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>XDrive MINI / XDrive-S</h4><div class="price">86,900원 / 106,700원</div><div class="shop">디바이스마트</div><p><span class="tag t-small">작은 관절 대안</span><span class="tag t-warn">사양 확인 필요</span></p><p>소형 FOC 서보 드라이버. 전류·통신·펌웨어 미확인. 같은 판매처의 TLE5012B 엔코더 보드(47,300원)와 짝으로 파는 것으로 보임.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15775528">MINI</a> · <a href="https://www.devicemart.co.kr/goods/view?no=15775522">S</a></div></div>
+<div class="prod"><img src="img/el_bg431b.jpg" alt="B-G431B-ESC1"><h4>ST B-G431B-ESC1</h4><div class="price">73,000원</div><div class="shop">엘레파츠(해외재고)</div><p><span class="tag t-small">작은 관절 2순위</span><span class="tag t-no">다리엔 부족</span></p><p>1채널, 드론 ESC 크기. 6S(약 24V)까지, 순간 약 40A(연속은 훨씬 작음, 방열 필요). SimpleFOC 지원. 엔코더는 패드에 납땜, CAN은 트랜시버 추가 필요(확인 필요).</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=8145910">상품 보기</a></div></div>
+</div>
+
+<h3>자석 엔코더</h3>
+<div class="grid">
+<div class="prod"><img src="img/el_as5047p_ab.jpg" alt="AS5047P 어댑터보드"><h4>AS5047P 어댑터보드 (ams 정품)</h4><div class="price">35,500원</div><div class="shop">엘레파츠(해외재고)</div><p><span class="tag t-leg">추천</span></p><p>SPI 14비트·고속, ABI 출력도 있어 ODrive v3.6·XDrive·SimpleFOC 모두 OK. 자석 동봉 여부 확인 필요.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=3366786">상품 보기</a></div></div>
+<div class="prod"><img src="img/el_as5048a_ab.jpg" alt="AS5048A 어댑터보드"><h4>AS5048A 어댑터보드</h4><div class="price">35,000원</div><div class="shop">엘레파츠(해외재고)</div><p>SPI 14비트. ODrive v3.6 펌웨어(0.5.x)가 SPI로 지원. 속도는 AS5047P보다 느린 편.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=855092">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>FocEncoder TLE5012B 보드</h4><div class="price">47,300원</div><div class="shop">디바이스마트</div><p><span class="tag t-warn">XDrive용 추정</span></p><p>인피니언 TLE5012B(SSC/SPI 계열, 15비트). XDrive와 같은 판매처. ODrive 정품 펌웨어와의 호환은 확인 필요.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15775542">상품 보기</a></div></div>
+<div class="prod"><img src="img/mc_as5600.jpg" alt="AS5600 모듈"><h4>AS5600 모듈 + 디스크 자석</h4><div class="price">3,800원 <span class="tag t-no">품절</span></div><div class="shop">메카솔루션</div><p><span class="tag t-warn">연습용만</span></p><p>I2C 12비트, 느림. 짐벌 모터 SimpleFOC 연습엔 OK, ODrive·다리엔 비추.</p><div class="go"><a href="https://mechasolution.com/goods/goods_view.php?goodsNo=605131">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">칩만 있음</div><h4>MT6701 (칩 단품)</h4><div class="price">3,310원~</div><div class="shop">엘레파츠(해외)</div><p>SOP-8 칩만. 직접 기판을 만들어야 해서 초보엔 비추. 완성 모듈은 국내 몰에서 못 찾음.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=11513911">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>ODrive 8192 CPR 엔코더 (CUI AMT102)</h4><div class="price">176,000원</div><div class="shop">디바이스마트</div><p>정전용량식, v3.6용 정품 액세서리. 비싸고 축 끼우는 방식. 자석식이 더 쌈.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15604466">상품 보기</a></div></div>
+</div>
+
+<h3>통신(CAN)</h3>
+<div class="grid">
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>ODrive USB-CAN-01-CBL</h4><div class="price">107,200원</div><div class="shop">엘레파츠(해외재고)</div><p><span class="tag t-leg">1순위</span></p><p>ODrive 공식 USB-CAN(케이스·케이블 포함). 리눅스 SocketCAN으로 바로 잡힐 가능성 높음 → ROS2·파이썬 쉬움.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=17719892">상품 보기</a></div></div>
+<div class="prod"><img src="img/el_usbcan_a.jpg" alt="Waveshare USB-CAN-A"><h4>Waveshare USB-CAN-A</h4><div class="price">43,560원</div><div class="shop">엘레파츠</div><p><span class="tag t-warn">확인 필요</span></p><p>저렴. 다만 자체 시리얼 방식이면 리눅스 표준 CAN(SocketCAN)으로 안 잡혀 ODrive 도구와 바로 안 맞을 수 있음.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=12311349">상품 보기</a></div></div>
+<div class="prod"><img src="img/el_usbcan_cheap.jpg" alt="USB to CAN 컨버터"><h4>ShenzenAV USB to CAN 컨버터</h4><div class="price">9,570원</div><div class="shop">엘레파츠</div><p><span class="tag t-warn">칩·방식 불명</span></p><p>아주 쌈. 내부가 CANable(gs_usb/slcan) 계열이면 쓸 만, 아니면 고생. 상세 확인 필요.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=19023245">상품 보기</a></div></div>
+<div class="prod"><img src="img/el_sn65hvd230.jpg" alt="SN65HVD230 CAN 보드"><h4>Waveshare SN65HVD230 CAN Board</h4><div class="price">9,042원</div><div class="shop">엘레파츠</div><p><span class="tag t-small">SimpleFOC 보드용</span></p><p>3.3V 마이컴(STM32·ESP32)에 붙이는 CAN 트랜시버. ODrive는 이미 내장이라 불필요.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=1024348">상품 보기</a></div></div>
+<div class="prod"><img src="img/el_tja1050.jpg" alt="TJA1050 모듈"><h4>TJA1050 CAN 트랜시버 모듈</h4><div class="price">2,475원</div><div class="shop">엘레파츠</div><p>5V용. 3.3V 마이컴엔 SN65HVD230 쪽이 안전.</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=19016033">상품 보기</a></div></div>
+</div>
+
+<h3>전원·커넥터·제동</h3>
+<div class="grid">
+<div class="prod"><img src="img/rc_liion6s.jpg" alt="6S 리튬이온 배터리"><h4>DOGCOM 21700 6S 22.2V 4000mAh 10C 리튬이온 (XT60)</h4><div class="price">65,000원</div><div class="shop">알시뱅크</div><p>연속 약 40A(10C). 다리 관절 2~3개 시험에 적당. 8000mAh(115,000원)도 있음. 리포(150C급, 4~7만원)보다 오래가고 덜 위험.</p><div class="go"><a href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=102511">4000mAh</a> · <a href="https://www.rcbank.co.kr/shop/goods/goods_view.php?goodsno=102512">8000mAh</a></div></div>
+<div class="prod"><div class="noimg">사진 없음</div><h4>TMC S60-24S 24V 60W SMPS</h4><div class="price">20,900원</div><div class="shop">엘레파츠</div><p><span class="tag t-warn">책상 시험용만</span></p><p>24V 2.5A. 모터 하나 천천히 돌려보기용. 다리 힘주기엔 부족(최소 24V 10A=240W급 필요, 국내 몰에서 대용량은 별도 확인).</p><div class="go"><a href="https://www.eleparts.co.kr/goods/view?no=4193338">상품 보기</a></div></div>
+<div class="prod"><div class="noimg">사진 못 받음</div><h4>ODrive Regen Clamp</h4><div class="price">308,000원</div><div class="shop">디바이스마트</div><p>S1·Pro·Micro를 <b>파워서플라이</b>로 쓸 때 회생전력 흡수. 배터리 전원이면 보통 생략. 비쌈.</p><div class="go"><a href="https://www.devicemart.co.kr/goods/view?no=15604468">상품 보기</a></div></div>
+<div class="prod"><img src="img/mc_xt60.jpg" alt="XT60H"><h4>Amass XT60H 커넥터</h4><div class="price">450원</div><div class="shop">메카솔루션 (알시뱅크 1조 1,800원)</div><p>다리 전원용(연속 약 30A). 작은 관절은 XT30U 600원.</p><div class="go"><a href="https://mechasolution.com/goods/goods_view.php?goodsNo=598021">XT60H</a> · <a href="https://mechasolution.com/goods/goods_view.php?goodsNo=598019">XT30U</a></div></div>
+</div>
+</section>
+
+<section id="compare">
+<h2>④ 비교표</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>가격(최저)</th><th>전압</th><th>연속/순간 전류</th><th>모터 수</th><th>엔코더</th><th>통신</th><th>펌웨어</th><th>제동저항</th><th>용도</th></tr></thead>
+<tbody>
+<tr><td>ODrive S1</td><td class="num">407,000</td><td>12~48V</td><td>~40A / ~80A</td><td>1</td><td>내장(+외부)</td><td>CAN·USB·UART</td><td>ODrive 0.6</td><td>없음(클램프·배터리)</td><td>다리 1순위</td></tr>
+<tr><td>ODrive Pro</td><td class="num">572,000</td><td>12~58V</td><td>~70A / ~120A</td><td>1</td><td>외부 다양</td><td>CAN·USB·UART</td><td>ODrive 0.6</td><td>없음</td><td>큰 다리</td></tr>
+<tr><td>ODrive Micro</td><td class="num">158,100</td><td>~12~32V</td><td>~7A</td><td>1</td><td>내장+자석</td><td>CAN·USB</td><td>ODrive 0.6</td><td>없음</td><td>작은 관절 1순위</td></tr>
+<tr><td>XDrive V3.6 FOC</td><td class="num">149,600</td><td>24/56V형?</td><td>v3.6급?</td><td>2?</td><td>ABI·SPI</td><td>CAN·USB</td><td>ODrive 0.5.x 계열?</td><td><b>필수</b></td><td>다리 2순위</td></tr>
+<tr><td>ODrive v3.6 정품(NRND)</td><td class="num">627,000</td><td>최대 56V</td><td>~40A/~60A</td><td>2</td><td>ABI·SPI·홀</td><td>CAN·USB·UART</td><td>ODrive 0.5.x</td><td><b>필수</b></td><td>비추(비쌈·단종예정)</td></tr>
+<tr><td>XDrive MINI</td><td class="num">86,900</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>확인 필요</td></tr>
+<tr><td>B-G431B-ESC1</td><td class="num">73,000</td><td>~6S</td><td>작음 / ~40A</td><td>1</td><td>ABI·홀(패드)</td><td>UART(+CAN 트랜시버)</td><td>SimpleFOC·ST MCSDK</td><td>보통 불필요</td><td>작은 관절 2순위</td></tr>
+</tbody></table></div>
+<p class="small">?, ~ 표시는 쇼핑몰 상세로 확인 못 한 값. 전류는 방열 조건에 따라 크게 다름.</p>
+</section>
+
+<section id="match">
+<h2>같이 써야 하는 것 / 서로 안 맞는 것</h2>
+<div class="card prose">
+<ul>
+<li class="okbox" style="padding:6px 10px;list-style:none"><b>ODrive S1·Micro·Pro</b>끼리는 같은 CAN 명령·PC 프로그램 → <b>다리=S1, 작은 관절=Micro</b>로 섞어도 한 줄 CAN에 같이 묶임. 가장 쉬운 조합.</li>
+<li><b>ODrive S1/Micro는 엔코더 내장</b> → 엔코더 칩 따로 살 필요 없음. 대신 모터 축 끝(뒤쪽)에 자석을 붙이고 보드를 그 위에 고정할 자리가 필요. 감속기 설계 시 모터 뒤쪽 공간을 비워 두세요. (축이 뒤로 안 나온 모터는 외부 엔코더 필요 — 확인)</li>
+<li><b>ODrive v3.6·XDrive 계열</b>: 엔코더 별도(AS5047P 추천, ABI나 SPI로 연결), <b>제동 저항 필수</b>. 펌웨어가 S1과 달라(0.5.x) 명령·설정이 약간 다름.</li>
+<li class="badbox" style="padding:6px 10px;list-style:none"><b>AS5600 + ODrive</b>: ODrive v3.6 공식 펌웨어는 I2C 엔코더(AS5600)를 <b>직접 지원하지 않는 것으로 알려짐</b>(확인 필요). AS5600은 SimpleFOC 연습용으로만.</li>
+<li class="badbox" style="padding:6px 10px;list-style:none"><b>SimpleFOC 소형 보드(B-G431B-ESC1 등) + 다리</b>: 연속 전류·방열이 부족해 <b>다리용 X</b>. 짐벌 모터 관절만.</li>
+<li><b>SimpleFOC 보드 + CAN</b>: 보드에 CAN 트랜시버가 없으면 SN65HVD230 모듈 추가 + CAN 통신 코드를 직접 작성. ODrive처럼 바로 되지 않음.</li>
+<li><b>USB-CAN 어댑터</b>: ODrive 파이썬 도구·ROS2는 리눅스 SocketCAN(can0)을 씀. Waveshare USB-CAN-A처럼 자체 프로토콜이면 바로 안 맞을 수 있음 → ODrive 공식 어댑터가 안전.</li>
+<li><b>전압 맞추기</b>: ODrive Micro는 약 32V까지라 <b>6S(만충 25.2V) OK, 8S 이상 X</b>. 모든 관절을 6S 하나로 맞추면 편함.</li>
+<li><b>모터 KV</b>: 다리엔 저KV(약 100~300KV) 모터가 같은 전류로 힘이 셈. 고KV 드론 모터는 전류만 많이 먹고 힘이 약함.</li>
+</ul>
+</div>
+</section>
+<section id="caution">
+<h2>⑤ 주의할 것 (꼭 읽기)</h2>
+<div class="card warnbox prose">
+<h3>1. 전원 — 리포 배터리는 "물 대신 휘발유"</h3>
+<ul>
+<li>24V급이면 <b>6셀(6S, 22.2V) 리포·리튬이온 배터리</b> 또는 <b>24V 파워서플라이(SMPS, 벽 전기를 직류로 바꾸는 상자)</b>.</li>
+<li>책상 시험은 <b>파워서플라이</b>가 안전합니다(전류 제한 가능한 실험용 전원이면 더 좋음). 다만 일반 SMPS는 <b>모터가 되돌려 보내는 전기(회생전력)를 못 받아서</b> 전압이 튀어 꺼지거나 고장날 수 있습니다 → 아래 2번.</li>
+<li>리포 배터리는 단락(+와 −가 닿음)되면 불이 납니다. 커넥터(XT60 등)를 먼저 납땜하고, 배터리는 맨 마지막에 꽂으세요. 전원선 중간에 <b>퓨즈</b>(30A 정도)를 넣으면 좋습니다.</li>
+</ul>
+<h3>2. 제동 저항(브레이크 저항) / 회생 클램프</h3>
+<ul>
+<li>모터를 급히 세우거나 다리가 내려앉을 때 모터가 <b>발전기</b>가 되어 전기를 거꾸로 밀어 넣습니다. 배터리는 어느 정도 받아 주지만, <b>파워서플라이는 못 받습니다</b>.</li>
+<li><b>ODrive v3.6(및 XDrive 등 복제품)</b>: 보드에 "AUX" 단자가 있고 <b>제동 저항을 꼭 달아야</b> 합니다(보통 2Ω 50W 시멘트/알루미늄 저항이 동봉되는 경우가 많음 — 구매 전 동봉 여부 확인).</li>
+<li><b>ODrive S1·Pro·Micro</b>: 제동 저항 단자가 없습니다. 파워서플라이로 쓸 땐 ODrive 공식 <b>Regen Clamp</b>(디바이스마트 308,000원)나 배터리를 쓰라는 것이 공식 안내입니다. 배터리 전원이면 보통 생략합니다.</li>
+<li>소형 짐벌용 보드(B-G431B-ESC1 등)는 전류가 작아 대개 문제 없지만, 파워서플라이 + 급정지 반복이면 큰 전해 콘덴서(예: 470µF 35V 이상)를 전원 쪽에 추가하면 안전합니다.</li>
+</ul>
+<h3>3. 발열</h3>
+<ul>
+<li>"연속 전류"는 <b>바람(팬)과 방열판이 있을 때</b> 기준인 경우가 많습니다. 다리처럼 <b>서 있기만 해도 계속 힘을 주는</b> 관절은 생각보다 뜨거워집니다.</li>
+<li>모터도 뜨거워집니다. 3D프린트 감속기(PLA는 약 55~60℃에서 물러짐)라면 <b>PETG·ABS·ASA·PA</b> 같은 열에 강한 재료를 고려하세요.</li>
+<li>처음엔 손으로 만져 볼 수 있는 온도(약 50℃ 이하)인지 자주 확인. 온도 센서(서미스터) 입력이 있는 보드면 연결해 두세요.</li>
+</ul>
+<h3>4. 처음엔 낮은 전압·작은 전류로</h3>
+<ul>
+<li>첫 시험은 <b>12V, 전류 제한 2~5A</b> 정도로 시작해 모터 보정(캘리브레이션: 드라이버가 모터와 엔코더를 맞춰 보는 과정)이 성공하는지부터 확인.</li>
+<li>모터는 <b>단단히 고정</b>(바이스나 클램프). 보정 중에 모터가 혼자 움찔거리며 돕니다.</li>
+<li>감속기·다리를 달기 전에 <b>모터만</b> 먼저 돌려 보세요. 문제가 생기면 범위를 좁히기 쉽습니다.</li>
+<li>속도·전류 한계(velocity limit, current limit)를 낮게 설정해 두고 조금씩 올리세요. 다리에 사람 손가락이 끼지 않게.</li>
+<li>비상 정지: 손 닿는 곳에 <b>전원 차단 스위치</b>(또는 XT60 뽑기)를 두세요.</li>
+</ul>
+<h3>5. 엔코더 자석 붙이기</h3>
+<ul>
+<li>자석은 <b>모터 축 정중앙</b>에, 칩도 <b>그 정중앙 위</b> 1~2mm. 중심이 1mm만 어긋나도 각도가 흔들립니다.</li>
+<li>자석 붙이는 축·브래킷이 <b>쇠(강철)</b>면 자기장이 휩니다. 알루미늄·플라스틱 홀더가 좋습니다.</li>
+<li>엔코더 선(SPI)은 모터 3상 선과 <b>떨어뜨리고 짧게</b>. 노이즈(전기 잡음)로 각도가 튀면 모터가 덜덜 떱니다.</li>
+</ul>
+</div>
+</section>
+<section id="unknown">
+<h2>⑥ 확인 못 한 것</h2>
+<div class="card prose">
+<ul>
+<li><b>디바이스마트</b>: 처음 "ODrive" 검색 1회(52건)는 성공했으나, 그 뒤 약 30분간 사이트 접속 자체가 시간 초과(다른 조사와 겹친 접속 제한으로 추정). 그래서 디바이스마트 상품은 <b>검색 목록의 이름·가격만</b> 있고, <b>사진·재고·상세 사양은 못 봄</b>. FOC·SimpleFOC·AS5047·AS5600·MT6701·CAN 등 나머지 키워드도 디바이스마트에선 조회 못 함 → 디바이스마트에 SimpleFOC 보드·AS5047P 모듈·CANable 등이 더 있을 수 있음.</li>
+<li><b>엘레파츠</b>: 검색 목록은 됐지만 <b>상품 상세 페이지는 "접근이 제한되었습니다"(403)</b> → 재고·자석 동봉·배송일 미확인. 대부분 "해외재고"(디지키 등 공급, 주문 후 취소 불가, 배송 1주 안팎).</li>
+<li><b>알시뱅크</b>(rcbank.co.kr): RC 전문몰이라 <b>FOC 드라이버·자석 엔코더·CAN 어댑터는 없음</b>(FOC 검색은 RC카용 일체형 ESC만, SimpleBGC 짐벌 보드는 품절). 배터리·XT60 커넥터만 사용.</li>
+<li><b>메카솔루션</b>: ODrive·AS5047·MT6701·SimpleFOC 결과 없음. AS5600 모듈(품절), MCP2515 CAN 모듈(품절), XT60/XT30만.</li>
+<li>moteus(mjbots), ODESC, MKS ESC, CANable: 조회한 국내 몰에서 <b>못 찾음</b>.</li>
+<li>ODrive S1에 엔코더 자석이 동봉되는지, XDrive 계열의 정확한 전류·채널 수·펌웨어, AS5047P 어댑터보드 자석 동봉 여부, 저가 USB-CAN의 내부 칩.</li>
+<li>지름방향 착자 자석 단품(보통 6×2.5mm 네오디뮴) 국내 판매처.</li>
+<li>다리용 24V 대용량(240W 이상) 파워서플라이 국내 가격.</li>
+</ul>
+<p class="small">원자료: <a href="candidates.tsv">candidates.tsv</a>(추린 후보), <code>raw/</code> 폴더(쇼핑몰별 검색 결과 TSV). 조회일 2026-11-16.</p>
+</div>
+</section>
+</div>
+</body>
+</html>
