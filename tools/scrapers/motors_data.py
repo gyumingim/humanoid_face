@@ -1,0 +1,28 @@
+# 수기 정리 사양. src: 'page'=상품 페이지 글/표, 'img'=상품 페이지 사양 이미지에서 읽음, 'est'=출력W/정격V로 추정
+# (goodsno, 이름, 브랜드, 형식, 지름, 길이, KV, Imax, Imax_src, 무게g, 저항mΩ(선간), 극/슬롯, 전압, 출력W)
+ALT = [
+ (23389,'T-MOTOR P80 III 100KV','T-MOTOR','아웃러너',91.6,43,100,60,'img',635,48,'36N42P','6~12S',2700),
+ (23347,'T-MOTOR MN805S 120KV','T-MOTOR','아웃러너',89,44.4,120,65,'img',620,48,'24N28P','6~12S',3200),
+ (23049,'DUALSKY XM9025HD-6 120KV','DUALSKY','아웃러너',89,64,120,112,'img',1000,36,'24N28P','10~12S',2730),
+ (23045,'DUALSKY XM9010HD-13 140KV','DUALSKY','아웃러너',89,46.5,140,58,'img',525,70,'24N28P','10~12S',1420),
+ (15491,'DUALSKY XM7015HD-11 150KV','DUALSKY','아웃러너',69,39.5,150,42,'img',350,98,'24N28P','10~12S',1020),
+ (23318,'T-MOTOR U8 II 100KV','T-MOTOR','아웃러너',87.1,29.1,100,29.3,'img',272,170,'36N42P','12S',1406),
+ (23322,'T-MOTOR U8 LITE 100KV','T-MOTOR','아웃러너',87.1,24,100,31.7,'est',None,None,'','12S',1406),
+ (33480,'T-MOTOR U10 II 100KV','T-MOTOR','아웃러너',98.6,33.1,100,36,'est',None,None,'','12S',1600),
+ (23312,'T-MOTOR U11 90KV','T-MOTOR','아웃러너',80,50,90,67,'est',None,None,'','6~12S',3000),
+ (41327,'T-MOTOR MN1010 90KV','T-MOTOR','아웃러너',None,None,90,62,'est',None,None,'','6~12S',2739),
+ (67391,'T-MOTOR U12 II 60KV','T-MOTOR','아웃러너',None,None,60,None,'',None,None,'','12S',None),
+ (23395,'T-MOTOR MN7005 115KV Antigravity','T-MOTOR','아웃러너',79,21,115,15,'page',188,288,'24N28P','6~12S',750),
+ (65007,'T-MOTOR Antigravity 8012 100KV','T-MOTOR','아웃러너',None,None,100,42,'est',None,None,'','12S',1873),
+ (23350,'T-MOTOR MN801S 120KV','T-MOTOR','아웃러너',89,34.5,120,50,'est',None,None,'','6~12S',2200),
+ (23376,'T-MOTOR P80 120KV','T-MOTOR','아웃러너',91.6,43,120,68,'est',None,None,'','6~12S',3000),
+ (67035,'T-MOTOR Antigravity 6007 II 160KV','T-MOTOR','아웃러너',None,None,160,25,'est',None,None,'','12S',1120),
+ (102460,'T-MOTOR Antigravity MN5008 170KV','T-MOTOR','아웃러너',56,27,170,16,'est',None,None,'','5~12S',720),
+ (89659,'EMAX GT5345-09 170KV','EMAX','아웃러너',None,None,170,80,'page',850,None,'','8~12S',None),
+ (100694,'HOBBYWING Platinum 5230SL 190KV','HOBBYWING','아웃러너(추정)',60.2,93.5,190,112,'est',None,None,'','10~12S',4985),
+ (23360,'T-MOTOR MN5208 340KV','T-MOTOR','아웃러너',59,29.5,340,38,'est',None,None,'','4~6S',850),
+ (15087,'TAROT P5010 300KV','TAROT','아웃러너',58.5,31.5,300,None,'',None,None,'','6S',None),
+ (16885,'S5010 360KV (V2)','무명(DUALSKY 유통)','아웃러너',None,None,360,None,'',None,None,'','2~6S',None),
+ (7151,'DUALSKY XM7015GB-SS 짐벌모터','DUALSKY','짐벌 아웃러너',69,40.5,None,2.9,'page',320,15600,'24N28P','~6S',None),
+ (7149,'DUALSKY XM5015GB-SS 짐벌모터','DUALSKY','짐벌 아웃러너',49,35.8,None,2.1,'page',154,12300,'24N28P','~6S',None),
+]

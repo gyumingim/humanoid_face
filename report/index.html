@@ -1,0 +1,614 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 얼굴 표정 기술</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~780px), conclusion box on top, then sections with tables and figure grids; badges mark source reliability */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#1a1e24; --muted:#5b6470; --line:#dde1e7;
+  --accent:#0e6a70; --accent-soft:#e3f1f1;
+  --p1:#1f7a3f; --p1-bg:#e4f3e9; --p2:#8a5a00; --p2-bg:#fbf0d9;
+  --cf:#b3261e; --cf-bg:#fbe4e2; --est:#5b3fa8; --est-bg:#ece7f8;
+  --f-head:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;
+  --f-body:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --surface:#1a2027; --fg:#e6e9ee; --muted:#9aa4b1; --line:#2d3540;
+  --accent:#5cc3c8; --accent-soft:#16383b;
+  --p1:#7fd49b; --p1-bg:#173524; --p2:#f0c46a; --p2-bg:#3a2e12;
+  --cf:#ff9a91; --cf-bg:#3d1c1a; --est:#c3b1f5; --est-bg:#2a2343; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161b; --surface:#1a2027; --fg:#e6e9ee; --muted:#9aa4b1; --line:#2d3540;
+  --accent:#5cc3c8; --accent-soft:#16383b;
+  --p1:#7fd49b; --p1-bg:#173524; --p2:#f0c46a; --p2-bg:#3a2e12;
+  --cf:#ff9a91; --cf-bg:#3d1c1a; --est:#c3b1f5; --est-bg:#2a2343; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px;
+  overflow-wrap:break-word}
+main{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:2rem;font-weight:700}
+h2{font-size:1.4rem;font-weight:700;padding-top:6px;border-top:2px solid var(--fg)}
+h3{font-size:1.08rem;font-weight:700;color:var(--accent)}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+a{color:var(--accent);text-underline-offset:2px;overflow-wrap:anywhere}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:10px}
+.sub{color:var(--muted)}
+.tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.tldr ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.notice{font-size:.88rem;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:10px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--muted)}
+.b{display:inline-block;font-family:var(--f-mono);font-size:.72rem;font-weight:500;padding:0 6px;border-radius:4px;line-height:1.6;white-space:nowrap;vertical-align:1px}
+.p1{color:var(--p1);background:var(--p1-bg)} .p2{color:var(--p2);background:var(--p2-bg)}
+.cf{color:var(--cf);background:var(--cf-bg)} .est{color:var(--est);background:var(--est-bg)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.55}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-head);font-weight:700;font-size:.83rem;color:var(--muted);background:var(--bg);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;background:var(--accent-soft)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.src{font-size:.82rem;color:var(--muted)}
+.key{font-weight:700}
+ul.plain,ol.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.88rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+.flow i{color:var(--muted);font-style:normal}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:640px){.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figs .wide{grid-column:1 / -1}}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+figure img{display:block;width:100%;max-width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:4px;background:var(--bg)}
+figcaption{font-size:.84rem;line-height:1.55;color:var(--fg)}
+figcaption .src{display:block;margin-top:3px}
+.changelog li{font-size:.9rem}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:520px){h1{font-size:1.6rem}body{font-size:15px}.tldr{padding:16px}th,td{padding:8px 9px}}
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">리서치 보고서 · 2026-11-16 · v2</div>
+  <h1>사람과 구분 안 되는 로봇 얼굴, 벽은 움직임에 있다</h1>
+  <p class="sub">목표를 "진짜 사람처럼 보이는 얼굴"로 다시 잡고, 기존 로봇, 2025~2026 최신 동향, 외모 제작, 실제 표정근, 피부 구동 방식, 제어, 눈을 정리했어요.</p>
+</header>
+
+<div class="tldr">
+  <div class="eyebrow">결론부터</div>
+  <ol>
+    <li><span class="key">가만히 있는 얼굴의 사실감은 개인도 닿을 수 있어요.</span> 사람 얼굴을 직접 본뜨기(라이프캐스트), 반투명 실리콘을 여러 겹 안쪽부터 착색, 털 한 가닥씩 심기, 의안. 모두 특수분장에서 검증된 기법이에요. 다만 시간과 손기술이 많이 들어요 <span class="b est">추정</span>.</li>
+    <li><span class="key">진짜 벽은 움직임이에요.</span> 시선, 늘 있는 작은 움직임(호흡·눈 떨림), 말과 표정의 타이밍이 어긋나면 바로 섬뜩해져요. 2024~2026 연구가 이쪽을 가리켜요. 최신 상업 얼굴(AheadForm Origin M1)도 "시선이 고정돼 섬뜩하다"는 평을 들었어요 <span class="b p2">2차</span>.</li>
+    <li><span class="key">모터 개수보다 피부(재료·두께·고정·미끄러짐)가 더 중요해 보여요</span> <span class="b est">추정</span>. Nikola는 모터 29 개로도 피부 때문에 코 주름을 못 만들었고, 최고급 얼굴도 모터는 21~32 개 범위에서 멈춰 있어요.</li>
+    <li><span class="key">시작 순서:</span> ① 움직이지 않는 사실적인 머리를 먼저 만든다 → ② 입·턱 기구를 넣는다 → ③ 움직임을 고려해 설계한 피부로 다시 붓는다. 정지 머리에서 외모 기술을, 기구에서 움직임을 따로 익힌 뒤 합치는 편이 실패 비용이 작아요 <span class="b est">추정</span>.</li>
+    <li><span class="key">입·턱 시제품 부품값</span>은 전자·기구 약 10~20 만 원, 실리콘 포함 약 18~34 만 원이에요 <span class="b est">추정</span>. 사실적 외모(스캔·의안·털·안료)는 이 금액에 들어 있지 않아요.</li>
+  </ol>
+</div>
+
+<div class="legend">
+  <span><span class="b p1">1차</span> 논문·기관 원문</span>
+  <span><span class="b p2">2차</span> 언론·요약 사이트</span>
+  <span><span class="b cf">충돌</span> 출처마다 값이 다름</span>
+  <span><span class="b est">추정</span> 계산·판단이며 측정값이 아님</span>
+  <span>가격은 표시가 없어도 모두 추정이에요.</span>
+</div>
+<p class="notice">주요 숫자는 독립 검증 2회를 거쳤고, 고친 내용은 맨 아래 '수정 기록'에 있어요.</p>
+
+<section>
+  <h2>어디가 쉽고, 어디가 벽인가</h2>
+  <div class="tw"><table>
+    <thead><tr><th>영역</th><th>개인이 닿을 수 있나</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>정지 외모 (형태·피부색·털·눈)</td><td>가능 <span class="b est">추정</span></td><td>특수분장 기법이 공개돼 있음. 단, 안료 비율·층 두께 같은 숫자는 공개 자료에 없음</td></tr>
+      <tr><td>큰 표정 (입 벌림, 미소)</td><td>가능</td><td>9g 서보 + 링크로 Morpheus·Eva·Cogley가 이미 보여 줌</td></tr>
+      <tr><td>피부가 자연스럽게 늘고 접히기</td><td>어려움</td><td>공개 수치가 가장 적은 영역. 시험 주조를 여러 번 해야 함</td></tr>
+      <tr><td>시선·눈맞춤·깜빡임 분포</td><td>매우 어려움</td><td>눈 카메라 + 빠른 눈꺼풀 + 사람 추적 소프트웨어가 함께 필요</td></tr>
+      <tr><td>미세 움직임·말과 표정 타이밍</td><td>매우 어려움</td><td>상업 로봇도 아직 지적받는 부분</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">표 전체가 아래 근거를 묶은 <span class="b est">추정</span>이에요.</p>
+</section>
+
+<section>
+  <h2>기존 로봇 11 종: 얼굴 작동기는 대개 25~30 개</h2>
+  <p>같은 로봇도 버전과 출처에 따라 숫자가 달라요. 정확한 사양이 아니라 규모 감각으로 읽으세요. 예를 들어 Ameca는 2022년에 얼굴 작동기 12 개를 추가해서 그 전후 기사 숫자가 달라요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>로봇 (연도)</th><th class="num">얼굴 작동기</th><th>방식</th><th>피부 / 고정</th><th>신뢰도</th></tr></thead>
+    <tbody>
+      <tr><td>Ameca (2021~, Engineered Arts)</td><td class="num">약 27 (전체 61)</td><td>전기</td><td>회색 고무, 약 1 mm</td><td><span class="b p2">2차</span> <span class="b cf">17 개 자료, 논문 32 DOF도 있음</span></td></tr>
+      <tr><td>Sophia (2016~, Hanson)</td><td class="num">약 30~34</td><td>서보 / DC 기어모터</td><td>Frubber (공기를 품은 발포 실리콘)</td><td><span class="b p2">2차</span> <span class="b cf">충돌</span></td></tr>
+      <tr><td>Eva 2.0 (2021, Columbia)</td><td class="num">피부 10 + 턱 2 + 눈 2×2 + 목 6</td><td>MG90S 서보 + 나일론 줄</td><td>실리콘, 줄로 당김</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>Emo (2024, Columbia)</td><td class="num">26</td><td>서보 + 링크</td><td>실리콘, 자석 약 30 개, 교체형</td><td><span class="b p1">1차 보도</span> <span class="b cf">23 개 보도도 있음</span></td></tr>
+      <tr><td>Geminoid HI-1 / F (오사카·ATR)</td><td class="num">전체 46~50 / 12</td><td>공기압</td><td>실리콘</td><td><span class="b p2">2차</span> <span class="b cf">충돌</span></td></tr>
+      <tr><td>Geminoid HI-6</td><td class="num">공기압 작동기 16, 자유도 16</td><td>공기압</td><td>—</td><td><span class="b p1">1차</span> <span class="b cf">같은 페이지 소개문은 53</span></td></tr>
+      <tr><td>Erica (2015)</td><td class="num">13 (전체 44)</td><td>공기압</td><td>실리콘</td><td><span class="b p2">2차</span></td></tr>
+      <tr><td>Affetto (2018, 오사카)</td><td class="num">22</td><td>공기압 실린더·회전 베인</td><td>실리콘, 여러 고정점</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>Nikola (2022, RIKEN)</td><td class="num">29 + 머리·눈 6</td><td>공기압, FACS 기준 배치</td><td>실리콘, 코 주름 불가</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>도쿄대 배양 피부 (2024)</td><td class="num">시연용 1</td><td>모터</td><td>살아 있는 세포 피부 약 1.5 mm, V자 관통 구멍 고정</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>Morpheus (2025, arXiv)</td><td class="num">26</td><td>9g 서보, 링크 + 일부 줄</td><td>00-30 실리콘, 2~5 mm 시험</td><td><span class="b p1">프리프린트</span> <span class="b cf">논문 안에 33 개도 있음</span></td></tr>
+      <tr><td>AheadForm (2024~, 중국)</td><td class="num">최대 약 25~30</td><td>자체 브러시리스 초소형 모터</td><td>실리콘</td><td><span class="b p2">2차</span></td></tr>
+    </tbody>
+  </table></div>
+  <p><span class="key">교훈:</span> 표정은 입과 피부에서 먼저 무너져요. Nikola가 혐오 표정을 잘 못 보여 준 이유는 피부였어요. Emo의 2024년 한계도 "입술이 비현실적"이라는 점이었고, 2026년 후속 연구가 바로 입술을 다뤘어요. 흔히 말하는 "Eva 작동기 25 개"는 출처를 못 찾아서 표에서 뺐어요. 전기 모터냐 공기압이냐의 "추세"는 이 자료만으로 말하기 어려워요.</p>
+  <div class="figs">
+    <figure>
+      <img src="img/01_ameca.jpg" width="878" height="973" loading="lazy" alt="회색 얼굴의 Ameca 로봇">
+      <figcaption>Engineered Arts의 Ameca 1세대. 회색 얼굴 안에 표정용 작동기가 촘촘히 들어 있어요.<span class="src">출처: <a href="https://commons.wikimedia.org/wiki/File:Ameca_Generation_1.jpg">Wikimedia Commons</a> · CC BY-SA 4.0 (Willy Jackson)</span></figcaption>
+    </figure>
+    <figure>
+      <img src="img/02_sophia.jpg" width="1000" height="1270" loading="lazy" alt="Sophia 로봇, 뒤통수가 투명 덮개">
+      <figcaption>Hanson Robotics의 Sophia. 뒤통수는 투명 덮개라 기계가 보여요.<span class="src">출처: <a href="https://commons.wikimedia.org/wiki/File:Sophia_at_the_AI_for_Good_Global_Summit_2018_(27254369347)_(cropped).jpg">Wikimedia Commons</a> · CC BY 2.0 (ITU Pictures)</span></figcaption>
+    </figure>
+    <figure>
+      <img src="img/04_affetto.jpg" width="551" height="756" loading="lazy" alt="아이 안드로이드 Affetto, 얼굴에 마커 점">
+      <figcaption>아이 안드로이드 Affetto. 얼굴의 점은 피부 변위를 재는 마커예요.<span class="src">출처: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7805635/">Ishihara et al., Front. Robot. AI 2018, Fig.1</a> · CC BY 4.0</span></figcaption>
+    </figure>
+    <figure>
+      <img src="img/06_emo.jpg" width="1000" height="564" loading="lazy" alt="Emo 로봇과 연구자">
+      <figcaption>Columbia의 Emo와 제1저자 Yuhang Hu. 눈 속 카메라로 상대 표정을 미리 읽어요.<span class="src">출처: <a href="https://www.wevolver.com/article/robot-can-you-say-cheese">Columbia Engineering 보도자료 사진 (Wevolver 게재)</a> · Credit: John Abbott/Columbia Engineering, CC 아님</span></figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="img/05_eva.jpg" width="787" height="306" loading="lazy" alt="파란 실리콘 마스크를 씌운 Eva">
+      <figcaption>Columbia의 오픈소스 얼굴 로봇 Eva. 파란 실리콘 마스크를 씌운 모습이에요.<span class="src">출처: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9041256/">Faraj et al., HardwareX 2020, Fig.1</a> (사진 Jonathan Blutinger) · CC BY 4.0</span></figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="img/07_nikola_expressions.jpg" width="1000" height="348" loading="lazy" alt="Nikola의 여러 표정">
+      <figcaption>RIKEN의 아이 안드로이드 Nikola가 공기압 작동기로 여러 표정을 짓는 모습.<span class="src">출처: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13702353/">Biomimetics 2026, 11, 702, Fig.2</a> · CC BY 4.0 (MDPI)</span></figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="img/08_morpheus_overview.jpg" width="1000" height="370" loading="lazy" alt="Morpheus 얼굴의 고정점과 당기는 방향">
+      <figcaption>Morpheus 얼굴. 파란 점이 피부 고정점, 노란 화살표가 당기는 방향이에요.<span class="src">출처: <a href="https://arxiv.org/html/2507.16645v1">arXiv 2507.16645, Fig.1</a> · arXiv 비독점 배포 라이선스 (CC 아님)</span></figcaption>
+    </figure>
+  </div>
+  <p class="src">출처: <a href="https://www.riken.jp/en/news_pubs/research_news/pr/2022/20220210_1/index.html">RIKEN</a> · <a href="https://ar5iv.labs.arxiv.org/html/2105.12724">Eva arXiv</a> · <a href="https://www.sciencenews.org/article/robot-predicts-smile-facial-expression">Science News (Emo)</a> · <a href="https://www.frontiersin.org/articles/10.3389/frobt.2018.00119">Affetto</a> · <a href="https://arxiv.org/html/2507.16645">Morpheus</a> · <a href="https://www.u-tokyo.ac.jp/focus/en/press/z0508_00360.html">도쿄대</a> · <a href="https://eng.irl.sys.es.osaka-u.ac.jp/robot">오사카대 IRL (Geminoid HI-6)</a></p>
+</section>
+
+<section>
+  <h2>2025~2026 최신 동향</h2>
+  <p><span class="key">요약:</span> 중국 AheadForm이 상업 실사 얼굴의 선두로 나섰어요. 논문 쪽은 "사람 영상 → 블렌드셰이프 → 서보" 학습과 기구 설계 자동화가 늘었어요. 불쾌한 골짜기는 외모보다 움직임·타이밍 문제라는 근거가 쌓였어요.</p>
+
+  <h3>새 로봇·제품</h3>
+  <div class="tw"><table>
+    <thead><tr><th>항목</th><th>시기</th><th>내용</th><th>신뢰도</th></tr></thead>
+    <tbody>
+      <tr><td>AheadForm Origin M1</td><td>2025-09 영상</td><td>머리 단독. 언론은 초소형 모터 약 25 개, 눈동자 카메라. 공식 페이지는 사양 없이 "Coming Soon". "근육 단위 30 개"는 aiwiki 요약에서만 확인</td><td><span class="b p2">2차</span> <span class="b cf">충돌</span></td></tr>
+      <tr><td>AheadForm Origin F1</td><td>2026-03 시연, WAIC 2026</td><td>공식 26 DOF(머리·눈·얼굴 합계). 눈동자 카메라는 <b>미확인</b>(카메라 보도는 M1 관련 2차뿐). 표정을 내는 "Omni Model"은 한 출처에만 있음</td><td><span class="b p1">1차</span> · Omni Model <span class="b p2">2차, 단독</span></td></tr>
+      <tr><td>AheadForm Elf Xuan 2.0</td><td>2026-08-18 영상</td><td>2세대 피부, 립싱크·노래</td><td>날짜 <span class="b p2">2차</span></td></tr>
+      <tr><td>AheadForm 투자</td><td>2025-08 ~ 2026-07</td><td>Shunwei 라운드(2025-08) 포함 5 회. 양산 준비 단계</td><td><span class="b p2">2차</span></td></tr>
+      <tr><td>Realbotix (CES 2026)</td><td>2026-01</td><td>흉상 2 만 USD부터, 전신 9.5 만 USD. 흉상 모터 17 개. 립싱크는 영어만. 표현력은 Ameca보다 낮다는 현장평</td><td><span class="b p2">2차</span></td></tr>
+      <tr><td>Unitree H2</td><td>2025-10</td><td>전신 휴머노이드에 "바이오닉 얼굴". 표정 구동 사양 미공개</td><td><span class="b p2">2차</span></td></tr>
+      <tr><td>한국 KITECH EveR</td><td>—</td><td>2025~2026 새 소식 못 찾음</td><td>확인 실패</td></tr>
+    </tbody>
+  </table></div>
+  <div class="figs">
+    <figure class="wide">
+      <img src="img/09_aheadform_origin_m1.jpg" width="750" height="360" loading="lazy" alt="AheadForm Origin M1 머리 로봇">
+      <figcaption>중국 AheadForm의 머리 로봇 Origin M1(2025). 언론은 초소형 모터 약 25 개라고 보도했어요(공식 사양은 미공개).<span class="src">출처: <a href="https://www.aheadform.com/originm1">AheadForm 공식 웹사이트</a> · 회사 제품 이미지 (CC 아님, 비공개 인용)</span></figcaption>
+    </figure>
+  </div>
+
+  <h3>새 논문</h3>
+  <div class="tw"><table>
+    <thead><tr><th>논문</th><th>하드웨어</th><th>핵심 숫자</th><th>신뢰도</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/html/2607.11688">기구 자동 합성</a> (arXiv 2607.11688, RSS 2026)</td><td>얼굴 21 DOF, 9g 서보, 피부는 자석으로 부착</td><td>사진 1 장 → 얼굴 기구 자동 설계. 15 개 중 10 개 성공. 수작업 설계 평균 22.8 h vs 최적화 11.7 분. 단, 논문 표 IV는 0.16 h로 적어 <b>논문 안에서 값이 다름</b> (591 s ≈ 0.16 h와는 맞음 <span class="b est">추정</span>)</td><td><span class="b p1">1차</span> <span class="b cf">내부 불일치</span></td></tr>
+      <tr><td><a href="https://arxiv.org/html/2602.07506">VividFace</a> (ICRA 2026)</td><td>Ameca 얼굴 32 DOF, 학습하는 제어값은 30 개</td><td>사람 표정 따라하기 지연 평균 약 0.034~0.046 s. 사람 평가 4.76/5 (평가자 5 명)</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2505.11146">X2C 데이터셋</a></td><td>같은 그룹</td><td>(이미지, 제어값) 10 만 쌍, 제어값 30 개. 공개</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td><a href="https://arxiv.org/html/2603.07068">Pengrui</a> (2026-03)</td><td>작동기 32 개 (PDF 확인 필요)</td><td>중간~부드러운 실리콘, 부위별 두께 다름. 주조 때 고정 패드를 심고 두개골에 맞물리게 함</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td><a href="https://arxiv.org/html/2601.02125">SingingBot</a> (2026-01)</td><td>얼굴 모터 29 + 목 3</td><td>노래 영상 → MediaPipe 블렌드셰이프 → 서보</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td><a href="https://doi.org/10.1126/scirobotics.adx3017">Columbia 입술 학습</a> (Science Robotics 2026-01)</td><td>Emo, 입술 10 DOF</td><td>음성 → 입술 움직임. B·W 소리는 여전히 어려움</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td><a href="https://arxiv.org/html/2607.17042">리셉션 로봇 머리</a> (AIM 2026)</td><td>서보 22</td><td>늘어나는 곳은 스냅 단추, 단단한 곳은 자석으로 피부 고정. 인간다움 4.13/5 (60 명)</td><td><span class="b p1">1차</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>불쾌한 골짜기: 외모보다 움직임</h3>
+  <div class="tw"><table>
+    <thead><tr><th>연구</th><th>알아낸 것</th><th>신뢰도</th></tr></thead>
+    <tbody>
+      <tr><td>시선 타이밍 연구 (2026, <a href="https://doi.org/10.1016/j.chbr.2026.101378">DOI</a>)</td><td>61 명, 가상 로봇 영상으로 시험. 눈을 맞추는 비율·시간 자체에서 골짜기 패턴이 나옴. 실물 로봇 실험은 아님</td><td><span class="b p1">1차 초록</span></td></tr>
+      <tr><td>Nikola "생각하는 얼굴" (<a href="https://techxplore.com/news/2025-04-uhh-androids.html">TechXplore</a>)</td><td>생각할 때 미간을 찌푸리는 얼굴이 가장 덜 섬뜩했음</td><td><span class="b p1">1차 보도</span></td></tr>
+      <tr><td>오사카대 파동 합성 (<a href="https://resou.osaka-u.ac.jp/en/research/2024/20241223_2">보도</a>)</td><td>호흡·깜빡임 같은 쉬는 동작을 감쇠하는 파동으로 겹쳐 늘 살아 있게 하고, 기분에 따라 파형을 바꿈. 정량 결과는 미확인</td><td><span class="b p1">1차 대학</span></td></tr>
+      <tr><td>Strathearn 인공 눈 (<a href="https://www.mdpi.com/2227-9709/8/4/64">Informatics 2021</a>)</td><td>실사 로봇에서 눈맞춤이 동공 크기 변화보다 더 중요했음</td><td><span class="b p1">1차</span></td></tr>
+    </tbody>
+  </table></div>
+  <p><span class="key">추정 정리:</span> 섬뜩함을 가르는 순서는 ① 시선(맞추고 가끔 피하기, 깜빡임 분포) ② 늘 있는 미세 동작 ③ 말과 표정 타이밍(입술 닫힘 P·B·M 포함) ④ 상황에 맞는 반응 표정이에요. 최신 연구는 대부분 블렌드셰이프를 중간 언어로 쓰고 부위별 작은 모델로 서보에 매핑해요 <span class="b est">추정</span>.</p>
+</section>
+
+<section>
+  <h2>사람처럼 보이는 외모 만들기</h2>
+  <p>정지 외모는 특수분장(SFX) 업계 기법으로 만들어요. 순서대로 적었어요. <b>안료 비율, 층 두께, 바늘 규격 같은 숫자는 공개 자료에서 찾지 못했어요.</b> 업계 노하우 영역이에요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>단계</th><th>방법</th><th>신뢰도</th></tr></thead>
+    <tbody>
+      <tr><td>1. 얼굴 본뜨기</td><td>사람 얼굴에 알지네이트나 피부용 실리콘(Body Double 등)을 바로 발라 틀을 떠요. 30 분 안에 끝내야 해요. 또는 고해상 3D 스캔</td><td><span class="b p1">1차 공급사</span></td></tr>
+      <tr><td>2. 모공 조각</td><td>스캔 → ZBrush로 모공·잔주름 보정 → 레진 출력 → 점토 마무리 (분장가 Kazu Hiro 사례). FDM 층무늬는 모공보다 굵어서 레진 출력이나 텍스처 스탬프가 필요해요 <span class="b est">추정</span></td><td><span class="b p1">업체 사례</span></td></tr>
+      <tr><td>3. 안쪽 착색</td><td>굳기 전 실리콘에 안료를 섞고, 얇은 반투명 층을 여러 번 겹쳐요 (바탕 → 혈색 → 반점). 두껍게 칠하면 깊이가 죽어요. 레진·아크릴용 안료는 백금 경화를 방해해요</td><td><span class="b p1">공급사·학교</span></td></tr>
+      <tr><td>4. 겉 채색·결점</td><td>굳은 뒤 실리콘 도료로 모세혈관·주근깨·잡티. 너무 깨끗하면 가짜처럼 보여요</td><td><span class="b p1">1차</span>/<span class="b p2">2차</span></td></tr>
+      <tr><td>5. 솜털 (flocking)</td><td>표면에 아주 짧은 섬유를 뿌려 피부 광택을 죽이는 기법이에요</td><td><span class="b est">추정</span> (조사 노트에 출처 없음)</td></tr>
+      <tr><td>6. 털 심기</td><td>바늘로 눈썹·속눈썹·머리털을 한 가닥씩 심어요. 인모 또는 합성모</td><td><span class="b p2">2차</span></td></tr>
+      <tr><td>7. 눈</td><td>아크릴 의안에 홍채를 그리고 투명 레진으로 덮어요. 고정된 동공은 불쾌감 요인이지만, 눈맞춤이 더 중요해요</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>8. 치아·혀·입술</td><td>치아는 본뜨거나 의치 재료, 입술은 투명 광택층으로 젖은 느낌. 말할 때 혀가 보이면 중요해요</td><td><span class="b p2">2차</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Geminoid는 실제 사람을 복제했어요</h3>
+  <ul class="plain">
+    <li>본인 얼굴에서 뜬 틀로 실리콘을 주조했고, 치과용 계열 재료로 본을 떴고, 머리카락은 본인 머리카락을 썼다고 해요 <span class="b p2">2차</span>.</li>
+    <li>치아까지 본떴다는 말은 신뢰도 낮은 출처 하나뿐이에요. MRI·사진을 보고 손으로 칠했다는 설명은 <b>미확인</b>이에요.</li>
+  </ul>
+  <div class="figs">
+    <figure>
+      <img src="img/03_geminoid_hi1.jpg" width="1000" height="1334" loading="lazy" alt="이시구로 교수와 Geminoid HI-1">
+      <figcaption>이시구로 교수(뒤쪽에 앉은 사람)와 그를 본뜬 안드로이드 Geminoid HI-1(앞쪽).<span class="src">출처: <a href="https://commons.wikimedia.org/wiki/File:Hiroshi_Ishiguro_and_Geminoid_HI-1_at_AEC.JPG">Wikimedia Commons</a> · CC BY-SA 3.0 (Shervinafshar)</span></figcaption>
+    </figure>
+  </div>
+  <p><span class="key">외모와 움직임의 충돌</span> <span class="b est">추정</span>: 털 심기와 두꺼운 다층 착색은 피부를 두껍고 단단하게 만들어 움직임을 방해해요. 움직이는 부위(입·뺨·눈가)는 얇은 부드러운 실리콘 + 겉 채색, 움직이지 않는 부위(코·이마·귀)에 두꺼운 착색을 몰아주는 배분이 맞을 거예요.</p>
+  <p class="src">출처: <a href="https://www.smooth-on.com/tutorials/lifecasting-female-torso-body-double-silicone-rubber/">Smooth-On 라이프캐스팅</a> · <a href="https://www.artec3d.com/cases/kazu-hiro">Artec (Kazu Hiro)</a> · <a href="https://feroca.com/en/content/34-hyperrealism-in-silicone">Feroca</a> · <a href="https://www.cinemamakeup.com/blogs/how-to-create-a-photo-realistic-silicone-severed-head-for-film-tv/">Cinema Makeup School</a> · <a href="https://sabukaru.online/articles/professor-hiroshi-ishiguro-the-man-who-built-his-own-clone-to-understand-humankind">sabukaru (Geminoid)</a></p>
+</section>
+
+<section>
+  <h2>실제 표정근은 어떻게 움직이나</h2>
+  <p>로봇 얼굴을 사람처럼 움직이려면 사람 근육이 어떻게 일하는지부터 보는 게 좋아요. 아래 "사람" 칸은 해부학·생리학 일반 지식이고, 이번 조사에서 따로 출처를 달지 않았어요. "로봇 힌트" 칸은 모두 <span class="b est">추정</span>이에요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>사람 얼굴의 사실</th><th>로봇 힌트 <span class="b est">추정</span></th></tr></thead>
+    <tbody>
+      <tr><td>근육은 <b>당기기만</b> 해요. 근육 섬유 속 액틴과 미오신이 서로 미끄러지며 짧아지고, 에너지는 ATP가 대요.</td><td>당기는 작동기(줄·밴드) + 탄성 복귀가 사람 방식에 가까워요.</td></tr>
+      <tr><td>힘 조절은 쓰는 운동 단위 수(동원)와 신경 발화 빈도로 해요.</td><td>서보 하나를 크게 움직이기보다 작은 작동기 여러 개를 조금씩 쓰는 쪽이 비슷해요.</td></tr>
+      <tr><td>표정근은 <b>뼈에서 시작해 피부(SMAS 층)에 붙어요</b>. 얇은 판 모양이고 운동 단위가 작아서 아주 섬세하게 움직여요.</td><td>넓은 근육은 줄 하나가 아니라 여러 가닥 줄·띠로 나눠요.</td></tr>
+      <tr><td>입둘레근·눈둘레근은 <b>고리 모양</b>이라 주머니 끈처럼 조여서 닫아요.</td><td>입술 오므리기는 입 둘레에 넣은 끈을 조이는 방식이 맞아요.</td></tr>
+      <tr><td>입꼬리 옆 <b>modiolus</b>(입꼬리 결절)에 근육 약 9 개가 모여요.</td><td>입꼬리를 고정점 하나로 보고, 여러 방향 줄을 그 점에 모아요.</td></tr>
+      <tr><td>되돌아올 때는 반대쪽 근육(길항근)과 피부 탄력이 일해요.</td><td>복귀는 실리콘 탄성 + 반대 방향 줄로 해요.</td></tr>
+      <tr><td>웃을 때 뺨이 불룩한 것은 조직이 모여 뭉치기 때문이에요.</td><td>뺨 아래에 젤 지방층을 넣어 뭉침을 흉내내요.</td></tr>
+      <tr><td>살아 있는 얼굴은 쉬는 동안에도 늘 조금씩 움직여요.</td><td>멈춘 얼굴 금지. 아주 작은 대기 움직임을 항상 넣어요.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>작동기: 힘은 충분하고, 문제는 소음·이동 거리·마찰이에요</h2>
+  <p>100 명을 3D 스캔한 연구에서 입꼬리는 약한 미소에 약 9 mm, 가장 큰 미소에 약 16 mm 움직였어요. 뺨은 4.5~7.9 mm였어요 <span class="b p1">1차</span>. 피부를 움직이는 데 필요한 힘은 Tadesse·Priya의 "22~25 mm에 2~7 N"이라는 값 하나뿐인데, <b>검색 요약에서만 봤고 원문은 확인하지 못했어요.</b></p>
+  <p>9g 서보(1.5~4.6 kg·cm)에 10 mm 혼을 달면 끝에서 약 15~45 N이 나와서 2~7 N보다 훨씬 커요 <span class="b est">추정</span>. 그래서 한계는 힘보다 소음과 속도예요. Morpheus는 9g 서보 소음이 45~50 dB, MG90S급이 50~60 dB였고, 2 mm 부틸 고무 펠트를 대니 목 서보 소음이 약 20 dB 줄었다고 했어요 <span class="b p1">1차</span>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>작동기</th><th>속도</th><th>장점</th><th>단점</th><th>DIY 적합도</th></tr></thead>
+    <tbody>
+      <tr><td>9g 서보 + 막대 링크</td><td>0.08~0.12 s/60°</td><td>밀고 당기기 둘 다, 경로 정확</td><td>공간 차지, 소음</td><td><b>좋음</b></td></tr>
+      <tr><td>9g 서보 + 줄 (보우든)</td><td>빠르나 줄이 늘어나 지연</td><td>가늘고 유연, 서보를 멀리 둘 수 있음</td><td>당기기만 됨, 늘어짐</td><td>뺨·코·눈썹, 근육형 설계</td></tr>
+      <tr><td>리니어 액추에이터 (PQ12/L12)</td><td>3~28 mm/s</td><td>힘 큼 (15~80 N)</td><td>느려서 깜빡임 불가, 비쌈</td><td>느린 동작만</td></tr>
+      <tr><td>공기압 실린더</td><td>빠름</td><td>부드러움 (Nikola, Affetto)</td><td>압축기 소음, 밸브, 제어 어려움</td><td>낮음</td></tr>
+      <tr><td>형상기억합금 (SMA)</td><td>식는 데 느림</td><td>무음, 아주 작음</td><td>열, 전류 제한</td><td>틈새용</td></tr>
+      <tr><td>유전 탄성체 · PVC 겔</td><td>빠름</td><td>얇은 막, 무음</td><td>수 kV 전압</td><td>연구 전용</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">비교표의 평가는 조사 노트를 종합한 <span class="b est">추정</span>이에요. 속도·힘 값은 데이터시트 기준이에요.</p>
+
+  <h3>밀어야 하는 곳은 링크, 당기기만 하면 되는 곳은 줄</h3>
+  <p>Morpheus는 눈썹·눈·입·목은 막대 링크로, 코·뺨만 줄로 나눴어요. 줄을 추가하자 뺨 변위가 0.95 mm에서 2.10 mm로, 표정 인식률이 64.5 %에서 80 %로 올랐어요 <span class="b p1">1차</span>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>동작</th><th>권장 구동</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>턱 열고 닫기</td><td>큰 서보 + 직결/링크</td><td>애니매트로닉스 관행</td></tr>
+      <tr><td>입꼬리 올리기·내리기</td><td>5절 링크 또는 밀대 (사실감 목표면 여러 방향 줄도 후보)</td><td><span class="b p1">1차</span> Morpheus + <span class="b est">추정</span></td></tr>
+      <tr><td>입술 올리기·내밀기</td><td>링크 (밀기 필요)</td><td><span class="b est">추정</span></td></tr>
+      <tr><td>뺨 올리기, 코 주름</td><td>줄</td><td><span class="b p1">1차</span> + <span class="b est">추정</span></td></tr>
+      <tr><td>눈썹</td><td>줄 또는 링크</td><td><span class="b est">추정</span></td></tr>
+      <tr><td>눈꺼풀</td><td>서보 직결 링크 (줄 금지)</td><td><span class="b p1">1차</span> MARKO + <span class="b est">추정</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>줄을 3D 프린트 가이드에만 통과시키면 마찰 때문에 30 분 만에 고장 난 사례가 있어요. 테프론(PTFE) 튜브 안에 넣는 게 좋아요.</p>
+  <div class="figs">
+    <figure>
+      <img src="img/10_morpheus_linkage_tendon.jpg" width="1000" height="468" loading="lazy" alt="Morpheus 링크와 줄 하이브리드 구조">
+      <figcaption>Morpheus 하이브리드 구동. 눈썹·눈·입·목은 링크로, 코·뺨은 줄로 당겨요.<span class="src">출처: <a href="https://arxiv.org/html/2507.16645v1">arXiv 2507.16645, Fig.3</a> · arXiv 비독점 배포 라이선스 (CC 아님)</span></figcaption>
+    </figure>
+    <figure>
+      <img src="img/11_morpheus_motor_map.jpg" width="1000" height="605" loading="lazy" alt="Morpheus 모터 배치도">
+      <figcaption>Morpheus의 모터 위치와 담당 부위 번호(왼쪽/오른쪽).<span class="src">출처: <a href="https://arxiv.org/html/2507.16645v1">arXiv 2507.16645, Fig.7</a> · arXiv 비독점 배포 라이선스 (CC 아님)</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>피부를 움직이는 방식 비교</h2>
+  <p>피부 아래에 무엇을 붙여 당기느냐에 따라 표정이 크게 달라져요. 이 비교의 장단점 판단은 대부분 <span class="b est">추정</span>이에요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>방식</th><th>장점</th><th>단점</th></tr></thead>
+    <tbody>
+      <tr><td><b>PLA 판을 실리콘 아래에 붙이기</b> (현재 방향, 잠정)</td><td>힘이 넓게 퍼짐, 패임 없음, 정확, 밀기·당기기 둘 다</td><td>그 부위 전체가 딱딱하게 한 덩어리로 움직임, 판 가장자리가 비쳐 보임, 실리콘이 PLA에 안 붙음 → 기계적 걸림(구멍·언더컷)이나 실리콘 접착제(Sil-Poxy 등) 필요</td></tr>
+      <tr><td>점 고정 + 줄</td><td>단순, 작음</td><td>당기는 점이 보조개처럼 패임</td></tr>
+      <tr><td>피부 속에 근육선 따라 줄 심기</td><td>근육처럼 선으로 당김, 자연스러운 뭉침</td><td>주조가 어려움, 줄 끝 찢김</td></tr>
+      <tr><td>메쉬·천 보강 (방향성 피부)</td><td>한 방향으로만 늘게 할 수 있음, 찢김 방지</td><td>보강층이 두께를 늘림</td></tr>
+      <tr><td>작은 공기 주머니</td><td>뺨 볼륨을 부풀릴 수 있음</td><td>압축기·밸브, 소음</td></tr>
+      <tr><td>젤 지방층</td><td>뭉침·출렁임이 사람 같음</td><td>Ecoflex Gel은 끈적이고 약함</td></tr>
+      <tr><td>자석 (Emo, RSS 2026)</td><td>탈착·교체 쉬움</td><td>강한 힘에서 떨어짐</td></tr>
+    </tbody>
+  </table></div>
+  <h3>사용자가 고른 현재 방향 (잠정): 부위별 판</h3>
+  <p>실리콘 아래에 단단하거나 조금 휘는 판을 두고, <b>판 하나가 얼굴 한 부위를 맡아</b> 움직이는 방식이에요. 바뀔 수 있는 잠정 방향이고, 다른 방식은 아래 대안으로 남겨 둬요.</p>
+  <p><span class="key">해부학 근거</span> <span class="b est">추정</span>: 얼굴 피하지방은 얇은 막(격막)으로 나뉜 여러 칸으로 되어 있어요(Rohrich &amp; Pessa 2007, 얕은 지방 구획). 그리고 판 모양 근육이 부위 단위로 움직여요. 그래서 "부위마다 판 하나" 모델은 해부학과 꽤 잘 맞아요. 다만 실제 부위 경계는 판처럼 딱 끊기지 않고 부드럽게 이어져요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>판 (제안 배치 <span class="b est">추정</span>)</th><th>좌우</th><th>주 움직임</th></tr></thead>
+    <tbody>
+      <tr><td>이마·눈썹</td><td>좌 / 우</td><td>올리기, 안쪽 모으기</td></tr>
+      <tr><td>윗눈꺼풀 / 아랫눈꺼풀</td><td>좌 / 우</td><td>깜빡임, 눈 가늘게</td></tr>
+      <tr><td>광대 뺨 (malar)</td><td>좌 / 우</td><td>위·바깥으로 올리기 (미소 때 볼 뭉침)</td></tr>
+      <tr><td>팔자 주름 부위</td><td>좌 / 우</td><td>위로 밀기, 주름 깊게</td></tr>
+      <tr><td>윗입술</td><td>1</td><td>올리기, 내밀기</td></tr>
+      <tr><td>아랫입술</td><td>1</td><td>내리기, 내밀기 (턱에 실림)</td></tr>
+      <tr><td>턱·아래턱</td><td>1</td><td>열고 닫기</td></tr>
+      <tr><td>입꼬리 결절 (modiolus)</td><td>좌 / 우</td><td><b>여러 방향</b>: 위·바깥(미소), 아래(찡그림), 안쪽(오므리기)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>판 방식 설계 요령 <span class="b est">추정</span></h3>
+  <ul class="plain">
+    <li><b>가장자리</b>: 얇게 갈아(feather) 비치지 않게 하고, TPU로 만들거나 판 둘레만 유연한 테두리로 해요.</li>
+    <li><b>젤층</b>: 판 위(판과 겉피부 사이)에 젤층을 깔아 판 모양이 드러나지 않게 해요.</li>
+    <li><b>붙이기</b>: 판 가운데만 피부에 붙이고 가장자리는 떠 있게 해요. 실리콘은 PLA에 안 붙으니 구멍·언더컷 같은 기계적 걸림이나 실리콘 접착제(Sil-Poxy 등)를 써요.</li>
+    <li><b>판 사이 틈</b>: 판끼리는 떨어뜨리고, 틈은 끊김 없는 한 장의 피부로 덮어요. 틈이 사람 얼굴의 부위 경계 역할을 해요.</li>
+    <li><b>입꼬리 판</b>: 한 방향이 아니라 여러 방향으로 움직이게 해요(줄 여러 개 또는 2축 링크).</li>
+    <li><b>크기</b>: 판이 클수록 그 부위가 한 덩어리로 딱딱하게 움직여요. 큰 부위(뺨)는 작은 판 여러 개로 나누는 것도 고려해요.</li>
+  </ul>
+  <h3>대안: 판 대신 다른 방식을 섞는다면 <span class="b est">추정</span></h3>
+  <div class="tw"><table>
+    <thead><tr><th>부위</th><th>방식</th></tr></thead>
+    <tbody>
+      <tr><td>턱·입술 테두리</td><td>단단한 막대(링크)</td></tr>
+      <tr><td>뺨·눈썹</td><td>작은 TPU 판 또는 피부 속에 심은 줄</td></tr>
+      <tr><td>입꼬리</td><td>여러 방향 줄을 고정점 하나(modiolus 자리)로 모음</td></tr>
+      <tr><td>뺨 아래</td><td>젤 지방층</td></tr>
+    </tbody>
+  </table></div>
+  <p><span class="key">주의:</span> v1의 "입은 줄이 아니라 막대 링크로" 권고는 단순한 DIY 입 기준이었어요. 사람처럼 보이는 것이 목표라면 입꼬리·입술 둘레는 근육처럼 당기는 줄 설계로 바뀔 수 있어요 <span class="b est">추정</span>.</p>
+  <div class="figs">
+    <figure>
+      <img src="img/14_eva_wire_skin_anchor.jpg" width="787" height="360" loading="lazy" alt="Eva 실리콘 마스크 안쪽 와이어 고정">
+      <figcaption>Eva는 강철 와이어를 천 + 접착제로 실리콘 마스크 안쪽에 붙여 당겨요.<span class="src">출처: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9041256/">Faraj et al., HardwareX 2020, Fig.3</a> · CC BY 4.0</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>피부: 더 부드럽게, 두께를 나눠서, 넓게 붙이기</h2>
+  <p>현장과 공급사 모두 움직이는 얼굴에는 가장 부드러운 백금 실리콘을 권해요. 힘을 비교할 때는 경도보다 <b>100 % 늘였을 때의 응력(모듈러스)</b>을 봐야 해요. 이 값으로 보면 Ecoflex 00-30(10 psi)은 Dragon Skin 10 NV(27 psi)의 약 40 % 힘으로 같은 만큼 늘어나요 <span class="b est">추정</span>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>재료 (Smooth-On)</th><th>경도</th><th class="num">100 % 모듈러스</th><th class="num">늘어남</th><th class="num">찢김 강도</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td>Ecoflex 00-20</td><td>00-20</td><td class="num">8 psi</td><td class="num">845 %</td><td class="num">30 pli</td><td>더 부드러운 피부</td></tr>
+      <tr><td><b>Ecoflex 00-30</b></td><td>00-30</td><td class="num">10 psi</td><td class="num">900 %</td><td class="num">38 pli</td><td><b>움직이는 피부 기본값</b></td></tr>
+      <tr><td>Ecoflex 00-50</td><td>00-50</td><td class="num">12 psi</td><td class="num">980 %</td><td class="num">50 pli</td><td>조금 단단</td></tr>
+      <tr><td>Dragon Skin FX-Pro</td><td>2A</td><td class="num">37.8 psi</td><td class="num">763 %</td><td class="num">61 pli</td><td>질긴 바깥층 후보</td></tr>
+      <tr><td>Dragon Skin 10 NV</td><td>10A</td><td class="num">27 psi</td><td class="num">663 %</td><td class="num">90 pli</td><td>질긴 바깥층 (인장 강도 400 psi)</td></tr>
+      <tr><td>Ecoflex Gel</td><td>000-35</td><td class="num">—</td><td class="num">&gt;1000 %</td><td class="num">—</td><td>속살·지방층 느낌 (끈적임)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">출처: <a href="https://www.smooth-on.com/charts/">Smooth-On 사양표</a>. Dragon Skin 10 계열은 품목(NV, Fast 등)마다 값이 달라서 살 때 품목명을 확인하세요. Slacker는 Ecoflex 00-10과 Gel에는 넣으면 안 돼요.</p>
+
+  <h3>두께: 실측값은 Morpheus 하나뿐이에요</h3>
+  <p>Morpheus는 00-30 실리콘을 2, 2.5, 4, 5 mm로 시험했어요. 2~2.5 mm는 고정점 주변만 움직였고, 5 mm는 "지나치게 뻣뻣해서 보이는 변형을 크게 제한"했어요. 그래서 줄로 당기는 뺨·코 부위는 4 mm, 눈 주변은 2 mm로 정했어요 <span class="b p1">1차</span>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>부위</th><th class="num">권장 두께</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>줄로 당기는 뺨·코 부위</td><td class="num">4 mm</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>눈 주변</td><td class="num">2 mm</td><td><span class="b p1">1차</span></td></tr>
+      <tr><td>입 주변</td><td class="num">4 mm</td><td><span class="b est">추정</span></td></tr>
+      <tr><td>입술 가장자리</td><td class="num">2~3 mm</td><td><span class="b est">추정</span></td></tr>
+      <tr><td>뺨 볼륨, 팔자 주름 옆, 턱</td><td class="num">4~6 mm</td><td><span class="b est">추정</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>고정점: 점 하나로 잡으면 보조개처럼 패여요</h3>
+  <ul class="plain">
+    <li><b>Emo</b>: 피부에 직접 붙인 자석 약 30 개, 교체 가능 <span class="b p1">1차</span></li>
+    <li><b>도쿄대</b>: 피부 인대를 본뜬 V자 관통 구멍에 피부 재료가 흘러 들어가 고정돼요. 7 일 뒤 수축률이 고정 없음 84.5 %, 1 mm 구멍 33.6 %, 3 mm 26.4 %였어요 <span class="b p1">1차</span>. 단, 살아 있는 세포 피부의 수축 실험이에요.</li>
+    <li><b>Pengrui</b>: 주조할 때 고정 패드를 심고 두개골에 맞물리게 했어요 <span class="b p1">1차</span>.</li>
+    <li><b>취미 제작</b>: Will Cogley는 실리콘에 어깨 나사를 심어 단추처럼 끼우거나 자석을 쓰고, InMoov는 벨크로를 써요.</li>
+    <li><b>패임을 줄이는 법</b>: 고정 면적을 넓히고(천·메쉬를 같이 심기), 두꺼운 층 아래에 묻고, 주름이 생겨야 할 선을 따라 배치해요 <span class="b est">추정</span>. 이걸 측정한 연구는 없어요.</li>
+  </ul>
+  <div class="figs">
+    <figure class="wide">
+      <img src="img/12_morpheus_skin_thickness.jpg" width="1000" height="253" loading="lazy" alt="피부 두께별 변형 비교">
+      <figcaption>피부 두께 2·2.5·4·5 mm에서 같은 힘으로 당겼을 때 변형 차이. 논문은 4 mm를 골랐어요.<span class="src">출처: <a href="https://arxiv.org/html/2507.16645v1">arXiv 2507.16645, Fig.10</a> · arXiv 비독점 배포 라이선스 (CC 아님)</span></figcaption>
+    </figure>
+    <figure>
+      <img src="img/13_tokyo_perforation_anchor.jpg" width="1000" height="773" loading="lazy" alt="도쿄대 V자 관통 구멍 고정">
+      <figcaption>사람 피부 인대를 본떠, 뼈대의 V자 구멍에 피부 조직이 파고들어 붙는 관통형 고정.<span class="src">출처: <a href="https://www.u-tokyo.ac.jp/focus/en/press/z0508_00360.html">도쿄대 보도자료</a> · ©2024 Takeuchi et al. CC BY-ND (축소만, 수정 없음)</span></figcaption>
+    </figure>
+  </div>
+
+  <h3>주름과 미끄럼층: 근거가 가장 적은 영역이에요</h3>
+  <p>로봇 주름 설계를 수치로 다룬 논문은 못 찾았어요. Affetto 팀은 피부와 안쪽 껍데기 사이의 마찰이 움직임이 퍼지는 범위를 결정한다고 했어요. 콧등·눈 둘레·턱 가장자리는 붙이고 뺨·입 주변은 미끄러지게 두는 배치, 탤크나 실리콘 오일로 윤활하는 방법은 모두 <span class="b est">추정</span>이에요.</p>
+
+  <h3>시뮬레이션 (FEM)</h3>
+  <p>대표 사례는 디즈니·ETH의 Physical Face Cloning(2012)이에요. 균일한 실리콘에서 피부 두께 분포와 작동기 값을 함께 최적화했어요. 개인은 SOFA(실리콘을 Neo-Hookean으로 모델링)를 쓸 수 있지만, 첫 시제품에는 FEM보다 <b>시험 주조 2~3 번</b>이 싸고 빨라요 <span class="b est">추정</span>.</p>
+
+  <h3>실리콘을 오래 늘려 두면</h3>
+  <ul class="plain">
+    <li>대부분은 원래대로 돌아와요. 하지만 오래 늘려 두면 조금 늘어난 채 남거나(영구 변형) 당기는 힘이 줄어요(응력 완화).</li>
+    <li>고정점이나 작은 칼자국에서 찢김이 자라요.</li>
+    <li>Slacker·Deadener를 많이 넣은 아주 부드러운 피부와 열에서 더 나빠져요.</li>
+    <li>대책: 쉬는 자세 = 피부가 늘어나지 않은 상태로 설계하고, 끌 때 서보를 중립에 두고, 고정점을 넓게 해요.</li>
+  </ul>
+  <p class="src">이 항목은 일반적인 고무 성질에서 나온 <span class="b est">추정</span>이에요. 이 재료·두께로 잰 숫자는 없어요.</p>
+</section>
+
+<section>
+  <h2>제어: 블렌드셰이프 → 서보 매핑 → 카메라로 보정</h2>
+  <p>FACS(얼굴 근육 동작 단위)는 작동기를 어디에 둘지 정하는 설계 기준으로 쓰이고, 실제 신호는 요즘 ARKit식 블렌드셰이프 52 개로 주고받는 경우가 많아요. MediaPipe Face Landmarker가 52 개 값을 0~1로 내놓아요. 블렌드셰이프 출력은 기본값이 꺼져 있으니 켜야 해요. NVIDIA Audio2Face도 52 개를 내놓아서 <b>카메라 추적과 음성 구동을 같은 매핑 표로 이을 수 있어요</b>.</p>
+  <p>단, MediaPipe 52 개는 ARKit과 똑같지 않아요. <code>_neutral</code>이 들어 있고 <code>tongueOut</code>이 없어요.</p>
+  <div class="figs">
+    <figure>
+      <img src="img/16_mediapipe_face_landmarks.jpg" width="614" height="814" loading="lazy" alt="MediaPipe 얼굴 점 그물">
+      <figcaption>MediaPipe Face Landmarker가 얼굴에 478 개 점 그물을 씌우고, 이로부터 블렌드셰이프를 계산해요.<span class="src">출처: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker">Google AI Edge 문서</a> · CC BY 4.0 (사이트 기본 라이선스로 가정)</span></figcaption>
+    </figure>
+  </div>
+
+  <h3>스스로 배우는 방식(자기모델)은 효과가 생각보다 작아요</h3>
+  <p>로봇이 카메라 앞에서 서보를 무작위로 움직이며 자기 얼굴과 명령을 짝지어 배워요. 사람이 라벨을 달 필요가 없어요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>방법 (Eva 2.0, 16,000 장)</th><th>평가 조건</th><th class="num">서보별 정답률</th></tr></thead>
+    <tbody>
+      <tr><td>역모델 단독 (로봇 사진 → 명령)</td><td>실제 로봇 사진</td><td class="num">75.9 %</td></tr>
+      <tr><td><b>전체 학습 파이프라인</b></td><td>생성 이미지</td><td class="num"><b>54.6 %</b></td></tr>
+      <tr><td>랜드마크 → 명령 직접 회귀</td><td>생성 이미지</td><td class="num">52.8 %</td></tr>
+      <tr><td>최근접 이웃 조회</td><td>생성 이미지</td><td class="num">49.3 %</td></tr>
+    </tbody>
+  </table></div>
+  <p>첫 줄은 평가 조건이 달라서 나머지와 바로 비교하면 안 돼요. 같은 조건인 아래 세 줄만 보면 학습 모델이 단순 회귀보다 약 2 %p 앞섰어요 <span class="b p1">1차</span>. Emo(2024)는 여기에 미소를 약 839 ms 먼저 예측하는 모델을 붙였고, 2026년 연구는 음성에서 입술 움직임을 바로 만들었어요. 2025~2026년에는 자기 옹알이보다 "사람 영상 대량 + 블렌드셰이프" 학습 쪽으로 무게가 옮겨 갔어요(VividFace, X2C, SingingBot) <span class="b est">추정</span>.</p>
+
+  <h3>립싱크 3 단계</h3>
+  <div class="tw"><table>
+    <thead><tr><th>단계</th><th>방법</th><th>출력</th><th>한국어</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>소리 크기 → 턱</td><td>턱 1 축</td><td>됨</td></tr>
+      <tr><td>2</td><td><a href="https://github.com/DanielSWolf/rhubarb-lip-sync">Rhubarb Lip Sync</a></td><td>입 모양 코드 9 종 + 타임코드 (블렌드셰이프 아님)</td><td>phonetic 모드로 사용</td></tr>
+      <tr><td>3</td><td>NVIDIA Audio2Face-3D (2025 공개)</td><td>블렌드셰이프 52 개</td><td>미검증, NVIDIA GPU 필요</td></tr>
+    </tbody>
+  </table></div>
+  <p>52 블렌드셰이프라는 같은 언어를 쓰는 것은 MediaPipe와 Audio2Face뿐이에요. Rhubarb는 입 모양 코드 9 종 → 서보 자세로 바꾸는 별도 조회표가 필요해요.</p>
+  <p>떨림 제거는 <b>One Euro 필터</b>를 흔히 써요. beta = 0, mincutoff ≈ 1 Hz로 시작해서 빠른 움직임이 늦으면 beta를 올려요. 무표정일 때도 블렌드셰이프가 0이 아니니 무표정 기준값을 빼야 해요 <span class="b est">추정</span>.</p>
+
+  <h3>살아 있는 느낌을 주는 숫자</h3>
+  <div class="tw"><table>
+    <thead><tr><th>항목</th><th>사람 값</th><th>로봇 적용</th></tr></thead>
+    <tbody>
+      <tr><td>깜빡임 횟수</td><td>쉴 때 17 회/분, 대화 중 26 회/분</td><td>불규칙 간격 2~4 s <span class="b est">추정</span></td></tr>
+      <tr><td>깜빡임 단계 (iCub 모델)</td><td>닫힘 111 ms, 닫힌 채 20 ms, 열림 300 ms</td><td>사람 값 그대로면 "부산해" 보여서 단계별 속도를 다시 조정했어요</td></tr>
+      <tr><td>빠른 눈 이동 (사케이드)</td><td>400~800 °/s</td><td>취미 서보로는 불가 → 머리와 같이 움직여 가림 <span class="b est">추정</span></td></tr>
+      <tr><td>대화 중 깜빡임 위치</td><td>말 단위가 끝날 때</td><td>로봇 발화 끝에 깜빡임 추가 <span class="b est">추정</span></td></tr>
+      <tr><td>쉬는 동안</td><td>호흡·작은 흔들림이 늘 있음</td><td>오사카대처럼 파동을 겹친 대기 동작 <span class="b est">추정</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>제어 도구는 MediaPipe·공개 데이터셋 덕분에 예전보다 많이 쉬워졌어요. 하지만 시선·타이밍처럼 "사람처럼 보이는" 제어는 여전히 어려워요 <span class="b est">추정</span>.</p>
+</section>
+
+<section>
+  <h2>눈: 서보 6 개 배치가 흔해요</h2>
+  <p>가장 많이 참고하는 Will Cogley EyeMech 3.1은 마이크로 서보 6 개를 써요. 2 개는 시선(좌우·상하), 4 개는 눈꺼풀이에요 <span class="b p2">2차</span>. InMoov Head i2도 비슷한 배치예요. 사람처럼 보이려면 눈맞춤이 가장 중요해 보여서, 눈동자 안 카메라가 핵심이에요 <span class="b est">추정</span>. Emo는 양쪽 눈에 카메라를 넣었어요.</p>
+  <ul class="plain">
+    <li><b>눈알</b>: 아크릴·레진 돔에 홍채를 그리고 투명 에폭시를 덮어 젖은 느낌을 내요.</li>
+    <li><b>눈꺼풀 속도</b>: 윗꺼풀 50°를 110 ms에 닫으려면 약 450 °/s가 필요해요. MG90S(6 V, 약 750 °/s 무부하)는 여유가 있어요. SG90은 0.12 s/60°(4.8 V) ≈ 500 °/s 무부하라서, 피부 부하까지 생각하면 매우 빠듯해요 <span class="b est">추정</span>.</li>
+    <li><b>꺼풀 구조</b>: 단단한 꺼풀 껍데기 위에 얇은 피부를 가장자리만 붙이는 절충이 무난해요 <span class="b est">추정</span>.</li>
+  </ul>
+  <div class="figs">
+    <figure>
+      <img src="img/15_cogley_eye_mechanism.jpg" width="1000" height="833" loading="lazy" alt="3D 프린트 두 눈 메커니즘">
+      <figcaption>Will Cogley의 3D 프린트 두 눈 메커니즘. 소형 서보로 눈알과 눈꺼풀을 움직여요.<span class="src">출처: <a href="https://www.instructables.com/Simplified-3D-Printed-Animatronic-Dual-Eye-Mechani/">Instructables</a> · 라이선스 확인 못 함 (CC 아님으로 취급)</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>만드는 순서: 정지 머리 → 입·턱 기구 → 다시 붓는 피부</h2>
+  <p>모든 출처가 동의하는 순서는 <b>기구 → 딱딱한 덮개로 시험 → 시험 피부 → 최종 피부</b>예요. 사실감 목표에 맞춰 앞에 "정지 머리"를 하나 더 둬요 <span class="b est">추정</span>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>단계</th><th>할 일</th><th>확인할 것</th></tr></thead>
+    <tbody>
+      <tr><td>1. 정지 머리</td><td>본뜨기·스캔 → 금형 → 다층 착색 실리콘, 털, 의안</td><td>사진으로 사람과 구분되나</td></tr>
+      <tr><td>2. 입·턱 기구</td><td>아래 6 채널, 딱딱한 덮개로 먼저 시험</td><td>입을 다물면 위아래 입술이 닿나</td></tr>
+      <tr><td>3. 움직임용 피부</td><td>같은 금형을 고쳐 두께·고정·미끄럼을 부위별로 설계해 다시 붓기</td><td>패임·판 비침·찢김</td></tr>
+      <tr><td>4. 눈·뺨 추가</td><td>6 서보 눈 + 눈 카메라, 뺨 줄</td><td>눈맞춤, 깜빡임 분포</td></tr>
+    </tbody>
+  </table></div>
+  <p>참고로 Will Cogley는 2020년에 서보 9 개로 턱·입꼬리·입술·혀를 움직였어요(<a href="https://hackaday.com/2020/04/30/this-animatronic-mouth-mimics-speech-with-servos">Hackaday</a>). "뺨 하나에 서보 2 개 + 링크"라는 설명은 Arduino Blog(2020-04-21)에 있어요. 2024년 머리 전체는 서보 14 개였어요. 6 개는 그보다 작게 시작해서 말하는 입 모양부터 확인하는 규모예요.</p>
+
+  <h3>입·턱 서보 배치 (6 채널)</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="num">채널</th><th>동작</th><th>서보</th><th>구동</th><th>MediaPipe 입력 <span class="b est">추정</span></th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>턱 열기·닫기</td><td>MG996R</td><td>위턱에 고정, 아래턱에 링크</td><td><code>jawOpen</code></td></tr>
+      <tr><td class="num">2</td><td>왼쪽 입꼬리</td><td>MG90S</td><td>밀대·5절 링크, 또는 여러 방향 줄</td><td><code>mouthSmileLeft − mouthFrownLeft</code></td></tr>
+      <tr><td class="num">3</td><td>오른쪽 입꼬리</td><td>MG90S</td><td>같음</td><td><code>mouthSmileRight − mouthFrownRight</code></td></tr>
+      <tr><td class="num">4</td><td>윗입술</td><td>MG90S</td><td>링크 (밀기 필요)</td><td><code>mouthUpperUpLeft</code>·<code>mouthUpperUpRight</code> 평균</td></tr>
+      <tr><td class="num">5</td><td>아랫입술</td><td>MG90S</td><td>링크, 턱에 실어서 함께 움직임</td><td><code>mouthLowerDownLeft</code>·<code>mouthLowerDownRight</code> 평균</td></tr>
+      <tr><td class="num">6</td><td>입술 오므리기 (W/U)</td><td>MG90S</td><td>입 둘레 조이는 끈 또는 입꼬리를 안쪽으로 미는 링크</td><td><code>mouthPucker</code>, <code>mouthFunnel</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>입을 다물었을 때 위아래 입술이 실제로 닿도록</b> 기구를 잡는 게 우선이에요. P·B·M 소리의 입술 닫힘이 가장 어렵기 때문이에요 <span class="b est">추정</span>. 턱이 열리면 입꼬리가 움직일 수 있는 범위가 바뀌니, 다른 부품과 부딪히지 않게 여유 공간을 두세요.</p>
+
+  <h3>피부·금형·고정</h3>
+  <div class="tw"><table>
+    <thead><tr><th>항목</th><th>권장</th></tr></thead>
+    <tbody>
+      <tr><td>재료</td><td>Ecoflex 00-30 (더 부드럽게 원하면 00-20), 뺨 아래 젤층</td></tr>
+      <tr><td>두께</td><td>입 주변 4 mm, 입술 가장자리 2~3 mm <span class="b est">추정</span></td></tr>
+      <tr><td>고정</td><td>입꼬리·입술에 자석 또는 심어 넣은 어깨 나사, 넓은 패드. 턱선·코 아래 가장자리는 접착이나 벨크로</td></tr>
+      <tr><td>금형</td><td>정지 머리 금형 재사용 + 안쪽 코어 (맞춤 돌기), 코어 오프셋으로 부위별 두께 조절</td></tr>
+      <tr><td>경화 주의</td><td>유황 점토 금지. PLA·PETG·레진 틀은 작게 시험 주조 먼저, 레진은 완전 후경화</td></tr>
+      <tr><td>기포</td><td>29 inHg 진공, 거품이 꺼진 뒤 약 60 s 더</td></tr>
+      <tr><td>색</td><td>움직이는 부위는 얇게 + 겉 채색, 안 움직이는 부위에 다층 안쪽 착색 <span class="b est">추정</span></td></tr>
+      <tr><td>찢김 방지</td><td>피부를 얹은 상태에서 서보별 최대 각도를 다시 잡기 (Emo도 소프트웨어로 제한), 쉬는 자세는 피부가 늘지 않게</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>제어 흐름</h3>
+  <div class="flow">
+    <span>웹캠</span><i>→</i><span>MediaPipe 블렌드셰이프</span><i>→</i><span>무표정 기준값 빼기 + 6 채널 매핑</span><i>→</i><span>One Euro 필터</span><i>→</i><span>USB 시리얼</span><i>→</i><span>아두이노 / ESP32</span><i>→</i><span>PCA9685 → 서보</span>
+  </div>
+  <p>정해진 표정과 대사는 무료 애니매트로닉스 도구 Bottango로 키프레임을 짜요. 다음 단계로는 서보를 무작위로 움직여 자기 얼굴을 수천 장 찍고 작은 신경망으로 역모델을 배우게 하거나, X2C 같은 공개 데이터로 시작할 수 있어요 <span class="b est">추정</span>.</p>
+
+  <h3>입·턱 부품 목록 (모두 추정, 1 USD ≈ 1,400 원)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>품목</th><th class="num">수량</th><th class="num">약 USD</th><th class="num">약 원</th></tr></thead>
+    <tbody>
+      <tr><td>MG996R (턱) — 확인된 값은 AUD 8.66(≈ 5.6 USD) 하나뿐</td><td class="num">1</td><td class="num">6~12</td><td class="num">0.8~1.7 만</td></tr>
+      <tr><td>MG90S (입 5 + 예비 1)</td><td class="num">6</td><td class="num">24~36</td><td class="num">3.4~5.0 만</td></tr>
+      <tr><td>PCA9685 16 채널 서보 드라이버</td><td class="num">1</td><td class="num">6~7</td><td class="num">약 0.9 만</td></tr>
+      <tr><td>아두이노 또는 ESP32</td><td class="num">1</td><td class="num">5~25</td><td class="num">0.7~3.5 만</td></tr>
+      <tr><td>5~6 V, 5~10 A 서보 전원</td><td class="num">1</td><td class="num">12~25</td><td class="num">1.7~3.5 만</td></tr>
+      <tr><td>1000 µF 커패시터, 굵은 전선, 커넥터</td><td class="num">—</td><td class="num">5~10</td><td class="num">0.7~1.4 만</td></tr>
+      <tr><td>서보 테스터</td><td class="num">1</td><td class="num">3~5</td><td class="num">0.4~0.7 만</td></tr>
+      <tr><td>네오디뮴 자석 (지름 5~6 mm)</td><td class="num">20~30</td><td class="num">5~10</td><td class="num">0.7~1.4 만</td></tr>
+      <tr><td>어깨 나사, 볼트, 볼 링크, 밀대</td><td class="num">—</td><td class="num">5~10</td><td class="num">0.7~1.4 만</td></tr>
+      <tr class="total"><td>전자·기구 소계</td><td></td><td class="num">71~140</td><td class="num">약 10~20 만</td></tr>
+      <tr><td>Ecoflex 00-30 소용량 세트</td><td class="num">1</td><td class="num">30~45</td><td class="num">4~6 만</td></tr>
+      <tr><td>안료, 탤크, 이형제</td><td class="num">—</td><td class="num">15~30</td><td class="num">2~4 만</td></tr>
+      <tr><td>PLA 필라멘트 (골격·금형)</td><td class="num">1 kg</td><td class="num">15~25</td><td class="num">2~3.5 만</td></tr>
+      <tr class="total"><td>총합 (실리콘 포함)</td><td></td><td class="num">131~240</td><td class="num">약 18~34 만</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">MG996R 6~12 USD 범위는 <span class="b est">추정</span>이에요. 정지 머리용 스캔·레진 출력·의안·털·고급 안료는 포함하지 않았어요.</p>
+
+  <h3>전원: 떨림은 전원 부족인 경우가 많아요 <span class="b est">추정</span></h3>
+  <ul class="plain">
+    <li>서보를 아두이노 5 V 핀에서 먹이지 마세요. 별도 전원을 쓰세요.</li>
+    <li>MG996R 하나가 2 A 이상을 먹고, 멈추거나 방향을 바꿀 때는 평소의 2~5 배 전류가 흘러요.</li>
+    <li>굵고 짧은 선을 쓰고, 접지를 모두 공통으로 연결하고, 드라이버 보드 가까이에 470~1000 µF 커패시터를 다세요.</li>
+    <li>피부 장력 때문에 서보가 계속 "웅" 소리를 내면 서보를 고무 펠트로 고정하고, 쉬는 동안에는 피부를 덜 당기게 해요.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>정리</h2>
+  <p>사람과 구분 안 되는 얼굴에서 <b>외모는 기술이 공개돼 있고, 움직임은 아직 최고급 로봇도 못 넘은 벽</b>이에요. Nikola는 모터 29 개로도 코 주름을 못 만들었고, Eva의 학습 모델은 같은 조건에서 단순 매핑보다 약 2 %p 앞섰을 뿐이며, Morpheus는 피부 두께에 따라 움직임이 크게 달라졌어요. 그래서 정교함의 병목은 <b>피부 재료·두께·고정·미끄럼의 조합</b>과 <b>시선·타이밍 제어</b>로 보여요 <span class="b est">추정</span>.</p>
+  <p>직접 만드는 사람에게 가장 값진 실험은 서보를 늘리는 것보다 <b>같은 기구 위에 두께와 고정 방식만 바꾼 시험 피부를 여러 장 부어 비교하는 것</b>이에요 <span class="b est">추정</span>. 정지 머리 → 입·턱 기구 → 움직임용 피부 → 눈 카메라 순서로 가길 권해요.</p>
+</section>
+
+<section>
+  <h2>수정 기록 (v1 → v2)</h2>
+  <ol class="plain changelog">
+    <li>Geminoid HI-6: "전체 16, 머리 12, 전기 모터로 전환" → "공기압 작동기 16 개, 자유도 16 (같은 페이지 소개문은 53, 충돌)". 전기 모터 추세의 근거에서 뺌.</li>
+    <li>Dragon Skin 10 → Dragon Skin 10 NV 값으로 교체: 인장 400 psi, 100 % 모듈러스 27 psi, 늘어남 663 %, 찢김 90 pli.</li>
+    <li>Rhubarb는 블렌드셰이프가 아니라 입 모양 코드 9 종을 내놓음. 52 개를 공유하는 건 MediaPipe와 Audio2Face뿐. MediaPipe 52 개는 <code>_neutral</code> 포함, <code>tongueOut</code> 없음.</li>
+    <li>MediaPipe 이름을 실제 이름으로 고침 (<code>mouthSmileLeft</code> 등).</li>
+    <li>SG90 속도 0.12 s/60°(4.8 V) ≈ 500 °/s 추가, 450 °/s 깜빡임에 "매우 빠듯".</li>
+    <li>MG996R 가격: 확인된 값은 AUD 8.66(≈ 5.6 USD, 추정)뿐, 범위는 추정으로 표시.</li>
+    <li>Morpheus 두께: 4 mm는 줄로 당기는 뺨·코 부위, 눈 2 mm. 5 mm는 "변형을 크게 제한"(안 움직인다가 아님). 입 주변 4 mm는 추정. "1 mm 차이" 표현 삭제.</li>
+    <li>Eva 2.0: 피부 서보 10 + 턱 2 + 눈 각 2 + 목 6. 75.9 %는 실제 로봇 사진, 나머지 세 줄은 생성 이미지로 평가해 조건이 다름.</li>
+    <li>iCub 깜빡임: 단순히 늦춘 게 아니라 단계별 속도를 다시 조정함.</li>
+    <li>Cogley 2020: 서보 9 개(Hackaday), "뺨 하나에 서보 2 개 + 링크" 출처는 Arduino Blog 2020-04-21.</li>
+    <li>요약 가격을 부품표 소계와 맞춤 (전자·기구 약 10~20 만 원, 실리콘 포함 18~34 만 원, 모두 추정).</li>
+    <li>Tadesse "22~25 mm, 2~7 N": 검색 요약에서만 봤고 원문 미확인으로 표시.</li>
+    <li>일반 판단("피부가 모터 수보다 중요", "표준", "떨림의 대부분은 전원 부족", 제어가 쉬워졌다)을 추정으로 표시하고 말투를 낮춤.</li>
+    <li>목표를 "사람과 구분 안 되는 얼굴"로 바꾸고 결론 상자를 다시 씀. 피부 구동은 사용자가 고른 "부위별 판" 방식(잠정)을 중심으로 설계 요령을 넣음. 새 절 추가: 2025~2026 최신 동향, 외모 만들기, 실제 표정근, 피부 구동 방식 비교, 실리콘을 오래 늘려 두면. 그림 16 장 추가.</li>
+    <li>최신 동향 검증 반영: Origin F1 공식 26 DOF, F1 눈 카메라 미확인, Omni Model 2차 단독, M1 공식 사양 없음, 투자 5 회(2025-08~2026-07), RSS 2026 논문 22.8 h vs 11.7 분(표 IV 0.16 h 불일치), VividFace 32 DOF 중 학습 제어값 30 개·평가자 5 명, Geminoid 치아·MRI 채색은 낮은 신뢰/미확인.</li>
+  </ol>
+</section>
+
+<footer>원문 보고서(출처 링크 전체): C:\Users\a3162\Desktop\humanoid_face\reports\휴머노이드 로봇 얼굴 표정 기술.md · 최신 동향 노트: research_notes\휴머노이드 로봇 얼굴 표정 기술\latest_2025_2026.md · 그림 목록: reports\img\manifest.json · 2026-11-16 v2</footer>
+</main>
+
+</body></html>

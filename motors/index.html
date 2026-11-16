@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어깨 모터 후보</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--sub:#5b6577;--line:#dde2ea;--accent:#1f5fbf;--accent-bg:#e8f0fc;--good:#167a4a;--good-bg:#e3f4ea;--warn:#a33a1f;--warn-bg:#fbe8e2;--guess:#7a5a00;--guess-bg:#fbf1d6;--imgbg:#fff;--hl:#fff7d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1b212b;--ink:#e6eaf1;--sub:#a3adbd;--line:#2c3542;--accent:#7fb0ff;--accent-bg:#1d2b44;--good:#6fd39c;--good-bg:#183326;--warn:#ff9c84;--warn-bg:#3a201a;--guess:#f0cf72;--guess-bg:#3a3119;--imgbg:#f2f2f2;--hl:#2e2a17}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1b212b;--ink:#e6eaf1;--sub:#a3adbd;--line:#2c3542;--accent:#7fb0ff;--accent-bg:#1d2b44;--good:#6fd39c;--good-bg:#183326;--warn:#ff9c84;--warn-bg:#3a201a;--guess:#f0cf72;--guess-bg:#3a3119;--imgbg:#f2f2f2;--hl:#2e2a17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+header{background:var(--accent);color:#fff;padding:18px 16px}
+:root[data-theme="dark"] header,:root:not([data-theme="light"]) header{}
+header h1{margin:0;font-size:1.35rem} header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:1.2rem;margin:28px 0 12px;border-left:5px solid var(--accent);padding-left:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.win{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pick{background:var(--card);border:2px solid var(--accent);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pick .rank{background:var(--accent);color:#fff;font-weight:700;padding:6px 12px}
+.pick img,.pick .noimg{width:100%;height:260px;object-fit:contain;background:var(--imgbg)}
+.pick .pb{padding:12px 14px} .pick h3{margin:0 0 4px;font-size:1.15rem}
+.pick ul{margin:8px 0 0;padding-left:20px} .pick li{margin:3px 0}
+.price{font-size:1.25rem;font-weight:800;color:var(--accent);margin:2px 0 6px}
+.alt{margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ph{display:block;width:100%;height:190px;object-fit:contain;background:var(--imgbg);border-bottom:1px solid var(--line)}
+.noimg{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#666;font-size:.95rem;text-align:center;background:var(--imgbg)}
+.cbody{padding:12px 14px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:0 0 6px;font-size:1.02rem}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.tag{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--accent-bg);color:var(--accent)}
+.tag.same{background:var(--good-bg);color:var(--good)} .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.guess{background:var(--guess-bg);color:var(--guess)}
+dl{display:grid;grid-template-columns:72px 1fr;gap:3px 8px;margin:4px 0;font-size:.88rem}
+dt{color:var(--sub)} dd{margin:0;overflow-wrap:anywhere}
+.note{font-size:.85rem;color:var(--sub);margin:6px 0}
+.link{margin-top:auto;padding-top:8px;color:var(--accent);font-weight:600;text-decoration:none}
+a{color:var(--accent)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:900px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-bg);position:sticky;top:0} td.num{text-align:right;white-space:nowrap}
+tr.hl td{background:var(--hl)}
+.calc td,.calc th{font-size:.92rem} .calc table{min-width:600px}
+ul.plain li{margin:4px 0}
+small{color:var(--sub)}
+@media (max-width:700px){.win{grid-template-columns:1fr} .pick img,.pick .noimg{height:210px} header h1{font-size:1.15rem}}
+</style></head><body>
+<header><h1>휴머노이드 어깨 관절 모터 후보</h1><p>디바이스마트에서 파는 30만 원 이하 · 각도+속도 제어 되는 모터만 · 2026-11-16 조사 (가격은 VAT 포함)</p></header>
+<main>
+<h2>결론</h2>
+<div class="win">
+  <div class="pick"><div class="rank">1순위</div><img class="ph" src="img/16070140.jpg" alt="" loading="lazy">
+    <div class="pb"><h3>CubeMars AK45-36 V3.0 KV80</h3><p class="price">297,000원</p>
+    <ul>
+      <li><b>힘이 제일 셈:</b> 최대 245kg·cm(24N·m), 계속 82kg·cm(8N·m). 실물 크기 팔도 정격 안에서 버팀.</li>
+      <li><b>지금 쓰는 AK와 같은 회사·같은 V3 통신</b> → 기존 드라이버 코드를 그대로 씀.</li>
+      <li>전원을 껐다 켜도 출력축 위치를 기억(듀얼 엔코더) → 지금 겪는 "원점 잃음"이 줄어들 수 있음.</li>
+      <li>36:1 감속이라 팔을 들고 있어도 덜 뜨거워짐. 위치·속도·가감속 제어.</li>
+      <li>아쉬운 점: 예산 꽉 참, 24V 전원, 349g.</li>
+    </ul><a class="link" href="https://www.devicemart.co.kr/goods/view?no=16070140" target="_blank" rel="noopener">디바이스마트에서 보기 →</a></div></div>
+  <div class="pick"><div class="rank">2순위</div><img class="ph" src="img/16060125.png" alt="" loading="lazy">
+    <div class="pb"><h3>RobStride 01 (17N·m)</h3><p class="price">259,490원 <small>+ USB-CAN 30,030원</small></p>
+    <ul>
+      <li>최대 173kg·cm(17N·m), 계속 61kg·cm(6N·m). 실물 크기 팔에 충분.</li>
+      <li>7.75:1 저감속이라 사람이 밀면 부드럽게 밀림 → 실리콘 피부·사람 접촉에 안전.</li>
+      <li>아쉬운 점: CAN 전용·새 통신 방식, 36V 전원, 팔을 오래 들면 AK45-36보다 뜨거움.</li>
+    </ul><a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060125" target="_blank" rel="noopener">디바이스마트에서 보기 →</a></div></div>
+</div>
+<div class="box alt">
+<b>싼 대안</b> (작은 팔, 어깨 회전축, 스프링으로 팔 무게를 덜어 줄 때):
+<ul class="plain">
+<li><a href="https://www.devicemart.co.kr/goods/view?no=15394196" target="_blank" rel="noopener">HPRO ZX30S</a> 41,580원 — 31kg·cm. 가격 대비 힘은 최고 수준이지만 상세 사양이 이미지뿐이라 회전 범위·엔코더 미확인.</li>
+<li><a href="https://www.devicemart.co.kr/goods/view?no=16060186" target="_blank" rel="noopener">Fashionstar HA8-U25H-M</a> 44,990원 — 25kg·cm. 자기 절대 엔코더 + 멀티턴 + 사다리꼴 가감속 → "딱딱 끊기지 않는 부드러운 제어"엔 가장 잘 맞음. 계속 힘은 9kg·cm로 약함.</li>
+<li>Feetech ST3215/STS/SM 계열은 디바이스마트에 <b>없음</b> (FT-SCS09·HL-3915만 있고 어깨엔 약함).</li>
+</ul></div>
+
+<h2>후보 카드</h2>
+<div class="grid">
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16070140" target="_blank" rel="noopener"><img class="ph" src="img/16070140.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>CubeMars AK45-36 V3.0 KV80</h3>
+    <div class="tags"><span class="tag kind">BLDC</span><span class="tag same">기존 모터와 같은 계열</span></div>
+    <p class="price">297,000원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>245 kg·cm</b> <small>(24 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>82kg·cm (8N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴(서보 모드)*</dd>
+      <dt>제어</dt><dd>UART·CAN / 위치·속도·위치-속도(가감속)·MIT</dd>
+      <dt>컨트롤러</dt><dd>R-Link V3.0 37,400원(이미 있으면 불필요)</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">기존 AK와 같은 CubeMars V3 계열. 36:1 유성감속</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16070140" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060125" target="_blank" rel="noopener"><img class="ph" src="img/16060125.png" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>RobStride 01 (17N·m)</h3>
+    <div class="tags"><span class="tag kind">BLDC</span></div>
+    <p class="price">259,490원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>173 kg·cm</b> <small>(17 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>61kg·cm (6N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴*</dd>
+      <dt>제어</dt><dd>CAN 1Mbps / FOC, 위치·속도·토크(MIT)*</dd>
+      <dt>컨트롤러</dt><dd>RobStride USB-CAN 30,030원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">7.75:1 QDD(손으로 잘 돌아감)</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060125" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060126" target="_blank" rel="noopener"><img class="ph" src="img/16060126.png" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>RobStride 00 (14N·m)</h3>
+    <div class="tags"><span class="tag kind">BLDC</span></div>
+    <p class="price">249,480원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>143 kg·cm</b> <small>(14 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>51kg·cm (5N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴*</dd>
+      <dt>제어</dt><dd>CAN 1Mbps / FOC*</dd>
+      <dt>컨트롤러</dt><dd>RobStride USB-CAN 30,030원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">10:1 QDD</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060126" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060124" target="_blank" rel="noopener"><img class="ph" src="img/16060124.png" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>RobStride 02 (17N·m, 듀얼엔코더)</h3>
+    <div class="tags"><span class="tag kind">BLDC</span></div>
+    <p class="price">289,410원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>173 kg·cm</b> <small>(17 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>61kg·cm (6N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴*</dd>
+      <dt>제어</dt><dd>CAN 1Mbps*</dd>
+      <dt>컨트롤러</dt><dd>RobStride USB-CAN 30,030원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">7.75:1 QDD</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060124" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060231" target="_blank" rel="noopener"><img class="ph" src="img/16060231.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>Damiao DM4310</h3>
+    <div class="tags"><span class="tag kind">BLDC</span></div>
+    <p class="price">227,590원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>71 kg·cm</b> <small>(7 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>31kg·cm (3N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴*</dd>
+      <dt>제어</dt><dd>CAN 1Mbps / MIT·위치(사다리꼴 가감속)·속도</dd>
+      <dt>컨트롤러</dt><dd>Damiao USB-CAN 보드 28,160원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">OpenArm에 쓰임. 사진은 같은 계열 DM4340P</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060231" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060075" target="_blank" rel="noopener"><div class="ph noimg">사진 없음<br><small>판매처 이미지 서버가 자동 받기를 막음</small></div></a>
+  <div class="cbody">
+    <h3>RobStride EduLite 05 (6N·m)</h3>
+    <div class="tags"><span class="tag kind">BLDC</span></div>
+    <p class="price">159,720원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>61 kg·cm</b> <small>(6 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>18kg·cm (1.8N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴*</dd>
+      <dt>제어</dt><dd>CAN</dd>
+      <dt>컨트롤러</dt><dd>RobStride USB-CAN 30,030원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">9:1, 분말야금 기어</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060075" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=15394196" target="_blank" rel="noopener"><img class="ph" src="img/15394196.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>HPRO ZX30S 시리얼 버스 서보</h3>
+    <div class="tags"><span class="tag kind">버스서보</span><span class="tag guess">사양 요약만</span></div>
+    <p class="price">41,580원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>30 kg·cm</b> <small>(2.9 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>서보 모드 + 연속회전 모드 (각도범위 미확인)</dd>
+      <dt>제어</dt><dd>TTL 시리얼 버스 / 각도·전압·온도 피드백</dd>
+      <dt>컨트롤러</dt><dd>HPRO-0098 드라이버 9,240원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">상세 사양이 이미지뿐</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=15394196" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060186" target="_blank" rel="noopener"><div class="ph noimg">사진 없음<br><small>판매처 이미지 서버가 자동 받기를 막음</small></div></a>
+  <div class="cbody">
+    <h3>Fashionstar HA8-U25H-M</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">44,990원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>25 kg·cm</b> <small>(2.5 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>9kg·cm (0.88N·m)</dd>
+      <dt>회전</dt><dd>1회전 ±180° + 멀티턴 각도 모드</dd>
+      <dt>제어</dt><dd>TTL 반이중 버스 / 각도·속도, 사다리꼴 가감속, 댐핑 모드</dd>
+      <dt>컨트롤러</dt><dd>Fashionstar UC-01 24,970원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">브러시리스(상세 기재). 듀얼축 RA8은 품절</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060186" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=15399250" target="_blank" rel="noopener"><img class="ph" src="img/15399250.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>Hiwonder LX-224HV</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">33,000원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>20 kg·cm</b> <small>(2 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>0~240° 서보 / 360° 모터 모드</dd>
+      <dt>제어</dt><dd>TTL 시리얼 115200bps / 위치·온도·전압 피드백, 속도 설정</dd>
+      <dt>컨트롤러</dt><dd>Hiwonder 컨트롤러 디바이스마트 미판매(일반 USB-TTL 반이중 가능*)</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">양축(이중축) 고정</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=15399250" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=15394194" target="_blank" rel="noopener"><img class="ph" src="img/15394194.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>HPRO ZX20S 시리얼 버스 서보</h3>
+    <div class="tags"><span class="tag kind">버스서보</span><span class="tag guess">사양 요약만</span></div>
+    <p class="price">27,720원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>20 kg·cm</b> <small>(2 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>서보 + 연속회전 모드 (범위 미확인)</dd>
+      <dt>제어</dt><dd>TTL 시리얼 버스</dd>
+      <dt>컨트롤러</dt><dd>HPRO-0098 9,240원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">상세 사양이 이미지뿐</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=15394194" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16060182" target="_blank" rel="noopener"><div class="ph noimg">사진 없음<br><small>판매처 이미지 서버가 자동 받기를 막음</small></div></a>
+  <div class="cbody">
+    <h3>Fashionstar HX8-U50H-M</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">279,510원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>50 kg·cm</b> <small>(4.9 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>23kg·cm (2.3N·m)</dd>
+      <dt>회전</dt><dd>1회전 + 멀티턴 각도 모드</dd>
+      <dt>제어</dt><dd>TTL 반이중 버스 / 사다리꼴 가감속, 댐핑</dd>
+      <dt>컨트롤러</dt><dd>UC-01 24,970원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">D축형 HX8-U51H 289,410원</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16060182" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16135642" target="_blank" rel="noopener"><div class="ph noimg">사진 없음<br><small>판매처 이미지 서버가 자동 받기를 막음</small></div></a>
+  <div class="cbody">
+    <h3>Feetech HL-3915-C001</h3>
+    <div class="tags"><span class="tag kind">버스서보</span><span class="tag same">기존 모터와 같은 계열</span></div>
+    <p class="price">84,480원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>14 kg·cm</b> <small>(1.4 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>4kg·cm (0.44N·m)</dd>
+      <dt>회전</dt><dd>360° 절대 + 멀티턴</dd>
+      <dt>제어</dt><dd>버스(Feetech) / 부하·위치·속도·전압·전류·온도 피드백</dd>
+      <dt>컨트롤러</dt><dd>FE-URT-1 22,220원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">Feetech 계열, 1:320</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16135642" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=1273335" target="_blank" rel="noopener"><img class="ph" src="img/1273335.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>Feetech FT-SCS09</h3>
+    <div class="tags"><span class="tag kind">버스서보</span><span class="tag same">기존 모터와 같은 계열</span></div>
+    <p class="price">27,720원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>10 kg·cm</b> <small>(0.98 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>서보 모드 + 휠(무한) 모드</dd>
+      <dt>제어</dt><dd>TTL 버스(SCS 프로토콜) / 위치·온도·부하·속도·전압 피드백</dd>
+      <dt>컨트롤러</dt><dd>FE-URT-1 22,220원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">Feetech(ST3215 제조사) 계열. 토크 10(6V)~13(8.4V)kg·cm</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=1273335" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=13201618" target="_blank" rel="noopener"><img class="ph" src="img/13201618.png" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>Dynamixel XL430-W250-T</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">41,800원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>15 kg·cm</b> <small>(1.5 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>360° + 확장위치(멀티턴)·속도 모드</dd>
+      <dt>제어</dt><dd>TTL / 위치·속도·확장위치·PWM, 프로파일(속도·가속도)</dd>
+      <dt>컨트롤러</dt><dd>U2D2 49,500원</dd>
+      <dt>재고</dt><dd>국내 6주일</dd>
+    </dl>
+    <p class="note">플라스틱 기어</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=13201618" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=13201621" target="_blank" rel="noopener"><img class="ph" src="img/13201621.png" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>Dynamixel XM430-W210-T</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">278,300원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>31 kg·cm</b> <small>(3 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>360° + 확장위치·전류기반위치</dd>
+      <dt>제어</dt><dd>TTL / 6가지 모드, 프로파일</dd>
+      <dt>컨트롤러</dt><dd>U2D2 49,500원</dd>
+      <dt>재고</dt><dd>국내 6주일</dd>
+    </dl>
+    <p class="note">W350(4.1N·m)은 품절</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=13201621" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=1289658" target="_blank" rel="noopener"><img class="ph" src="img/1289658.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>Cube Servo G15</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">36,300원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>15 kg·cm</b> <small>(1.5 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>12kg·cm (1.2N·m)</dd>
+      <dt>회전</dt><dd>360° 끝없는 회전</dd>
+      <dt>제어</dt><dd>TTL 반이중 500kbps / 속도·도달시간 설정, 위치·속도·부하 피드백</dd>
+      <dt>컨트롤러</dt><dd>전용 어댑터 미확인</dd>
+      <dt>재고</dt><dd>해외 2주일</dd>
+    </dl>
+    <p class="note">엔지니어링 플라스틱</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=1289658" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=31658" target="_blank" rel="noopener"><img class="ph" src="img/31658.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>HerkuleX DRS-0201</h3>
+    <div class="tags"><span class="tag kind">버스서보</span></div>
+    <p class="price">154,000원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>24 kg·cm</b> <small>(2.4 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>-</dd>
+      <dt>회전</dt><dd>320° / 무한회전</dd>
+      <dt>제어</dt><dd>TTL 전이중 0.67Mbps / PID·사다리꼴 속도 프로파일</dd>
+      <dt>컨트롤러</dt><dd>매니저키트 38,500원</dd>
+      <dt>재고</dt><dd>국내 1~2일</dd>
+    </dl>
+    <p class="note">코어리스, 전 메탈기어</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=31658" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+<article class="card">
+  <a href="https://www.devicemart.co.kr/goods/view?no=16070136" target="_blank" rel="noopener"><img class="ph" src="img/16070136.jpg" alt="" loading="lazy"></a>
+  <div class="cbody">
+    <h3>CubeMars AK45-10 V3.0 KV75</h3>
+    <div class="tags"><span class="tag kind">BLDC</span><span class="tag same">기존 모터와 같은 계열</span></div>
+    <p class="price">249,700원</p>
+    <dl>
+      <dt>힘(최대)</dt><dd><b>42 kg·cm</b> <small>(4.1 N·m)</small></dd>
+      <dt>힘(계속)</dt><dd>25kg·cm (2.5N·m)</dd>
+      <dt>회전</dt><dd>360° 멀티턴(서보 모드)*</dd>
+      <dt>제어</dt><dd>UART·CAN / 서보·MIT</dd>
+      <dt>컨트롤러</dt><dd>R-Link V3.0 37,400원</dd>
+      <dt>재고</dt><dd>해외 1주일</dd>
+    </dl>
+    <p class="note">AK 계열. 최대토크 7 / 4.1N·m 표기가 엇갈림(낮은 값 사용)</p>
+    <a class="link" href="https://www.devicemart.co.kr/goods/view?no=16070136" target="_blank" rel="noopener">디바이스마트에서 보기 →</a>
+  </div>
+</article>
+</div>
+
+<h2>비교표 (가격 대비 힘 순)</h2>
+<p><small>힘 = 최대(스톨) 토크 기준, kg·cm. "N·m/10만원"이 클수록 가성비 좋음. 노란 줄 = 1·2순위, ★ = 기존 모터(Feetech/CubeMars)와 같은 계열. "확인" 열: 상세 = 상세 페이지에서 확인, 요약 = 요약줄만, 추정 = 사양 안 보임.</small></p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>모델</th><th>종류</th><th>가격(원)</th><th>최대 힘</th><th>계속 힘</th><th>N·m/10만원</th><th>회전 범위</th><th>제어 방식</th><th>필요한 컨트롤러</th><th>재고</th><th>확인</th></tr></thead>
+<tbody>
+<tr class="hl"><td>1</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16070140" target="_blank" rel="noopener">CubeMars AK45-36 V3.0 KV80</a> ★</td><td>BLDC</td><td class="num">297,000</td><td class="num">245</td><td class="num">82</td><td class="num"><b>8.1</b></td><td>360° 멀티턴(서보 모드)*</td><td>UART·CAN / 위치·속도·위치-속도(가감속)·MIT</td><td>R-Link V3.0 37,400원(이미 있으면 불필요)</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>2</td><td><a href="https://www.devicemart.co.kr/goods/view?no=15394196" target="_blank" rel="noopener">HPRO ZX30S 시리얼 버스 서보</a></td><td>버스서보</td><td class="num">41,580</td><td class="num">30</td><td class="num">-</td><td class="num"><b>7.1</b></td><td>서보 모드 + 연속회전 모드 (각도범위 미확인)</td><td>TTL 시리얼 버스 / 각도·전압·온도 피드백</td><td>HPRO-0098 드라이버 9,240원</td><td>해외 1주일</td><td>요약</td></tr>
+<tr><td>3</td><td><a href="https://www.devicemart.co.kr/goods/view?no=15394194" target="_blank" rel="noopener">HPRO ZX20S 시리얼 버스 서보</a></td><td>버스서보</td><td class="num">27,720</td><td class="num">20</td><td class="num">-</td><td class="num"><b>7.1</b></td><td>서보 + 연속회전 모드 (범위 미확인)</td><td>TTL 시리얼 버스</td><td>HPRO-0098 9,240원</td><td>해외 1주일</td><td>요약</td></tr>
+<tr class="hl"><td>4</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060125" target="_blank" rel="noopener">RobStride 01 (17N·m)</a></td><td>BLDC</td><td class="num">259,490</td><td class="num">173</td><td class="num">61</td><td class="num"><b>6.6</b></td><td>360° 멀티턴*</td><td>CAN 1Mbps / FOC, 위치·속도·토크(MIT)*</td><td>RobStride USB-CAN 30,030원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>5</td><td><a href="https://www.devicemart.co.kr/goods/view?no=15394193" target="_blank" rel="noopener">HPRO ZX15S 시리얼 버스 서보</a></td><td>버스서보</td><td class="num">24,310</td><td class="num">15</td><td class="num">-</td><td class="num"><b>6.1</b></td><td>서보 + 연속회전 모드 (범위 미확인)</td><td>TTL 시리얼 버스</td><td>HPRO-0098 9,240원</td><td>해외 1주일</td><td>요약</td></tr>
+<tr><td>6</td><td><a href="https://www.devicemart.co.kr/goods/view?no=15399250" target="_blank" rel="noopener">Hiwonder LX-224HV</a></td><td>버스서보</td><td class="num">33,000</td><td class="num">20</td><td class="num">-</td><td class="num"><b>5.9</b></td><td>0~240° 서보 / 360° 모터 모드</td><td>TTL 시리얼 115200bps / 위치·온도·전압 피드백, 속도 설정</td><td>Hiwonder 컨트롤러 디바이스마트 미판매(일반 USB-TTL 반이중 가능*)</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>7</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060124" target="_blank" rel="noopener">RobStride 02 (17N·m, 듀얼엔코더)</a></td><td>BLDC</td><td class="num">289,410</td><td class="num">173</td><td class="num">61</td><td class="num"><b>5.9</b></td><td>360° 멀티턴*</td><td>CAN 1Mbps*</td><td>RobStride USB-CAN 30,030원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>8</td><td><a href="https://www.devicemart.co.kr/goods/view?no=15399258" target="_blank" rel="noopener">Hiwonder LX-824HV</a></td><td>버스서보</td><td class="num">29,700</td><td class="num">17</td><td class="num">-</td><td class="num"><b>5.6</b></td><td>0~240° 서보 / 360° 모터 모드</td><td>TTL 시리얼 115200bps</td><td>위와 같음</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>9</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060126" target="_blank" rel="noopener">RobStride 00 (14N·m)</a></td><td>BLDC</td><td class="num">249,480</td><td class="num">143</td><td class="num">51</td><td class="num"><b>5.6</b></td><td>360° 멀티턴*</td><td>CAN 1Mbps / FOC*</td><td>RobStride USB-CAN 30,030원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>10</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060186" target="_blank" rel="noopener">Fashionstar HA8-U25H-M</a></td><td>버스서보</td><td class="num">44,990</td><td class="num">25</td><td class="num">9</td><td class="num"><b>5.4</b></td><td>1회전 ±180° + 멀티턴 각도 모드</td><td>TTL 반이중 버스 / 각도·속도, 사다리꼴 가감속, 댐핑 모드</td><td>Fashionstar UC-01 24,970원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>11</td><td><a href="https://www.devicemart.co.kr/goods/view?no=1289658" target="_blank" rel="noopener">Cube Servo G15</a></td><td>버스서보</td><td class="num">36,300</td><td class="num">15</td><td class="num">12</td><td class="num"><b>4.1</b></td><td>360° 끝없는 회전</td><td>TTL 반이중 500kbps / 속도·도달시간 설정, 위치·속도·부하 피드백</td><td>전용 어댑터 미확인</td><td>해외 2주일</td><td>상세</td></tr>
+<tr><td>12</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060075" target="_blank" rel="noopener">RobStride EduLite 05 (6N·m)</a></td><td>BLDC</td><td class="num">159,720</td><td class="num">61</td><td class="num">18</td><td class="num"><b>3.8</b></td><td>360° 멀티턴*</td><td>CAN</td><td>RobStride USB-CAN 30,030원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>13</td><td><a href="https://www.devicemart.co.kr/goods/view?no=13201618" target="_blank" rel="noopener">Dynamixel XL430-W250-T</a></td><td>버스서보</td><td class="num">41,800</td><td class="num">15</td><td class="num">-</td><td class="num"><b>3.6</b></td><td>360° + 확장위치(멀티턴)·속도 모드</td><td>TTL / 위치·속도·확장위치·PWM, 프로파일(속도·가속도)</td><td>U2D2 49,500원</td><td>국내 6주일</td><td>상세</td></tr>
+<tr><td>14</td><td><a href="https://www.devicemart.co.kr/goods/view?no=1273335" target="_blank" rel="noopener">Feetech FT-SCS09</a> ★</td><td>버스서보</td><td class="num">27,720</td><td class="num">10</td><td class="num">-</td><td class="num"><b>3.5</b></td><td>서보 모드 + 휠(무한) 모드</td><td>TTL 버스(SCS 프로토콜) / 위치·온도·부하·속도·전압 피드백</td><td>FE-URT-1 22,220원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>15</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060231" target="_blank" rel="noopener">Damiao DM4310</a></td><td>BLDC</td><td class="num">227,590</td><td class="num">71</td><td class="num">31</td><td class="num"><b>3.1</b></td><td>360° 멀티턴*</td><td>CAN 1Mbps / MIT·위치(사다리꼴 가감속)·속도</td><td>Damiao USB-CAN 보드 28,160원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>16</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16128574" target="_blank" rel="noopener">CubeMars AKE40-6 KV90</a></td><td>BLDC</td><td class="num">183,700</td><td class="num">56</td><td class="num">18</td><td class="num"><b>3.0</b></td><td>360°*</td><td>드라이버 별도*</td><td>드라이버 별도(미확인)</td><td>국내 1주일</td><td>요약</td></tr>
+<tr><td>17</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16128584" target="_blank" rel="noopener">CubeMars AKE50-8 KV110</a></td><td>BLDC</td><td class="num">258,500</td><td class="num">76</td><td class="num">25</td><td class="num"><b>2.9</b></td><td>360°*</td><td>드라이버 별도*</td><td>드라이버 별도(미확인)</td><td>국내 1주일</td><td>요약</td></tr>
+<tr><td>18</td><td><a href="https://www.devicemart.co.kr/goods/view?no=28323" target="_blank" rel="noopener">Dynamixel AX-12A</a></td><td>버스서보</td><td class="num">52,800</td><td class="num">15</td><td class="num">-</td><td class="num"><b>2.8</b></td><td>관절 300° / 바퀴 무한</td><td>TTL</td><td>U2D2 49,500원</td><td>국내 4~5일</td><td>상세</td></tr>
+<tr><td>19</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060115" target="_blank" rel="noopener">RobStride 05 (5.5N·m)</a></td><td>BLDC</td><td class="num">219,560</td><td class="num">56</td><td class="num">16</td><td class="num"><b>2.5</b></td><td>360° 멀티턴*</td><td>CAN 1Mbps</td><td>RobStride USB-CAN 30,030원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>20</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16070096" target="_blank" rel="noopener">CubeMars AK40-10 V3.0 KV170</a> ★</td><td>BLDC</td><td class="num">217,800</td><td class="num">42</td><td class="num">13</td><td class="num"><b>1.9</b></td><td>360° 멀티턴(서보 모드)*</td><td>UART·CAN / 서보·MIT</td><td>R-Link V3.0 37,400원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>21</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060182" target="_blank" rel="noopener">Fashionstar HX8-U50H-M</a></td><td>버스서보</td><td class="num">279,510</td><td class="num">50</td><td class="num">23</td><td class="num"><b>1.8</b></td><td>1회전 + 멀티턴 각도 모드</td><td>TTL 반이중 버스 / 사다리꼴 가감속, 댐핑</td><td>UC-01 24,970원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>22</td><td><a href="https://www.devicemart.co.kr/goods/view?no=1064117" target="_blank" rel="noopener">HerkuleX DRS-0401</a></td><td>버스서보</td><td class="num">297,000</td><td class="num">52</td><td class="num">-</td><td class="num"><b>1.7</b></td><td>320° / 무한회전*</td><td>TTL*</td><td>매니저키트 38,500원</td><td>국내 1~2일</td><td>추정</td></tr>
+<tr><td>23</td><td><a href="https://www.devicemart.co.kr/goods/view?no=31657" target="_blank" rel="noopener">HerkuleX DRS-0101</a></td><td>버스서보</td><td class="num">69,850</td><td class="num">12</td><td class="num">-</td><td class="num"><b>1.7</b></td><td>320° / 무한회전</td><td>TTL 전이중 / 사다리꼴 속도 프로파일</td><td>매니저키트 38,500원</td><td>국내 3~4일</td><td>요약</td></tr>
+<tr><td>24</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16135642" target="_blank" rel="noopener">Feetech HL-3915-C001</a> ★</td><td>버스서보</td><td class="num">84,480</td><td class="num">14</td><td class="num">4</td><td class="num"><b>1.6</b></td><td>360° 절대 + 멀티턴</td><td>버스(Feetech) / 부하·위치·속도·전압·전류·온도 피드백</td><td>FE-URT-1 22,220원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>25</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16070136" target="_blank" rel="noopener">CubeMars AK45-10 V3.0 KV75</a> ★</td><td>BLDC</td><td class="num">249,700</td><td class="num">42</td><td class="num">25</td><td class="num"><b>1.6</b></td><td>360° 멀티턴(서보 모드)*</td><td>UART·CAN / 서보·MIT</td><td>R-Link V3.0 37,400원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>26</td><td><a href="https://www.devicemart.co.kr/goods/view?no=31658" target="_blank" rel="noopener">HerkuleX DRS-0201</a></td><td>버스서보</td><td class="num">154,000</td><td class="num">24</td><td class="num">-</td><td class="num"><b>1.5</b></td><td>320° / 무한회전</td><td>TTL 전이중 0.67Mbps / PID·사다리꼴 속도 프로파일</td><td>매니저키트 38,500원</td><td>국내 1~2일</td><td>상세</td></tr>
+<tr><td>27</td><td><a href="https://www.devicemart.co.kr/goods/view?no=16060184" target="_blank" rel="noopener">Fashionstar HP6-U15H-M</a></td><td>버스서보</td><td class="num">104,830</td><td class="num">15</td><td class="num">6</td><td class="num"><b>1.4</b></td><td>±180° / 멀티턴 ±368,640°</td><td>TTL 반이중 버스 / 사다리꼴 가감속</td><td>UC-01 24,970원</td><td>해외 1주일</td><td>상세</td></tr>
+<tr><td>28</td><td><a href="https://www.devicemart.co.kr/goods/view?no=13201617" target="_blank" rel="noopener">Dynamixel XC430-W240-T</a></td><td>버스서보</td><td class="num">145,200</td><td class="num">19</td><td class="num">-</td><td class="num"><b>1.3</b></td><td>360° + 확장위치</td><td>TTL / 프로파일</td><td>U2D2 49,500원</td><td>품절</td><td>상세</td></tr>
+<tr><td>29</td><td><a href="https://www.devicemart.co.kr/goods/view?no=13201621" target="_blank" rel="noopener">Dynamixel XM430-W210-T</a></td><td>버스서보</td><td class="num">278,300</td><td class="num">31</td><td class="num">-</td><td class="num"><b>1.1</b></td><td>360° + 확장위치·전류기반위치</td><td>TTL / 6가지 모드, 프로파일</td><td>U2D2 49,500원</td><td>국내 6주일</td><td>상세</td></tr>
+<tr><td>30</td><td><a href="https://www.devicemart.co.kr/goods/view?no=13201614" target="_blank" rel="noopener">Dynamixel 2XL430-W250-T (2축)</a></td><td>버스서보</td><td class="num">145,200</td><td class="num">14</td><td class="num">-</td><td class="num"><b>1.0</b></td><td>360° + 확장위치 (2축)</td><td>TTL / 프로파일</td><td>U2D2 49,500원</td><td>국내 6주일</td><td>상세</td></tr>
+<tr><td>31</td><td><a href="https://www.devicemart.co.kr/goods/view?no=13201612" target="_blank" rel="noopener">Dynamixel 2XC430-W250-T (2축)</a></td><td>버스서보</td><td class="num">266,200</td><td class="num">18</td><td class="num">-</td><td class="num"><b>0.7</b></td><td>360° + 확장위치 (2축)</td><td>TTL / 프로파일</td><td>U2D2 49,500원</td><td>국내 3~4일</td><td>상세</td></tr>
+</tbody></table></div>
+
+<h2>컨트롤러(USB 변환기)</h2>
+<div class="tw"><table style="min-width:560px"><thead><tr><th>이름</th><th>가격(원)</th><th>용도</th></tr></thead><tbody>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=16135639" target="_blank" rel="noopener">Feetech FE-URT-1 (USB→TTL/485)</a></td><td class="num">22,220</td><td>Feetech SCS/SMS/STS·HL 계열 — ST3215용으로 이미 있으면 재사용</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=16057610" target="_blank" rel="noopener">DFRobot 시리얼 버스 서보 드라이버 DRI0057</a></td><td class="num">8,910</td><td>ST·SC 계열 최대 253개, 9~12.6V</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=11484" target="_blank" rel="noopener">ROBOTIS U2D2</a></td><td class="num">49,500</td><td>다이나믹셀 TTL/RS-485</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=16060169" target="_blank" rel="noopener">Fashionstar UC-01 (USB→TTL)</a></td><td class="num">24,970</td><td>Fashionstar 버스 서보</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=15394508" target="_blank" rel="noopener">HPRO-0098 ZX 버스 서보 드라이버</a></td><td class="num">9,240</td><td>ZX 시리즈 전용, USB→TTL</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=31659" target="_blank" rel="noopener">HerkuleX 매니저키트 DRI-0001</a></td><td class="num">38,500</td><td>허큘렉스 설정용</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=15658823" target="_blank" rel="noopener">CubeMars R-Link V3.0</a></td><td class="num">37,400</td><td>AK V3 시리즈 설정·제어(USB→시리얼)</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=16060188" target="_blank" rel="noopener">RobStride USB-to-CAN</a></td><td class="num">30,030</td><td>RobStride CAN, 공식 GUI 지원</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=16042506" target="_blank" rel="noopener">CAN-USB 디버깅 모듈 SMODULE-030</a></td><td class="num">25,300</td><td>RobStride 호환</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/view?no=16019740" target="_blank" rel="noopener">Damiao DM43용 USB-CAN 보드</a></td><td class="num">28,160</td><td>DM4310/4340</td></tr>
+</tbody></table></div>
+
+<h2>어깨에 힘이 얼마나 필요한가 (가정)</h2>
+<div class="box calc">
+<div class="tw" style="border:0"><table>
+<thead><tr><th>가정</th><th>팔 길이</th><th>팔 무게(피부 포함)</th><th>손 끝 짐</th><th>팔을 수평으로 들 때</th><th>여유 1.5~2배</th></tr></thead>
+<tbody>
+<tr><td>A 실물 크기</td><td>0.5m (무게중심 0.25m)</td><td>1.5kg</td><td>0.3kg</td><td><b>5.1N·m ≈ 52kg·cm</b></td><td>7.7~10N·m ≈ 80~105kg·cm</td></tr>
+<tr><td>B 작은 팔</td><td>0.35m (0.175m)</td><td>0.8kg</td><td>0</td><td><b>1.4N·m ≈ 14kg·cm</b></td><td>2.1~2.7N·m ≈ 21~28kg·cm</td></tr>
+</tbody></table></div>
+<p>계산: 무게(kg) × 9.81 × 거리(m). A = 1.5×9.81×0.25 + 0.3×9.81×0.5.</p>
+<ul class="plain">
+<li>서보의 "최대(스톨) 힘"은 멈춘 순간 최대값이라, 계속 들고 있을 수 있는 힘은 보통 그 1/3 정도입니다.</li>
+<li>그래서 <b>A(실물 크기)</b>는 계속 힘 5N·m 이상인 AK45-36(8), RobStride 01/02(6), RobStride 00(5, 빠듯)만 맞습니다.</li>
+<li>버스 서보(최대 50kg·cm 이하)는 B 조건이나, 중력을 덜 받는 어깨 회전(yaw) 축, 또는 스프링으로 팔 무게를 상쇄할 때만 현실적입니다.</li>
+</ul></div>
+
+<h2>뺀 것</h2>
+<div class="box"><ul class="plain">
+<li>PWM 서보(속도·피드백 제어 안 됨): DFRobot SER0067 35kg 360°(45,870원), SER0061/62, Hitec 등.</li>
+<li>너무 약함: SER0059 버스 서보, EMAX ES9256HV, Feetech HL-3615, Dynamixel AX-12W·XL330.</li>
+<li>30만 원 넘음: MyActuator RMD-X 전부(50.6만 원~), Damiao DM4340P(349,360원), Hightorque HTDW(33.7만 원~, 품절), RobStride 00/01 직수입판(325,600원 — 같은 모델 Seeed판이 더 쌈), HerkuleX DRS-0402 이상.</li>
+<li>단종: AK45-36 KV80 + 드라이버(구형) → V3.0으로 대체.</li>
+<li>드라이버 없는 맨 BLDC(G/GL/RI/RO 시리즈): 별도 드라이버·엔코더가 필요해서 제외.</li>
+</ul></div>
+
+<h2>확인 못 한 것</h2>
+<div class="box"><ul class="plain">
+<li>HPRO ZX15S/20S/30S: 상세가 이미지 한 장 → 회전 범위·엔코더·무게·통신 규격 모름.</li>
+<li>HerkuleX DRS-0401: 사양이 이미지뿐, 52kg·cm는 추정.</li>
+<li>CubeMars AKE40-6/50-8: "드라이버 별도" — 맞는 드라이버와 가격 모름.</li>
+<li>AK45-10 V3: 상세 안에서 최대 힘이 7N·m / 4.1N·m로 엇갈림(표에는 낮은 값).</li>
+<li>AK V3·RobStride·Damiao의 멀티턴 위치 모드 범위와 가속도 설정은 상세에 없어 제조사 매뉴얼 기준 추정(Damiao는 사다리꼴 가감속 명시).</li>
+<li>Hiwonder LX용 전용 보드, G15용 어댑터는 디바이스마트에서 못 찾음.</li>
+<li>재고 개수: 디바이스마트는 준비기간과 품절 여부만 보여 줌.</li>
+<li>사진: Seeed 이미지 서버가 자동 다운로드를 막아 Fashionstar·Feetech HL 사진은 없음. RobStride 사진은 같은 모델의 디바이스마트 직수입 상품 사진, DM4310 사진은 같은 계열 DM4340P 사진.</li>
+</ul></div>
+<p><small>원자료: <a href="shoulder_candidates.md">shoulder_candidates.md</a> · raw/ 폴더의 TSV·JSON</small></p>
+</main></body></html>
