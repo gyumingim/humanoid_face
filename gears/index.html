@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 관절 감속기</title>
+<meta name="description" content="로봇 관절에 쓰는 감속기 9가지를 움직이는 그림과 사진으로 쉽게 설명">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8;--card:#ffffff;--fg:#1c2230;--muted:#586173;--line:#dce0e7;--soft:#eef2f8;
+  --accent:#2457c5;--accent-soft:#e6edfb;--good:#1e8a4c;--bad:#c2410c;
+  --in:#e8590c;--out:#1864ab;
+  --sun:#f2b33d;--planet:#8db6dc;--ring:#b3bac6;--ringout:#79c4a2;--disc:#c8a6e6;--carrier:#6c7a91;
+  --hub:#3f4757;--pin:#5d6678;--gstroke:#39404e;--belt:#2b313d;--beltT:#9aa3b2;--cable:#b4612a;--drum:#d9c19a;
+  --link:#9aa6b8;--act:#6c7a91;--rod:#c8ced8;--bgsvg:#fbfcfd;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11141a;--card:#1a1f28;--fg:#e7eaf0;--muted:#a0a9b8;--line:#2d3441;--soft:#222937;
+    --accent:#7aa7ff;--accent-soft:#1f2b44;--good:#5fd08f;--bad:#ff9a5c;
+    --in:#ff8a3d;--out:#5aaefc;
+    --sun:#c6942c;--planet:#3f6c97;--ring:#59616f;--ringout:#2e8564;--disc:#76579e;--carrier:#8b98ad;
+    --hub:#c9cfd9;--pin:#9aa3b2;--gstroke:#0a0c10;--belt:#c3c9d3;--beltT:#4b5260;--cable:#e39a5f;--drum:#6e5a3c;
+    --link:#5d6879;--act:#8794a8;--rod:#3d4552;--bgsvg:#151a22;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11141a;--card:#1a1f28;--fg:#e7eaf0;--muted:#a0a9b8;--line:#2d3441;--soft:#222937;
+  --accent:#7aa7ff;--accent-soft:#1f2b44;--good:#5fd08f;--bad:#ff9a5c;
+  --in:#ff8a3d;--out:#5aaefc;
+  --sun:#c6942c;--planet:#3f6c97;--ring:#59616f;--ringout:#2e8564;--disc:#76579e;--carrier:#8b98ad;
+  --hub:#c9cfd9;--pin:#9aa3b2;--gstroke:#0a0c10;--belt:#c3c9d3;--beltT:#4b5260;--cable:#e39a5f;--drum:#6e5a3c;
+  --link:#5d6879;--act:#8794a8;--rod:#3d4552;--bgsvg:#151a22;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+header.top{padding:28px 0 8px}
+h1{font-size:1.75rem;line-height:1.3;margin:0 0 6px;font-weight:800}
+.sub{color:var(--muted);margin:0}
+h2{font-size:1.4rem;line-height:1.35;margin:0 0 4px;font-weight:800}
+h2 small{font-size:.8rem;color:var(--muted);font-weight:600;margin-left:6px}
+h3{font-size:1.08rem;margin:22px 0 6px}
+a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin:18px 0}
+.conclusion{border:2px solid var(--accent);background:var(--accent-soft)}
+.conclusion h2{font-size:1.25rem}
+.conclusion ol{margin:8px 0 0;padding-left:1.3em}
+.conclusion li{margin:6px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:.95rem}
+.gloss dt{font-weight:800;margin-top:10px}
+.gloss dd{margin:0 0 0 0;color:var(--fg)}
+.tablebox{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+table{border-collapse:collapse;min-width:760px;width:100%;font-size:.95rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);white-space:nowrap}
+td:first-child{font-weight:700;white-space:nowrap}
+.hint{font-size:.9rem;color:var(--muted)}
+.lead{font-size:1.06rem;font-weight:600;margin:4px 0 10px}
+.anim{background:var(--bgsvg);border:1px solid var(--line);border-radius:12px;padding:8px;margin:14px 0 8px}
+.anim svg{display:block;width:100%;height:auto;max-height:520px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ctl button{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.ctl button.play{background:var(--accent);color:#fff;border-color:var(--accent);min-width:96px}
+:root[data-theme="dark"] .ctl button.play{color:#0d1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ctl button.play{color:#0d1424}}
+.ctl button.lock{border-color:var(--bad);color:var(--bad)}
+.spd{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-height:44px}
+.spd input{flex:1;min-width:100px;height:40px;accent-color:var(--accent)}
+.spd output{min-width:3.2em;font-variant-numeric:tabular-nums}
+.readout{margin-top:6px;font-size:.98rem;font-variant-numeric:tabular-nums;line-height:1.6}
+.readout b.i{color:var(--in)} .readout b.o{color:var(--out)}
+figure{margin:12px 0}
+figure img{display:block;max-width:100%;height:auto;max-height:440px;margin:0 auto;border-radius:10px;border:1px solid var(--line);object-fit:contain}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.55}
+.nophoto{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);text-align:center}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:12px 0}
+.fact{background:var(--soft);border-radius:10px;padding:10px 12px}
+.fact .k{font-size:.85rem;color:var(--muted);font-weight:600}
+.fact .v{font-weight:600}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.pc div{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.pc h4{margin:0 0 4px;font-size:1rem}
+.pc .pro h4{color:var(--good)} .pc .con h4{color:var(--bad)}
+.pc ul{margin:0;padding-left:1.2em}
+.formula{background:var(--soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:6px;margin:10px 0;font-weight:600}
+.rec li{margin:10px 0}
+footer{color:var(--muted);font-size:.9rem;margin-top:30px}
+/* SVG */
+svg .gear{stroke:var(--gstroke);stroke-width:1.2;stroke-linejoin:round}
+svg .sun{fill:var(--sun)} svg .planet{fill:var(--planet)} svg .ring{fill:var(--ring)} svg .ringout{fill:var(--ringout)}
+svg .disc{fill:var(--disc);fill-opacity:.92} svg .flex{fill:var(--ringout)}
+svg .hub{fill:var(--hub)} svg .pin{fill:var(--pin)} svg .outpin{fill:var(--out)}
+svg .housing{fill:var(--ring);stroke:var(--gstroke);stroke-width:1}
+svg .outplate{fill:var(--out);fill-opacity:.13;stroke:var(--out);stroke-opacity:.5;stroke-dasharray:5 5}
+svg .cam{fill:var(--sun);stroke:var(--gstroke);stroke-width:1.2}
+svg .wg{fill:var(--sun);stroke:var(--gstroke);stroke-width:1.2}
+svg .wgb{fill:none;stroke:var(--gstroke);stroke-width:1;stroke-dasharray:3 4;opacity:.6}
+svg .carrier{stroke:var(--carrier);stroke-width:12;stroke-linecap:round;opacity:.9}
+svg .arrow.in line{stroke:var(--in);stroke-linecap:round} svg .arrow.in path{fill:var(--in)}
+svg .arrow.out line{stroke:var(--out);stroke-linecap:round} svg .arrow.out path{fill:var(--out)}
+svg .outfill{fill:var(--out)} svg .infill{fill:var(--in)}
+svg .hud{font-size:19px;font-weight:800;font-family:inherit} svg .hud.in{fill:var(--in)} svg .hud.out{fill:var(--out)}
+svg .lbl{font-size:16px;fill:var(--muted);font-family:inherit;font-weight:600}
+svg .warn{font-size:20px;fill:var(--bad);font-weight:800;font-family:inherit}
+svg .belt{fill:none;stroke:var(--belt);stroke-width:9;stroke-linejoin:round}
+svg .beltT{fill:none;stroke:var(--beltT);stroke-width:3}
+svg .cable{fill:none;stroke:var(--cable);stroke-width:4;stroke-linecap:round}
+svg .drum{fill:var(--drum);stroke:var(--gstroke);stroke-width:1.2}
+svg .link{stroke:var(--link);stroke-linecap:round}
+svg .linkout{stroke:var(--out);stroke-opacity:.55;stroke-linecap:round}
+svg .act{stroke:var(--act);stroke-linecap:round}
+svg .rod{stroke:var(--rod);stroke-linecap:round}
+svg .screw{stroke:var(--sun);stroke-width:4;stroke-dasharray:4 4}
+svg .joint{fill:var(--card);stroke:var(--gstroke);stroke-width:2}
+svg .knee{fill:none;stroke:var(--out);stroke-width:4}
+svg .worm{fill:var(--sun);stroke:var(--gstroke);stroke-width:1.2}
+svg .thread{stroke:var(--gstroke);stroke-width:3.5;stroke-linecap:round;opacity:.75}
+svg .shaft{fill:var(--hub)}
+svg .torso{fill:var(--ring);stroke:var(--gstroke);stroke-width:1}
+svg .big1{fill:var(--planet);fill-opacity:.6} svg .big2{fill:var(--ringout);fill-opacity:.6} svg .big3{fill:var(--disc);fill-opacity:.6}
+svg .pin1{fill:var(--planet)} svg .pin2{fill:var(--ringout)} svg .pin3{fill:var(--disc)} svg .motor{fill:var(--sun)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>로봇 관절 감속기, 한눈에 보기</h1>
+  <p class="sub">처음 보는 사람도 이해할 수 있게 9가지 감속기를 움직이는 그림과 실제 사진으로 설명합니다. 그림마다 <b style="color:var(--in)">주황색 = 입력(모터 쪽)</b>, <b style="color:var(--out)">파란색 = 출력(관절 쪽)</b>입니다.</p>
+</header>
+
+<section class="card conclusion" aria-labelledby="concl">
+  <h2 id="concl">결론부터</h2>
+  <ol>
+    <li><b>다리</b>(착지 충격, 큰 힘): <b>유성기어 1단</b>으로 시작 → 힘이 모자라면 <b>3K 복합 유성</b> → 더 튼튼하고 정밀해야 하면 <b>사이클로이드</b>.</li>
+    <li><b>팔·손목·목</b>(정밀, 작고 가벼움): <b>하모닉</b>.</li>
+    <li><b>목 기울기·턱</b>(전원이 꺼져도 버텨야 함): <b>웜기어</b>.</li>
+    <li>벨트·케이블은 모터를 관절에서 멀리 옮기거나, 유격 없이 부드럽게 움직이고 싶을 때 섞어 씁니다. 취미용 서보(평기어 여러 단)는 얼굴처럼 힘이 작은 곳에 알맞습니다.</li>
+  </ol>
+  <p class="hint" style="margin:10px 0 0">자세한 이유는 <a href="#recommend">맨 아래 추천</a>에 있습니다. 이 페이지의 수치(효율, 감속비 등)는 <b>대략적인 범위</b>입니다. 제품과 설계에 따라 달라집니다.</p>
+  <ul class="toc" aria-label="목차">
+    <li><a href="#planetary">1 유성</a></li><li><a href="#cycloid">2 사이클로이드</a></li><li><a href="#harmonic">3 하모닉</a></li>
+    <li><a href="#wolfrom">4 3K 복합 유성</a></li><li><a href="#belt">5 벨트</a></li><li><a href="#cable">6 케이블</a></li>
+    <li><a href="#linkage">7 링크·볼스크류</a></li><li><a href="#worm">8 웜</a></li><li><a href="#spur">9 평기어 여러 단</a></li>
+    <li><a href="#compare">비교표</a></li><li><a href="#recommend">추천</a></li>
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="gl">
+  <h2 id="gl">먼저 알아둘 말 6개</h2>
+  <dl class="gloss">
+    <dt>감속기</dt><dd>모터는 빨리 돌지만 힘(토크)이 약합니다. 감속기는 <b>속도를 줄이는 대신 힘을 키워 주는</b> 장치입니다. 자전거에서 가벼운 기어로 언덕을 오르는 것과 같습니다.</dd>
+    <dt>감속비</dt><dd>"모터가 몇 바퀴 돌 때 관절이 1바퀴 도는가". 10 : 1이면 모터 10바퀴에 관절 1바퀴, 힘은 (손실을 빼면) 약 10배.</dd>
+    <dt>토크</dt><dd>돌리는 힘. 렌치를 길게 잡을수록 볼트가 잘 풀리는 그 힘입니다.</dd>
+    <dt>역구동 (백드라이브)</dt><dd>바깥에서 관절을 손으로 밀었을 때 감속기를 거쳐 모터까지 거꾸로 돌아가는 성질. 잘 되면 충격을 부드럽게 받아 주고, 안 되면 전원이 꺼져도 자세가 유지됩니다.</dd>
+    <dt>유격 (백래시)</dt><dd>기어 이빨 사이의 작은 틈 때문에 생기는 헐거움. 관절을 살짝 흔들면 "덜컥" 노는 양입니다. 작을수록 정밀합니다.</dd>
+    <dt>효율</dt><dd>모터가 낸 힘 중 마찰로 잃지 않고 관절까지 전해지는 비율. 90%면 10%는 열로 사라집니다.</dd>
+  </dl>
+</section>
+
+<section class="card" id="compare" aria-labelledby="cmp">
+  <h2 id="cmp">전체 비교표</h2>
+  <p class="hint">표가 넓으면 옆으로 밀어서 보세요. 모든 숫자는 대략적인 값입니다.</p>
+  <div class="tablebox" tabindex="0" role="region" aria-label="감속기 비교표">
+  <table>
+    <thead><tr><th>종류</th><th>감속비(1단)</th><th>역구동</th><th>유격</th><th>효율(대략)</th><th>3D 프린트</th><th>로봇 어디에</th></tr></thead>
+    <tbody>
+      <tr><td>1 유성기어</td><td>3~10</td><td>잘 됨</td><td>보통</td><td>90~97%</td><td>쉬움</td><td>다리, 팔</td></tr>
+      <tr><td>2 사이클로이드</td><td>10~100</td><td>어려움~보통</td><td>아주 작음</td><td>80~93%</td><td>보통(정밀해야 함)</td><td>다리 큰 관절, 어깨</td></tr>
+      <tr><td>3 하모닉</td><td>30~160</td><td>거의 안 됨</td><td>거의 0</td><td>60~85%</td><td>어려움</td><td>팔, 손목, 목</td></tr>
+      <tr><td>4 3K 복합 유성</td><td>30~200 이상</td><td>어려움~보통</td><td>보통</td><td>60~85%</td><td>쉬움~보통</td><td>다리(무릎, 고관절)</td></tr>
+      <tr><td>5 벨트·풀리</td><td>1~5</td><td>아주 잘 됨</td><td>작음(벨트가 조금 늘어남)</td><td>95~98%</td><td>쉬움(벨트는 구매)</td><td>모터 위치 옮기기, 다리·팔</td></tr>
+      <tr><td>6 케이블(캡스턴)</td><td>5~20</td><td>아주 잘 됨</td><td>거의 0</td><td>95% 이상</td><td>보통(줄 장력 맞추기)</td><td>연구용 팔·다리, 손가락</td></tr>
+      <tr><td>7 링크·볼스크류</td><td>자세마다 바뀜</td><td>볼스크류는 됨</td><td>작음</td><td>85~95%(볼스크류)</td><td>링크는 쉬움, 나사는 구매</td><td>무릎, 발목(큰 힘)</td></tr>
+      <tr><td>8 웜기어</td><td>10~100</td><td>안 됨(잠김)</td><td>보통~큼</td><td>30~70%</td><td>쉬움</td><td>목, 턱, 눈꺼풀</td></tr>
+      <tr><td>9 평기어 여러 단</td><td>단마다 2~6(합쳐 50~300)</td><td>어려움</td><td>큼(단마다 쌓임)</td><td>단마다 약 97%, 4단이면 약 85%</td><td>가장 쉬움</td><td>얼굴, 작은 관절(취미 서보)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="card" id="planetary" aria-labelledby="h-pl">
+  <h2 id="h-pl">1. 유성기어 <small>Planetary gear</small></h2>
+  <p class="lead">가운데 "해" 기어 둘레를 "행성" 기어들이 돌며, 바깥 링의 안쪽 이빨을 타고 굴러가는 감속기.</p>
+  <div class="anim" data-anim="planetary">
+    <svg viewBox="-215 -228 430 450" role="img" aria-label="유성기어 애니메이션: 가운데 선기어가 빠르게 돌고, 유성기어 셋이 고정된 링 안쪽을 굴러가며 캐리어가 5배 느리게 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>둥근 울타리 안쪽 벽을 따라 바퀴 세 개가 굴러가는 모습을 떠올려 보세요. 부품은 네 가지입니다.</p>
+  <ul>
+    <li><b>선기어</b>(Sun, 가운데 해): 모터가 돌리는 입력.</li>
+    <li><b>유성기어</b>(Planet, 행성): 선기어와 링 사이에 끼어 있는 기어 3~4개.</li>
+    <li><b>링기어</b>(Ring, 바깥 고리): 이빨이 안쪽에 난 큰 고리. 여기서는 <b>고정</b>.</li>
+    <li><b>캐리어</b>(Carrier, 유성기어 축을 잡아 주는 받침): 유성기어가 링을 따라 굴러가면 함께 천천히 도는데, 이것이 <b>출력</b>.</li>
+  </ul>
+  <div class="formula">감속비 = 1 + 링 이빨 수 ÷ 선 이빨 수 (그림: 1 + 48 ÷ 12 = 5)</div>
+  <p>힘이 유성기어 3개에 나눠 걸리기 때문에 크기에 비해 튼튼합니다. 입력과 출력이 같은 축 위에 있어 모터 앞에 바로 붙이기 좋습니다. MIT 치타 같은 4족 로봇은 큰 모터에 6 : 1 정도의 유성 1단을 붙이는 "준직구동(감속을 조금만 해서 역구동을 살리는 방식)"으로 유명합니다.</p>
+  <figure>
+    <img src="img/planetary.jpg" alt="교육용 유성기어 장치 사진: 가운데 선기어, 유성기어, 바깥 링기어가 보인다" width="960" height="961" loading="lazy">
+    <figcaption>교육용 유성기어 장치(선 48, 유성 16, 링 80). 사진: P.A. Hilton, <a href="https://commons.wikimedia.org/wiki/File:Epicyclic_Gear_Train.jpg">Wikimedia Commons</a>, CC BY-SA 3.0</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 3~10 : 1. 2단으로 쌓으면 100 : 1 근처까지</div></div>
+    <div class="fact"><div class="k">역구동 (밖에서 밀면 밀리나)</div><div class="v">잘 밀림. 감속비가 낮을수록 더 잘 됨</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">보통. 3D 프린트는 대략 0.5~1° 이상</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">1단 대략 90~97%</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">쉬움. 오픈소스 예제가 가장 많음</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">다리(준직구동), 팔, 거의 모든 관절</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>작고 튼튼하며 만들기 쉬움</li><li>효율 높고 역구동 잘 됨: 착지 충격을 모터가 부드럽게 받음</li><li>입력·출력이 한 축</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>1단 감속비가 작음(10 넘기 어려움)</li><li>유격이 하모닉·사이클로이드보다 큼</li><li>단을 쌓으면 길어지고 유격이 늘어남</li></ul></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="card" id="cycloid" aria-labelledby="h-cy">
+  <h2 id="h-cy">2. 사이클로이드 감속기 <small>Cycloidal drive</small></h2>
+  <p class="lead">꽃잎 모양 원판이 핀 울타리 안에서 비틀거리듯 흔들리며, 아주 천천히 반대로 도는 감속기.</p>
+  <div class="anim" data-anim="cycloid">
+    <svg viewBox="-205 -228 410 450" role="img" aria-label="사이클로이드 애니메이션: 편심 캠이 돌면 꽃잎 원판이 흔들리며 11배 느리게 반대로 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>컵 안쪽 벽에 동전을 대고 빙글빙글 굴리면, 동전이 벽을 따라 굴러가면서 자기도 천천히 돌죠. 그것과 같습니다.</p>
+  <ul>
+    <li><b>편심 입력축</b>: 모터 축 끝에 중심이 살짝 비껴 붙은(편심) 둥근 캠. 돌면 원판을 작은 원을 그리며 흔듭니다.</li>
+    <li><b>사이클로이드 원판</b>: 둘레가 볼록볼록한 꽃잎(로브) 모양 원판. 그림은 로브 11개.</li>
+    <li><b>핀 링</b>: 원판 둘레를 둘러싼 고정 핀 12개.</li>
+    <li><b>출력 핀</b>: 원판의 큰 구멍에 끼어 있는 파란 핀. 원판의 흔들림은 구멍 여유가 흡수하고 <b>회전만</b> 출력으로 꺼냅니다.</li>
+  </ul>
+  <div class="formula">감속비 = 로브 수 ÷ (핀 수 − 로브 수) (그림: 11 ÷ (12 − 11) = 11, 방향은 반대)</div>
+  <p>로브가 핀보다 1개 적으니, 입력이 한 바퀴 돌 때마다 원판은 로브 1개만큼만 반대로 밀려납니다. 이빨 여러 개가 동시에 닿아 있어서 충격에 아주 강합니다. 실제 제품은 흔들림을 상쇄하려고 원판 2장을 180° 엇갈려 넣습니다. 산업용 로봇의 "RV 감속기"가 이 방식(앞에 유성 1단을 더한 것)입니다.</p>
+  <figure>
+    <img src="img/cycloidal.jpg" alt="플라스틱으로 만든 사이클로이드 감속기 모형 사진" width="960" height="839" loading="lazy">
+    <figcaption>사이클로이드 감속기 플라스틱 모형. 사진: 1-1111 (독일어 위키백과), <a href="https://commons.wikimedia.org/wiki/File:Zyklo-Getriebe-Modell.jpg">Wikimedia Commons</a>, 퍼블릭 도메인</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 10~100 : 1 (3D 프린트는 흔히 10~30)</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">감속비가 낮으면 조금 됨, 높으면 어려움</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">아주 작음(정밀 제품은 각도 1분 이하)</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">대략 80~93%</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">보통. 원판 모양이 정확해야 하고 베어링이 여러 개 필요</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">다리 큰 관절, 어깨, 허리</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>충격·과부하에 아주 강함</li><li>1단으로 큰 감속, 유격 작음</li><li>단단함(강성)이 높음</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>편심 때문에 진동(원판 2장으로 상쇄해야)</li><li>정밀 가공 필요, 부품 많음</li><li>고속 회전에는 불리</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="card" id="harmonic" aria-labelledby="h-hd">
+  <h2 id="h-hd">3. 하모닉 드라이브 <small>Strain wave gear</small></h2>
+  <p class="lead">얇게 휘는 기어를 타원 캠으로 찌그러뜨려, 이빨 2개 차이만으로 한 번에 크게 감속하는 감속기.</p>
+  <div class="anim" data-anim="harmonic">
+    <svg viewBox="-205 -228 410 450" role="img" aria-label="하모닉 드라이브 애니메이션: 타원 캠이 돌면 얇은 플렉스스플라인이 출렁이며 20배 느리게 반대로 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>고무 반지를 손가락 두 개로 눌러 타원으로 만든 뒤 빙글 돌린다고 생각해 보세요. 타원의 긴 쪽 두 곳만 바깥 고리에 닿고, 닿는 곳이 계속 돌아갑니다(그래서 "파동" 기어).</p>
+  <ul>
+    <li><b>웨이브 제너레이터</b>(타원 캠 + 얇은 베어링, 주황): 모터가 돌리는 입력.</li>
+    <li><b>플렉스스플라인</b>(얇게 휘는 금속 컵, 바깥에 이빨, 초록): 출력. 그림은 이빨 40개.</li>
+    <li><b>서큘러 스플라인</b>(단단한 고리, 안쪽에 이빨, 회색): 고정. 그림은 이빨 42개.</li>
+  </ul>
+  <div class="formula">감속비 = 플렉스 이빨 수 ÷ (고리 이빨 수 − 플렉스 이빨 수) (그림: 40 ÷ 2 = 20, 방향 반대)</div>
+  <p>캠이 한 바퀴 돌면, 플렉스스플라인은 이빨 2개만큼만 뒤로 밀립니다. 실제 제품은 이빨이 수백 개라 1단에 50~160 : 1이 나옵니다. 이빨이 늘 여러 개 물려 있고 서로 눌려 있어서 유격이 거의 없습니다. 협동로봇 팔, 인간형 로봇 팔·손목에 가장 많이 쓰입니다.</p>
+  <figure>
+    <img src="img/harmonic.jpg" alt="하모닉 드라이브 부품 세 가지 사진: 타원 웨이브 제너레이터, 얇은 플렉스스플라인 컵, 서큘러 스플라인" width="960" height="953" loading="lazy">
+    <figcaption>하모닉 드라이브 부품 세트(웨이브 제너레이터, 플렉스스플라인, 서큘러 스플라인). 사진: Pieceofmetalwork, <a href="https://commons.wikimedia.org/wiki/File:Harmonic_Drive_AG_strain_wave_gear_set.jpg">Wikimedia Commons</a>, CC BY-SA 4.0</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 30~160 : 1</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">거의 안 됨</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">거의 0</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">대략 60~85% (저온·저속에서 더 낮음)</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">어려움. 휘는 컵을 프린트(TPU·나일론)할 수는 있지만 수명이 짧고 정밀도가 낮음</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">팔, 손목, 목 (다리는 비추천)</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>작고 가벼운데 감속비가 큼</li><li>유격 거의 0, 아주 정밀</li><li>부품 3개로 단순, 가운데가 비어 전선 통과 가능</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>충격에 약함(얇은 컵이 피로 파손)</li><li>비쌈, 효율 낮음</li><li>역구동이 안 돼 충격을 흡수하지 못함</li></ul></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="card" id="wolfrom" aria-labelledby="h-3k">
+  <h2 id="h-3k">4. 3K 복합 유성 (울프롬) <small>Wolfrom / 3K planetary</small></h2>
+  <p class="lead">유성기어에 링을 하나 더 달아, 두 링의 이빨 수가 조금 다른 것을 이용해 아주 크게 감속하는 방식.</p>
+  <div class="anim" data-anim="wolfrom">
+    <svg viewBox="-378 -238 756 464" role="img" aria-label="3K 복합 유성 애니메이션: 왼쪽은 고정 링 층, 오른쪽은 출력 링 층. 선기어가 85바퀴 돌 때 출력 링이 1바퀴 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>1번 유성기어와 같은데, <b>같은 유성기어가 두 층에 걸쳐</b> 있습니다. 그림 왼쪽은 앞층, 오른쪽은 뒷층을 옆으로 펼쳐 놓은 것입니다(실제로는 앞뒤로 겹쳐 있음).</p>
+  <ul>
+    <li>앞층: 선기어(입력) + 유성 + <b>고정 링 A</b>(이 48개). 여기까지는 보통 유성기어.</li>
+    <li>뒷층: 같은 유성 + <b>출력 링 B</b>(이 51개, 3개 더 많음).</li>
+  </ul>
+  <p>유성이 링 A를 한 바퀴 다 타고 돌았을 때, 링 B는 이빨이 3개 더 많아서 "3개만큼 덜 따라온" 셈이 되어 그만큼만 돕니다. 두 시계가 아주 조금 다른 속도로 가서 어긋남이 쌓이는 것과 비슷합니다.</p>
+  <div class="formula">감속비 = (1 + A ÷ 선) × B ÷ (B − A) (그림: (1 + 48÷12) × 51÷3 = 5 × 17 = 85)</div>
+  <p>링 두 개가 같은 유성에 물리도록 이빨 모양을 살짝 조정하는 "전위(이 모양을 조금 밀어 맞추기)"를 씁니다. 부품이 유성기어와 거의 같아 3D 프린트 로봇 다리에서 인기가 많습니다.</p>
+  <div class="nophoto">사진 없음 (Wikimedia Commons에서 자유 라이선스 사진을 찾지 못함). 위 애니메이션으로 대신합니다.</div>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 30~200 : 1 이상</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">어려움~보통 (감속비가 크면 거의 안 됨)</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">보통 (유성기어와 비슷하거나 조금 큼)</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">대략 60~85% (감속비 클수록 낮음)</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">쉬움~보통. 유성 설계에 링 하나 추가, 전위 계산만 주의</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">다리(무릎, 고관절), 큰 힘이 필요한 팔 관절</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>유성기어만큼 작은데 감속비는 수십 배</li><li>3D 프린트로 만들기 쉬움</li><li>힘이 유성 여러 개에 나뉨</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>효율이 낮아지고 발열</li><li>역구동이 약해 충격 흡수가 덜 됨</li><li>이 모양(전위) 설계가 까다로움</li></ul></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="card" id="belt" aria-labelledby="h-bt">
+  <h2 id="h-bt">5. 벨트·풀리 <small>Timing belt</small></h2>
+  <p class="lead">톱니 달린 고무 벨트로 작은 바퀴에서 큰 바퀴로 힘을 전하는 방식. 자전거 체인과 같은 원리.</p>
+  <div class="anim" data-anim="belt">
+    <svg viewBox="-225 -140 450 285" role="img" aria-label="벨트 애니메이션: 작은 풀리가 3바퀴 돌면 큰 풀리가 1바퀴 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>자전거 페달(앞 큰 톱니)과 뒷바퀴(작은 톱니)를 체인이 잇는 것처럼, 벨트가 두 풀리(벨트 바퀴)를 잇습니다. 작은 풀리(모터)가 여러 바퀴 돌아야 큰 풀리가 한 바퀴 돕니다. 벨트 안쪽 톱니가 풀리 홈에 끼어 미끄러지지 않습니다(타이밍 벨트, 예: GT2, HTD).</p>
+  <div class="formula">감속비 = 큰 풀리 이 수 ÷ 작은 풀리 이 수 (그림: 48 ÷ 16 = 3)</div>
+  <p>가장 큰 장점은 <b>모터를 관절에서 멀리 둘 수 있다</b>는 것입니다. 무릎 모터를 허벅지 위쪽에 두면 다리 끝이 가벼워져 빨리 휘두를 수 있습니다.</p>
+  <figure>
+    <img src="img/belt.jpg" alt="안쪽에 톱니가 있는 고무 타이밍 벨트 사진" width="960" height="1280" loading="lazy">
+    <figcaption>톱니 고무 타이밍 벨트. 사진: Logansenf, <a href="https://commons.wikimedia.org/wiki/File:Toothed_rubber_timing_belt.jpg">Wikimedia Commons</a>, CC BY-SA 4.0</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 1~5 : 1 (2단으로 10~20)</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">아주 잘 됨</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">작음. 대신 벨트가 고무줄처럼 조금 늘어남(탄성)</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">대략 95~98%</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">쉬움(풀리는 프린트, 벨트는 구매)</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">다리(모터를 위로 올림), 팔, 목 돌리기</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>모터 위치를 자유롭게</li><li>조용하고 효율 높고 쌈</li><li>충격을 조금 흡수</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>감속비가 작아 큰 감속엔 부피가 커짐</li><li>장력 조정(텐셔너) 필요, 늘어나서 정밀도 떨어짐</li><li>큰 힘에서 이가 건너뛸 수 있음</li></ul></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="card" id="cable" aria-labelledby="h-cb">
+  <h2 id="h-cb">6. 케이블(캡스턴) 드라이브 <small>Capstan drive</small></h2>
+  <p class="lead">기어 대신 줄(와이어)을 작은 축에 몇 바퀴 감아, 그 마찰로 큰 드럼을 돌리는 방식.</p>
+  <div class="anim" data-anim="cable">
+    <svg viewBox="-205 -190 410 380" role="img" aria-label="케이블 드라이브 애니메이션: 작은 축이 앞뒤로 돌면 줄이 감기고 풀리며 큰 부채꼴 드럼이 7배 작게 반대로 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>배에서 밧줄을 기둥(캡스턴)에 몇 바퀴 감으면 작은 힘으로도 큰 배를 붙잡을 수 있습니다. 줄을 여러 번 감으면 마찰이 엄청 커져 미끄러지지 않기 때문입니다(캡스턴 효과). 작은 축(모터)에 줄을 3~5바퀴 감고, 줄의 두 끝을 큰 드럼 양쪽 끝에 묶습니다. 축이 돌면 한쪽 줄은 감기고 다른 쪽은 풀리면서 드럼이 돕니다.</p>
+  <div class="formula">감속비 = 드럼 반지름 ÷ 축 반지름 (그림: 140 ÷ 20 = 7, 방향 반대)</div>
+  <p>이빨이 없어서 유격이 없고 아주 부드럽고 조용합니다. 그래서 정밀한 힘 조절이 필요한 햅틱 장치(손에 힘을 느끼게 해 주는 장치)나 연구용 로봇 팔·다리에 씁니다. 대신 드럼이 부채꼴이라 <b>돌 수 있는 각도가 정해져</b> 있습니다.</p>
+  <figure>
+    <img src="img/cable_drum.jpg" alt="쇠줄이 감긴 윈치 드럼 사진" width="960" height="640" loading="lazy">
+    <figcaption>쇠줄(와이어 로프)이 감긴 윈치 드럼(예인선에서 쓰던 것). 로봇용 캡스턴 드라이브 사진은 찾지 못해, "줄이 드럼에 감기는" 원리를 보여 주는 사진으로 대신합니다. 사진: W.carter, <a href="https://commons.wikimedia.org/wiki/File:Steel_wire_rope_on_a_drum.jpg">Wikimedia Commons</a>, CC0</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 5~20 : 1</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">아주 잘 됨(가장 좋은 편)</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">거의 0</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">대략 95% 이상</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">보통. 드럼은 쉽지만 줄 장력 맞추기·끝 고정이 까다로움</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">연구용 팔·다리, 손가락, 햅틱 장치</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>유격 0, 아주 부드럽고 조용</li><li>역구동·효율 최고 수준</li><li>가볍게 만들 수 있음</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>회전 각도 제한(부채꼴 드럼)</li><li>줄이 늘어나 장력을 다시 맞춰야 함</li><li>드럼 때문에 부피가 큼</li></ul></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="card" id="linkage" aria-labelledby="h-lk">
+  <h2 id="h-lk">7. 링크 + 볼스크류(리니어 액추에이터) <small>Linear actuator</small></h2>
+  <p class="lead">모터가 나사를 돌려 막대를 늘이고 줄이면, 그 막대가 무릎 뒤 지렛대를 밀고 당겨 관절을 굽히는 방식.</p>
+  <div class="anim" data-anim="linkage">
+    <svg viewBox="40 -40 400 470" role="img" aria-label="리니어 액추에이터 애니메이션: 허벅지에 붙은 막대가 줄어들며 무릎을 굽히고, 늘어나며 편다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>사람 허벅지 근육이 무릎을 당기는 것, 또는 굴삭기 팔의 실린더가 팔을 미는 것과 같습니다. 허벅지에 붙은 액추에이터(막대가 늘었다 줄었다 하는 장치) 안에서 모터가 <b>볼스크류</b>(나사와 너트 사이에 쇠구슬이 굴러 마찰이 아주 작은 나사)를 돌리면, 너트에 붙은 막대가 나사 한 바퀴에 리드(그림은 4 mm)만큼 움직입니다. 막대 끝이 무릎 뒤 지렛대를 당겨 무릎이 굽습니다.</p>
+  <div class="formula">감속비 = 나사 회전 ÷ 무릎 회전 → 자세마다 바뀜 (그림의 숫자를 보세요)</div>
+  <p>감속비가 자세에 따라 바뀌는 것이 특징입니다. 지렛대 모양을 잘 잡으면 무릎을 깊이 굽혀 몸을 받칠 때처럼 힘이 많이 필요한 자세에서 힘이 세지게 만들 수 있습니다. 테슬라는 2022년 발표에서 옵티머스 로봇의 다리·팔 일부에 이런 직선형(나사식) 액추에이터를 쓴다고 공개했습니다.</p>
+  <figure>
+    <img src="img/ballscrew.jpg" alt="볼스크류 두 개와 너트 속 쇠구슬을 확대한 사진" width="960" height="581" loading="lazy">
+    <figcaption>볼스크류. 작은 사진은 너트 속에서 굴러가는 쇠구슬을 확대한 것. 사진: Graibeard (추정), <a href="https://commons.wikimedia.org/wiki/File:BallScrews-with-detail-insets.jpg">Wikimedia Commons</a>, CC BY-SA 3.0</figcaption>
+  </figure>
+  <figure>
+    <img src="img/linear_actuator.jpg" alt="소형 전동 리니어 액추에이터 사진" width="960" height="720" loading="lazy">
+    <figcaption>소형 전동 리니어 액추에이터(Zaber 제품). 사진: Rsteves00, <a href="https://commons.wikimedia.org/wiki/File:Linear_actuator_photo.jpg">Wikimedia Commons</a>, Attribution(출처 표시)</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">자세마다 바뀜. 관절 기준으로 대략 수십~수백 : 1에 해당</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">볼스크류는 됨. 일반 사다리꼴 나사(리드스크류)는 거의 안 됨</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">작음(볼스크류, 예압 걸면 거의 0)</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">볼스크류 대략 85~95%, 사다리꼴 나사 대략 30~60%</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">링크는 쉬움, 볼스크류는 프린트 불가(구매)</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">무릎, 발목, 팔꿈치(큰 힘 필요한 곳)</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>아주 큰 힘, 단단함</li><li>모터를 허벅지 위쪽에 둘 수 있음</li><li>자세에 맞춰 힘이 세지게 설계 가능</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>관절 움직이는 각도 범위가 제한됨</li><li>볼스크류 비싸고 먼지·충격에 민감</li><li>링크 설계·계산이 어려움</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="card" id="worm" aria-labelledby="h-wm">
+  <h2 id="h-wm">8. 웜기어 <small>Worm gear</small></h2>
+  <p class="lead">나사 모양 축(웜)이 바퀴(웜휠)를 돌리는 기어. 반대로 바퀴 쪽에서는 돌릴 수 없음(자기 잠김).</p>
+  <div class="anim" data-anim="worm">
+    <svg viewBox="-205 -155 410 330" role="img" aria-label="웜기어 애니메이션: 나사 모양 웜이 한 바퀴 돌 때마다 웜휠이 이빨 하나만큼 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>기타의 줄감개(튜닝 페그)를 생각해 보세요. 손잡이를 돌리면 줄이 감기지만, 줄이 아무리 당겨도 손잡이는 저절로 풀리지 않습니다. 나사(웜)가 한 바퀴 돌면 바퀴는 이빨 하나만큼만 밀립니다.</p>
+  <div class="formula">감속비 = 웜휠 이 수 ÷ 웜 줄 수 (그림: 30 ÷ 1 = 30)</div>
+  <p>나사 경사가 완만하면, 바퀴 쪽에서 밀 때 마찰이 이겨서 꼼짝도 하지 않습니다(<b>자기 잠김</b>). 그래서 전원이 꺼져도 머리가 툭 떨어지지 않습니다. 그림 아래 버튼으로 바퀴를 밀어 보세요. 대신 마찰이 크니 효율이 낮습니다.</p>
+  <figure>
+    <img src="img/worm.jpg" alt="오래된 기계의 웜과 웜휠이 맞물린 사진" width="960" height="679" loading="lazy">
+    <figcaption>웜(위쪽 나사 모양)과 웜휠(아래 바퀴)이 맞물린 모습. 사진: Bernard Spragg. NZ, <a href="https://commons.wikimedia.org/wiki/File:Worm_drive_(8863877963).jpg">Wikimedia Commons</a>, CC0</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">1단에 대략 10~100 : 1</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">안 됨(자기 잠김). 감속비가 작으면 조금 될 수도 있음</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">보통~큼</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">대략 30~70% (잠기는 것은 보통 50% 이하)</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">쉬움. 단 마찰 열·마모 때문에 윤활 필요</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">목 기울기, 턱, 눈꺼풀, 손가락</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>전원 꺼져도 자세 유지</li><li>1단으로 큰 감속, 부품 2개로 단순</li><li>축이 직각으로 꺾여 배치가 편함</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>효율 낮고 열 남</li><li>역구동이 안 돼 충격을 받으면 이가 부러짐</li><li>마모가 빨라 유격이 커짐</li></ul></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="card" id="spur" aria-labelledby="h-sp">
+  <h2 id="h-sp">9. 평기어 여러 단 <small>Spur gear train</small></h2>
+  <p class="lead">작은 기어가 큰 기어를 돌리는 것을 여러 번 반복. 취미용 서보 모터 안이 바로 이것.</p>
+  <div class="anim" data-anim="spur">
+    <svg viewBox="-45 -185 420 300" role="img" aria-label="평기어 3단 애니메이션: 모터 기어가 27바퀴 돌면 마지막 큰 기어가 1바퀴 돈다"></svg>
+  </div>
+  <h3>어떻게 움직이나</h3>
+  <p>작은 기어(이 10개)가 큰 기어(이 30개)를 돌리면 3배 느려집니다. 큰 기어에 붙은 작은 기어가 다음 큰 기어를 또 돌리면 또 3배... 이렇게 단을 쌓으면 감속비가 <b>곱해집니다</b>. 실제로는 기어들이 층층이 겹쳐 있어서 그림에서는 반투명으로 그렸습니다.</p>
+  <div class="formula">감속비 = 각 단 감속비를 모두 곱함 (그림: 3 × 3 × 3 = 27)</div>
+  <p>SG90, MG996R 같은 취미용 서보는 4~5단으로 수백 : 1을 만듭니다. 싸고 구하기 쉽지만, 단마다 생기는 유격이 쌓이고 억지로 돌리면 이가 부러지기 쉽습니다.</p>
+  <figure>
+    <img src="img/servo.jpg" alt="취미용 서보 모터를 열어 흰 플라스틱 기어 여러 단이 보이는 사진" width="960" height="720" loading="lazy">
+    <figcaption>RC 자동차용 소형 서보를 연 모습. 모터 위 흰 기어들이 여러 단으로 감속합니다. 사진: Jstapko, <a href="https://commons.wikimedia.org/wiki/File:Inside_a_servo_motor.JPG">Wikimedia Commons</a>, CC BY-SA 3.0</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><div class="k">감속비 범위</div><div class="v">한 단에 대략 2~6, 여러 단 합쳐 50~300 : 1</div></div>
+    <div class="fact"><div class="k">역구동</div><div class="v">감속비가 크면 어려움(억지로 돌리면 파손 위험)</div></div>
+    <div class="fact"><div class="k">유격</div><div class="v">큼(단마다 쌓임)</div></div>
+    <div class="fact"><div class="k">효율</div><div class="v">한 단 대략 95~98%, 4단이면 대략 85%</div></div>
+    <div class="fact"><div class="k">3D 프린트 난이도</div><div class="v">가장 쉬움</div></div>
+    <div class="fact"><div class="k">로봇 어디에</div><div class="v">얼굴 표정, 눈, 작은 관절, 작은 로봇 전체</div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>장점</h4><ul><li>가장 싸고 쉬움, 서보로 바로 구매 가능</li><li>단 수로 감속비 마음대로</li><li>각 단 효율은 높음</li></ul></div>
+    <div class="con"><h4>단점</h4><ul><li>유격이 쌓여 헐거움</li><li>충격에 약함(특히 플라스틱 기어)</li><li>단이 많으면 크고 시끄러움</li></ul></div>
+  </div>
+</section>
+
+<section class="card conclusion" id="recommend" aria-labelledby="h-rec">
+  <h2 id="h-rec">추천: 어디에 무엇을 쓸까</h2>
+  <ol class="rec">
+    <li><b>다리 1순위: 유성기어 1단 (대략 6~10 : 1)</b><br>큰 모터 + 낮은 감속(준직구동)이면 역구동이 잘 돼서, 발이 땅에 닿는 충격을 모터가 스프링처럼 받아 주고 모터 전류만 보고도 힘을 알 수 있습니다. 만들기 쉽고 부서져도 다시 뽑기 쉽습니다. 처음 만드는 다리에 가장 안전한 선택입니다.</li>
+    <li><b>다리 2순위: 3K 복합 유성</b><br>유성 1단으로 힘이 모자랄 때(무거운 몸, 작은 모터). 유성 부품을 그대로 쓰면서 링 하나만 더해 감속비를 수십 배로 키울 수 있고 3D 프린트도 쉽습니다. 대신 효율과 역구동이 떨어지니 충격 흡수는 제어와 발바닥 쿠션으로 보완해야 합니다.</li>
+    <li><b>다리 3순위: 사이클로이드</b><br>충격과 과부하에 가장 강하고 유격도 작아 "최종 업그레이드"로 좋습니다. 다만 원판 모양과 베어링이 정확해야 해서 설계·가공 난이도가 높으므로, 앞의 둘로 다리가 걷는 것을 확인한 뒤에 도전하세요.</li>
+    <li><b>팔·목: 하모닉</b><br>작고 가볍고 유격이 거의 없어 손끝 위치를 정밀하게 맞춰야 하는 팔·손목·목 돌리기에 딱 맞습니다. 하지만 얇은 컵이 충격에 약하고 역구동이 안 되어, 매번 쾅쾅 착지하는 다리에는 맞지 않습니다.</li>
+    <li><b>목 기울기·턱: 웜기어</b><br>자기 잠김 덕분에 전원이 꺼지거나 모터가 쉬어도 머리 무게·턱이 처지지 않습니다. 힘이 작고 느려도 되는 곳이라 낮은 효율이 큰 문제가 되지 않습니다.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>사진은 모두 Wikimedia Commons의 자유 라이선스 이미지이며, 각 사진 아래에 작가와 라이선스를 적었습니다. 애니메이션은 이 페이지가 직접 계산해 그린 것으로, 기어 이빨 수와 회전 속도 비율은 실제 운동학(움직임 계산)과 맞춰져 있지만 이빨 모양은 단순화했습니다.</p>
+</footer>
+</div>
+
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg',TAU=Math.PI*2,PI=Math.PI,DEG=180/PI;
+const {sin,cos,atan,hypot}=Math;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function cD(R,cx=0,cy=0){return `M${cx+R} ${cy}A${R} ${R} 0 1 0 ${cx-R} ${cy}A${R} ${R} 0 1 0 ${cx+R} ${cy}Z`;}
+function teethD(N,ra,rr){const P=TAU/N;let s='';for(let k=0;k<N;k++){const a=k*P;for(const [r,t] of [[rr,a-0.30*P],[ra,a-0.13*P],[ra,a+0.13*P],[rr,a+0.30*P]])s+=(s?'L':'M')+(r*cos(t)).toFixed(2)+' '+(r*sin(t)).toFixed(2);}return s+'Z';}
+const extD=(N,r,m)=>teethD(N,r+m,r-1.2*m);
+const ringD=(N,r,m,R)=>cD(R)+teethD(N,r-0.85*m,r+1.15*m);
+function gear(p,N,r,m,cls,hubR){const g=el('g',{},p);el('path',{d:extD(N,r,m),class:'gear '+cls},g);el('circle',{r:hubR||Math.max(5,Math.min(13,r*0.22)),class:'hub'},g);return g;}
+function pose(g,x,y,a){g.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a*DEG).toFixed(3)})`);}
+function arrow(p,len,cls,w=4,start=0){const g=el('g',{class:'arrow '+cls},p);el('line',{x1:start,y1:0,x2:len-9,y2:0,'stroke-width':w},g);const h=Math.max(5,w*1.4);el('path',{d:`M${len} 0L${len-13} ${-h}L${len-13} ${h}Z`},g);return g;}
+function hud(svg,x0,x1,y,size){const o=size?{style:`font-size:${size}px`}:{};const a=el('text',Object.assign({x:x0,y,class:'hud in'},o),svg);const b=el('text',Object.assign({x:x1,y,class:'hud out','text-anchor':'end'},o),svg);return (i,ot)=>{a.textContent=i;b.textContent=ot;};}
+function label(svg,x,y,txt,size){const t=el('text',{x,y,class:'lbl','text-anchor':'middle'},svg);if(size)t.style.fontSize=size+'px';t.textContent=txt;return t;}
+const extMesh=(thA,NA,phi,NB)=>phi+PI+PI/NB-(NA/NB)*(thA-phi);
+const planetFromRing=(thR,NR,psi,NP)=>psi-((psi-thR)*NR/TAU+0.5)*TAU/NP;
+const ringFromPlanet=(thP,NP,psi,NR)=>psi-((psi-thP)*NP/TAU-0.5)*TAU/NR;
+const fdeg=r=>{const d=r*DEG;const s=Math.abs(d)>=100?Math.round(d).toLocaleString('ko-KR'):d.toFixed(1);return (d<0?s.replace('-','−'):s)+'°';};
+const fturn=r=>{const v=r/TAU;return (v<0?'−':'')+Math.abs(v).toFixed(2)+'바퀴';};
+
+const A={};
+
+/* 1. planetary */
+A.planetary=svg=>{
+  const Ns=12,Np=18,Nr=48,m=6.25,rs=37.5,rp=56.25,a=93.75,R=150,k=1+Nr/Ns;
+  el('path',{d:ringD(Nr,R,m,172),class:'gear ring','fill-rule':'evenodd'},svg);
+  const pl=[0,1,2].map(()=>gear(svg,Np,rp,m,'planet'));
+  const sun=gear(svg,Ns,rs,m,'sun',9);arrow(sun,31,'in',5);
+  const car=el('g',{},svg);
+  for(let i=0;i<3;i++){const t=TAU*i/3;if(i)el('line',{x1:0,y1:0,x2:a*cos(t),y2:a*sin(t),class:'carrier'},car);}
+  arrow(car,a+34,'out',8,14);
+  for(let i=0;i<3;i++){const t=TAU*i/3;el('circle',{cx:a*cos(t),cy:a*sin(t),r:8,class:'joint'},car);}
+  label(svg,0,206,'회색 링(고정) · 파란 유성 3개 · 노란 선기어(입력)');
+  const H=hud(svg,-208,208,-204);
+  return {speed:PI,ratio:'5 : 1 (같은 방향)',f(t){
+    const c=t/k;let ths=0;
+    for(let i=0;i<3;i++){const psi=c+TAU*i/3,tp=planetFromRing(0,Nr,psi,Np);pose(pl[i],a*cos(psi),a*sin(psi),tp);if(!i)ths=extMesh(tp,Np,psi+PI,Ns);}
+    pose(sun,0,0,ths);pose(car,0,0,c);
+    H('입력(선) '+fdeg(t),'출력(캐리어) '+fdeg(c));return {i:t,o:c};}};
+};
+
+/* 2. cycloid */
+A.cycloid=svg=>{
+  const R=140,Rr=10,E=7,N=12,Rh=70,rpin=8;
+  el('path',{d:cD(176)+cD(141),class:'housing','fill-rule':'evenodd'},svg);
+  for(let k=0;k<N;k++){const a=TAU*k/N;el('circle',{cx:R*cos(a),cy:R*sin(a),r:Rr,class:'pin'},svg);}
+  const plate=el('g',{},svg);el('circle',{r:104,class:'outplate'},plate);
+  let d='';const M=480;
+  for(let i=0;i<M;i++){const t=TAU*i/M,ps=atan(sin((1-N)*t)/((R/(E*N))-cos((1-N)*t)));
+    const x=R*cos(t)-Rr*cos(t+ps)-E*cos(N*t),y=-R*sin(t)+Rr*sin(t+ps)+E*sin(N*t);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);}
+  d+='Z';for(let k=0;k<6;k++){const a=TAU*k/6;d+=cD(rpin+E,Rh*cos(a),Rh*sin(a));}d+=cD(30);
+  const disc=el('path',{d,class:'gear disc','fill-rule':'evenodd'},svg);
+  const cam=el('circle',{r:28,class:'cam'},svg);
+  const op=el('g',{},svg);arrow(op,Rh-rpin-2,'out',7,34);
+  for(let k=0;k<6;k++){const a=TAU*k/6;el('circle',{cx:Rh*cos(a),cy:Rh*sin(a),r:rpin,class:'outpin'},op);}
+  const sh=el('g',{},svg);el('circle',{r:11,class:'hub'},sh);arrow(sh,27,'in',5);
+  label(svg,0,206,'회색 핀 12개(고정) · 보라 원판(로브 11개) · 파란 출력 핀');
+  const H=hud(svg,-200,200,-204);
+  return {speed:TAU*0.8,ratio:'11 : 1 (반대 방향)',f(t){
+    const cx=E*cos(t),cy=E*sin(t),ph=-t/(N-1);
+    disc.setAttribute('transform',`translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${(ph*DEG).toFixed(3)})`);
+    cam.setAttribute('cx',cx.toFixed(2));cam.setAttribute('cy',cy.toFixed(2));
+    pose(op,0,0,ph);pose(plate,0,0,ph);pose(sh,0,0,t);
+    H('입력(편심축) '+fdeg(t),'출력 '+fdeg(ph));return {i:t,o:ph};}};
+};
+
+/* 3. harmonic */
+A.harmonic=svg=>{
+  const Nc=42,Nf=40,rc=150,m=2*rc/Nc,r0=rc*Nf/Nc,w=rc-r0,tip=0.6,root=1.0,band=7,P=TAU/Nf;
+  el('path',{d:cD(178)+teethD(Nc,rc-tip*m,rc+root*m),class:'gear ring','fill-rule':'evenodd'},svg);
+  const flex=el('path',{class:'gear flex','fill-rule':'evenodd'},svg);
+  const wg=el('g',{},svg);
+  const ax=r0+w-root*m-band-1,ay=r0-w-root*m-band-1;
+  el('ellipse',{rx:ax,ry:ay,class:'wg'},wg);el('ellipse',{rx:ax-9,ry:ay-9,class:'wgb'},wg);
+  el('circle',{r:12,class:'hub'},wg);arrow(wg,ax-16,'in',6,10);
+  const dot=el('circle',{r:7,class:'outfill'},svg);
+  label(svg,0,206,'회색 고리(이 42, 고정) · 초록 플렉스(이 40) · 노란 타원 캠');
+  const H=hud(svg,-200,200,-204);
+  const pt=(al,off,t)=>{const a2=al-(w/2)*sin(2*(al-t))/r0,r=r0+w*cos(2*(a2-t))+off;return [r*cos(a2),r*sin(a2)];};
+  return {speed:TAU*0.6,ratio:'20 : 1 (반대 방향)',f(t){
+    const phf=-t*(Nc-Nf)/Nf-PI/Nf;let s='';
+    for(let k=0;k<Nf;k++){const b=phf+k*P;for(const [o,u] of [[-root,-0.30],[tip,-0.13],[tip,0.13],[-root,0.30]]){const p=pt(b+u*P,o*m,t);s+=(s?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2);}}
+    s+='Z';const inner=-root*m-band;
+    for(let j=0;j<=120;j++){const p=pt(-TAU*j/120,inner,t);s+=(j?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2);}
+    flex.setAttribute('d',s+'Z');
+    const q=pt(phf,inner/2,t);dot.setAttribute('cx',q[0].toFixed(2));dot.setAttribute('cy',q[1].toFixed(2));
+    pose(wg,0,0,t);const out=-t*(Nc-Nf)/Nf;
+    H('입력(타원 캠) '+fdeg(t),'출력(플렉스) '+fdeg(out));return {i:t,o:out};}};
+};
+
+/* 4. wolfrom */
+A.wolfrom=svg=>{
+  const Ns=12,Np=18,NA=48,NB=51,m=6.25,rs=37.5,rp=56.25,a=93.75,RA=150,RB=a*NB/(NB-Np),mB=2*RB/NB,rpB=RB-a,X=187;
+  const gA=el('g',{transform:`translate(${-X} 0)`},svg),gB=el('g',{transform:`translate(${X} 0)`},svg);
+  el('path',{d:ringD(NA,RA,m,172),class:'gear ring','fill-rule':'evenodd'},gA);
+  const ringB=el('g',{},gB);el('path',{d:ringD(NB,RB,mB,170),class:'gear ringout','fill-rule':'evenodd'},ringB);
+  el('path',{d:'M158 0L184 -13L184 13Z',class:'outfill'},ringB);el('rect',{x:150,y:-4,width:22,height:8,class:'outfill'},ringB);
+  const plA=[0,1,2].map(()=>gear(gA,Np,rp,m,'planet')),plB=[0,1,2].map(()=>gear(gB,Np,rpB,mB,'planet'));
+  const sun=gear(gA,Ns,rs,m,'sun',9);arrow(sun,31,'in',5);
+  const cars=[gA,gB].map(g=>{const c=el('g',{},g);for(let i=0;i<3;i++){const t=TAU*i/3;el('line',{x1:0,y1:0,x2:a*cos(t),y2:a*sin(t),class:'carrier'},c);el('circle',{cx:a*cos(t),cy:a*sin(t),r:8,class:'joint'},c);}el('circle',{r:12,class:'joint'},c);return c;});
+  gA.appendChild(sun);
+  label(svg,-X,210,'앞층: 고정 링 A (이 48)',22);label(svg,X,210,'뒷층: 출력 링 B (이 51)',22);
+  const H=hud(svg,-372,372,-210,26);
+  const k1=1+NA/Ns;
+  return {speed:TAU*1.5,ratio:'85 : 1 (같은 방향)',f(t){
+    const c=t/k1;let ths=0,tB=0;
+    for(let i=0;i<3;i++){const psi=c+TAU*i/3,tp=planetFromRing(0,NA,psi,Np);pose(plA[i],a*cos(psi),a*sin(psi),tp);pose(plB[i],a*cos(psi),a*sin(psi),tp);if(!i){ths=extMesh(tp,Np,psi+PI,Ns);tB=ringFromPlanet(tp,Np,psi,NB);}}
+    pose(sun,0,0,ths);pose(ringB,0,0,tB);cars.forEach(g=>pose(g,0,0,c));
+    const out=c*(NB-NA)/NB;H('입력(선기어) '+fdeg(t),'출력(링 B) '+fdeg(out));return {i:t,o:out};}};
+};
+
+/* 5. belt */
+A.belt=svg=>{
+  const c1=[-150,0],c2=[120,0],R1=30,R2=90,D=c2[0]-c1[0],sb=(R2-R1)/D,cb=Math.sqrt(1-sb*sb);
+  const nT=[-sb,-cb],nB=[-sb,cb],P=(c,R,n)=>[c[0]+R*n[0],c[1]+R*n[1]];
+  const a1=P(c1,R1,nT),a2=P(c2,R2,nT),b2=P(c2,R2,nB),b1=P(c1,R1,nB),f=p=>p[0].toFixed(2)+' '+p[1].toFixed(2);
+  const bd=`M${f(a1)}L${f(a2)}A${R2} ${R2} 0 1 1 ${f(b2)}L${f(b1)}A${R1} ${R1} 0 0 1 ${f(a1)}Z`;
+  const p1=gear(svg,16,R1-7,2,'sun',8),p2=gear(svg,48,R2-7,2,'planet',14);
+  arrow(p1,R1-9,'in',5);arrow(p2,R2-12,'out',6);
+  el('path',{d:bd,class:'belt'},svg);
+  const pitch=TAU*R1/16;const bt=el('path',{d:bd,class:'beltT','stroke-dasharray':`${(pitch/2).toFixed(2)} ${(pitch/2).toFixed(2)}`},svg);
+  label(svg,c1[0],128,'작은 풀리(이 16)');label(svg,c2[0],128,'큰 풀리(이 48)');
+  const H=hud(svg,-218,218,-115);
+  return {speed:TAU*0.5,ratio:'3 : 1 (같은 방향)',f(t){
+    const o=t*R1/R2;pose(p1,c1[0],c1[1],t);pose(p2,c2[0],c2[1],o);bt.style.strokeDashoffset=(-t*R1).toFixed(2);
+    H('입력(작은 풀리) '+fdeg(t),'출력(큰 풀리) '+fdeg(o));return {i:t,o};}};
+};
+
+/* 6. cable / capstan */
+A.cable=svg=>{
+  const R=140,r=20,gap=30,Dd=R+r+gap,c1=[93,0],c2=[93-Dd,0],al=Math.acos((R+r)/Dd),anc=1.4,amp=0.62*R/r;
+  const drum=el('g',{},svg);
+  const s0=PI-1.5,s1=PI+1.5;
+  el('path',{d:`M0 0L${(R*cos(s0)).toFixed(2)} ${(R*sin(s0)).toFixed(2)}A${R} ${R} 0 0 1 ${(R*cos(s1)).toFixed(2)} ${(R*sin(s1)).toFixed(2)}Z`,class:'drum'},drum);
+  const ar=el('g',{transform:'rotate(180)'},drum);arrow(ar,R-24,'out',7,16);
+  for(const s of [PI+anc,PI-anc])el('circle',{cx:R*cos(s),cy:R*sin(s),r:6,class:'hub'},drum);
+  el('circle',{r:14,class:'hub'},drum);
+  const cab=el('path',{class:'cable'},svg);
+  const wrap=el('circle',{cx:c2[0],cy:c2[1],r:r+2,class:'cable','stroke-dasharray':'7 4'},svg);
+  const cap=el('g',{},svg);el('circle',{r:r-2,class:'hub'},cap);
+  const ca=el('g',{},cap);el('line',{x1:0,y1:0,x2:r-6,y2:0,stroke:'var(--in)','stroke-width':5,'stroke-linecap':'round'},ca);
+  el('circle',{r:4,class:'infill'},cap);
+  label(svg,c2[0],-48,'작은 축',15);label(svg,c2[0],-30,'(줄 3~5바퀴)',13);
+  label(svg,30,178,'갈색 줄 · 노란 부채꼴 드럼(출력)');
+  const H=hud(svg,-200,200,-168);
+  const P=(c,rad,a)=>[c[0]+rad*cos(a),c[1]+rad*sin(a)],f=p=>p[0].toFixed(2)+' '+p[1].toFixed(2);
+  const tu=PI+al,tl=PI-al;
+  return {speed:TAU*0.28,ratio:'7 : 1 (반대 방향)',read:(i,o)=>`지금 입력 <b class="i">${fdeg(i)}</b> → 출력 <b class="o">${fdeg(o)}</b> · 감속비 <b>7 : 1</b> (앞뒤로 왕복, 드럼이 부채꼴이라 끝없이 돌 수는 없음)`,f(t){
+    const ti=amp*sin(t),ph=-ti*r/R;
+    pose(drum,c1[0],c1[1],ph);pose(cap,c2[0],c2[1],ti);
+    const Au=P(c1,R,PI+anc+ph),Tu=P(c1,R,tu),Pu=[c2[0]-r*cos(tu),c2[1]-r*sin(tu)];
+    const Al=P(c1,R,PI-anc+ph),Tl=P(c1,R,tl),Pl=[c2[0]-r*cos(tl),c2[1]-r*sin(tl)];
+    cab.setAttribute('d',`M${f(Au)}A${R} ${R} 0 0 0 ${f(Tu)}L${f(Pu)}M${f(Pl)}L${f(Tl)}A${R} ${R} 0 0 0 ${f(Al)}`);
+    wrap.style.strokeDashoffset=(-ti*r).toFixed(2);
+    H('입력(작은 축) '+fdeg(ti),'출력(드럼) '+fdeg(ph));return {i:ti,o:ph};}};
+};
+
+/* 7. linkage + ballscrew */
+A.linkage=svg=>{
+  const Hp=[200,40],K=[200,240],SH=165,P0=[240,72],lead=4,BL=100;
+  el('rect',{x:150,y:-25,width:100,height:60,rx:12,class:'torso'},svg);
+  label(svg,200,10,'몸통',15);
+  el('line',{x1:Hp[0],y1:Hp[1],x2:K[0],y2:K[1],class:'link','stroke-width':28},svg);
+  const shin=el('line',{class:'linkout','stroke-width':24},svg),foot=el('line',{class:'linkout','stroke-width':16},svg);
+  const lever=el('line',{class:'link','stroke-width':12},svg);
+  const kneeArc=el('path',{class:'knee'},svg);
+  const body=el('line',{class:'act','stroke-width':24},svg),screw=el('line',{class:'screw'},svg),rod=el('line',{class:'rod','stroke-width':9},svg);
+  for(const p of [Hp,K])el('circle',{cx:p[0],cy:p[1],r:10,class:'joint'},svg);
+  const ankle=el('circle',{r:8,class:'joint'},svg),pA=el('circle',{r:7,class:'joint'},svg);
+  const mot=el('g',{},svg);el('circle',{r:17,class:'cam'},mot);arrow(mot,15,'in',4);
+  const kt=el('text',{class:'hud out',style:'font-size:18px'},svg);
+  label(svg,95,95,'모터+볼스크류',15);label(svg,95,113,'(막대가 늘고 줄어듦)',13);
+  const H=hud(svg,48,432,-18);
+  const geo=q=>{const d=[sin(q),cos(q)],b=[cos(q),-sin(q)];const A=[K[0]+40*b[0]+22*d[0],K[1]+40*b[1]+22*d[1]];return {d,b,A,L:hypot(A[0]-P0[0],A[1]-P0[1])};};
+  const L0=geo(0).L,scr=q=>(L0-geo(q).L)/lead*TAU;
+  const set=(e,p,q)=>{e.setAttribute('x1',p[0].toFixed(2));e.setAttribute('y1',p[1].toFixed(2));e.setAttribute('x2',q[0].toFixed(2));e.setAttribute('y2',q[1].toFixed(2));};
+  return {speed:TAU*0.18,read:(i,o,x)=>`나사 <b class="i">${fturn(i)}</b> → 무릎 <b class="o">${fdeg(o)}</b> · 지금 감속비 약 <b>${x}</b> (자세마다 달라짐)`,f(t){
+    const q=(50*(1-cos(t)))/DEG,g=geo(q),Ak=[K[0]+SH*g.d[0],K[1]+SH*g.d[1]],Ft=[Ak[0]-55*g.b[0],Ak[1]-55*g.b[1]];
+    set(shin,K,Ak);set(foot,Ak,Ft);set(lever,K,g.A);
+    ankle.setAttribute('cx',Ak[0].toFixed(2));ankle.setAttribute('cy',Ak[1].toFixed(2));pA.setAttribute('cx',g.A[0].toFixed(2));pA.setAttribute('cy',g.A[1].toFixed(2));
+    const u=[(g.A[0]-P0[0])/g.L,(g.A[1]-P0[1])/g.L],E1=[P0[0]+BL*u[0],P0[1]+BL*u[1]];
+    set(body,P0,E1);set(screw,P0,E1);set(rod,[P0[0]+(BL-6)*u[0],P0[1]+(BL-6)*u[1]],g.A);
+    const ts=scr(q);screw.style.strokeDashoffset=(-ts/TAU*8).toFixed(2);pose(mot,P0[0],P0[1],ts);
+    const R=42,e=[K[0]+R*sin(q),K[1]+R*cos(q)];
+    kneeArc.setAttribute('d',q>0.01?`M${K[0]} ${K[1]+R}A${R} ${R} 0 0 0 ${e[0].toFixed(2)} ${e[1].toFixed(2)}`:'');
+    kt.setAttribute('x',K[0]-110);kt.setAttribute('y',K[1]+8);kt.textContent='무릎 '+Math.round(q*DEG)+'°';
+    const dq=0.002,rr=Math.abs((scr(q+dq)-scr(Math.max(0,q-dq)))/(q+dq-Math.max(0,q-dq)));
+    H('나사 '+fturn(ts),'무릎 '+fdeg(q));return {i:ts,o:q,x:Math.round(rr)+' : 1'};}};
+};
+
+/* 8. worm */
+A.worm=svg=>{
+  const N=30,p=18,R=N*p/TAU,m=p/PI,wy=-60,wr=28,wc=[0,wy+22+R];
+  const wheel=gear(svg,N,R,m,'planet',14);arrow(wheel,R-18,'out',6);
+  el('rect',{x:-196,y:wy-6,width:392,height:12,rx:4,class:'shaft'},svg);
+  el('rect',{x:-150,y:wy-wr,width:300,height:2*wr,rx:6,class:'worm'},svg);
+  const id='wclip'+Math.random().toString(36).slice(2,7);
+  const cp=el('clipPath',{id},el('defs',{},svg));el('rect',{x:-150,y:wy-wr,width:300,height:2*wr,rx:6},cp);
+  const tg=el('g',{'clip-path':`url(#${id})`},svg),th=el('g',{},tg);
+  for(let k=-11;k<=11;k++){const x=k*p;el('line',{x1:x-p/4,y1:wy-wr,x2:x+p/4,y2:wy+wr,class:'thread'},th);}
+  el('rect',{x:-150,y:wy-wr,width:300,height:2*wr,rx:6,fill:'none',stroke:'var(--gstroke)','stroke-width':1.2},svg);
+  const end=el('g',{},svg);el('circle',{r:17,class:'cam'},end);arrow(end,16,'in',4);
+  label(svg,-178,wy+44,'축 끝',14);
+  label(svg,0,168,'노란 웜(나사, 입력) · 파란 웜휠(이 30, 출력)');
+  const warn=el('text',{x:0,y:wy-40,class:'warn','text-anchor':'middle'},svg);
+  const H=hud(svg,-200,200,-130);
+  let lockT=-1e9;
+  return {speed:TAU*0.8,ratio:'30 : 1 (축이 직각으로 꺾임)',
+    extra:'<button class="lock" type="button">바퀴 쪽에서 밀어 보기</button>',
+    bind(ctl,st){ctl.querySelector('.lock').addEventListener('click',()=>{lockT=performance.now();st.until=lockT+1700;});},
+    f(t,now){
+      const s=t/TAU;th.setAttribute('transform',`translate(${(((s%1)+1)%1*p).toFixed(2)} 0)`);
+      const dt=(now||0)-lockT;let jit=0;
+      if(dt>=0&&dt<700)jit=0.012*sin(dt/22)*(1-dt/700);
+      warn.textContent=(dt>=0&&dt<1700)?'잠김! 바퀴를 밀어도 안 돌아감':'';
+      pose(wheel,wc[0],wc[1],(t+1.5*PI)/N-PI/2+jit);pose(end,-178,wy,t);
+      const o=t/N;H('입력(웜) '+fdeg(t),'출력(웜휠) '+fdeg(o));return {i:t,o};}};
+};
+
+/* 9. spur gear train */
+A.spur=svg=>{
+  const m=5,rP=25,rG=75,d=100,a1=-0.6,a2=0.6;
+  const cA=[0,0],cB=[d,0],cC=[cB[0]+d*cos(a1),cB[1]+d*sin(a1)],cD=[cC[0]+d*cos(a2),cC[1]+d*sin(a2)];
+  const gD=gear(svg,30,rG,m,'big3',12),gC=gear(svg,30,rG,m,'big2',12),gB=gear(svg,30,rG,m,'big1',12);
+  const pC=gear(svg,10,rP,m,'pin3',7),pB=gear(svg,10,rP,m,'pin2',7),pA=gear(svg,10,rP,m,'motor',7);
+  arrow(pA,22,'in',5);arrow(gD,62,'out',7,10);
+  label(svg,cA[0],98,'모터(이 10)');label(svg,cB[0]+20,98,'1단');label(svg,cC[0],-148+0,'2단');label(svg,cD[0],98,'3단 출력');
+  const H=hud(svg,-38,368,-165);
+  return {speed:TAU*1.5,ratio:'27 : 1 (반대 방향)',f(t){
+    const tB=extMesh(t,10,0,30),tC=extMesh(tB,10,a1,30),tD=extMesh(tC,10,a2,30);
+    pose(pA,cA[0],cA[1],t);pose(gB,cB[0],cB[1],tB);pose(pB,cB[0],cB[1],tB);pose(gC,cC[0],cC[1],tC);pose(pC,cC[0],cC[1],tC);pose(gD,cD[0],cD[1],tD);
+    const o=-t/27;H('입력(모터) '+fdeg(t),'출력 '+fdeg(o));return {i:t,o};}};
+};
+
+/* ---- runner ---- */
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const states=[];
+document.querySelectorAll('.anim').forEach(box=>{
+  const svg=box.querySelector('svg'),def=A[box.dataset.anim](svg);
+  const ctl=document.createElement('div');ctl.className='ctl';
+  ctl.innerHTML=`<button class="play" type="button"></button><button class="reset" type="button">처음으로</button><label class="spd">속도 <input type="range" min="0.1" max="3" step="0.1" value="1" aria-label="애니메이션 속도"><output>1.0×</output></label>${def.extra||''}`;
+  const ro=document.createElement('div');ro.className='readout';ro.setAttribute('aria-live','off');
+  box.appendChild(ctl);box.appendChild(ro);
+  const st={def,ro,t:0,mul:1,playing:!reduce,vis:true,dirty:true,until:0};
+  const pb=ctl.querySelector('.play'),sl=ctl.querySelector('input'),out=ctl.querySelector('output');
+  const setPB=()=>{pb.textContent=st.playing?'❚❚ 정지':'▶ 재생';pb.setAttribute('aria-pressed',st.playing);};
+  pb.addEventListener('click',()=>{st.playing=!st.playing;setPB();});
+  ctl.querySelector('.reset').addEventListener('click',()=>{st.t=0;st.dirty=true;});
+  sl.addEventListener('input',()=>{st.mul=+sl.value;out.textContent=st.mul.toFixed(1)+'×';});
+  if(def.bind)def.bind(ctl,st);
+  setPB();states.push(st);
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{st.vis=e.isIntersecting;}),{rootMargin:'100px'}).observe(box);
+});
+function render(s,now){
+  const r=s.def.f(s.t,now);
+  s.ro.innerHTML=s.def.read?s.def.read(r.i,r.o,r.x):`입력 <b class="i">${fturn(r.i)}</b> → 출력 <b class="o">${fturn(r.o)}</b> (${fdeg(r.o)}) · 감속비 <b>${s.def.ratio}</b>`;
+}
+states.forEach(s=>render(s,0));
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  for(const s of states){
+    if(!s.vis)continue;
+    if(s.playing)s.t+=dt*s.def.speed*s.mul;
+    if(s.playing||s.dirty||now<s.until+150){render(s,now);s.dirty=false;}
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
