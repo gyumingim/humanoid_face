@@ -1,0 +1,1858 @@
+{
+ "note": "velocity/effort = 공개 URDF/설정/논문 값. sec_per_360 = 2*pi/velocity",
+ "generated": "2026-11-17",
+ "rows": [
+  {
+   "robot": "Unitree G1",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 32.0,
+   "vel_deg_s": 1833,
+   "sec_per_360": 0.196,
+   "effort_Nm": 88.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 20.0,
+   "vel_deg_s": 1146,
+   "sec_per_360": 0.314,
+   "effort_Nm": 139.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 32.0,
+   "vel_deg_s": 1833,
+   "sec_per_360": 0.196,
+   "effort_Nm": 88.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_joint",
+   "vel_rad_s": 20.0,
+   "vel_deg_s": 1146,
+   "sec_per_360": 0.314,
+   "effort_Nm": 139.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 30.0,
+   "vel_deg_s": 1719,
+   "sec_per_360": 0.209,
+   "effort_Nm": 35.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 30.0,
+   "vel_deg_s": 1719,
+   "sec_per_360": 0.209,
+   "effort_Nm": 35.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 37.0,
+   "vel_deg_s": 2120,
+   "sec_per_360": 0.17,
+   "effort_Nm": 25.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree G1",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_joint",
+   "vel_rad_s": 37.0,
+   "vel_deg_s": 2120,
+   "sec_per_360": 0.17,
+   "effort_Nm": 25.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 23.0,
+   "vel_deg_s": 1318,
+   "sec_per_360": 0.273,
+   "effort_Nm": 200.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 23.0,
+   "vel_deg_s": 1318,
+   "sec_per_360": 0.273,
+   "effort_Nm": 200.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 23.0,
+   "vel_deg_s": 1318,
+   "sec_per_360": 0.273,
+   "effort_Nm": 200.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_joint",
+   "vel_rad_s": 14.0,
+   "vel_deg_s": 802,
+   "sec_per_360": 0.449,
+   "effort_Nm": 300.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_joint",
+   "vel_rad_s": 9.0,
+   "vel_deg_s": 516,
+   "sec_per_360": 0.698,
+   "effort_Nm": 40.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 9.0,
+   "vel_deg_s": 516,
+   "sec_per_360": 0.698,
+   "effort_Nm": 40.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_joint",
+   "vel_rad_s": 20.0,
+   "vel_deg_s": 1146,
+   "sec_per_360": 0.314,
+   "effort_Nm": 18.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 23.0,
+   "vel_deg_s": 1318,
+   "sec_per_360": 0.273,
+   "effort_Nm": 200.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 23.0,
+   "vel_deg_s": 1318,
+   "sec_per_360": 0.273,
+   "effort_Nm": 200.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 23.0,
+   "vel_deg_s": 1318,
+   "sec_per_360": 0.273,
+   "effort_Nm": 200.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_joint",
+   "vel_rad_s": 14.0,
+   "vel_deg_s": 802,
+   "sec_per_360": 0.449,
+   "effort_Nm": 300.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 9.0,
+   "vel_deg_s": 516,
+   "sec_per_360": 0.698,
+   "effort_Nm": 60.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 9.0,
+   "vel_deg_s": 516,
+   "sec_per_360": 0.698,
+   "effort_Nm": 40.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 9.0,
+   "vel_deg_s": 516,
+   "sec_per_360": 0.698,
+   "effort_Nm": 40.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Unitree H1-2",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_joint",
+   "vel_rad_s": 20.0,
+   "vel_deg_s": 1146,
+   "sec_per_360": 0.314,
+   "effort_Nm": 18.0,
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 15.29,
+   "vel_deg_s": 876,
+   "sec_per_360": 0.411,
+   "effort_Nm": 98.8,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 14.66,
+   "vel_deg_s": 840,
+   "sec_per_360": 0.429,
+   "effort_Nm": 68.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 14.66,
+   "vel_deg_s": 840,
+   "sec_per_360": 0.429,
+   "effort_Nm": 68.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_pitch_joint",
+   "vel_rad_s": 14.76,
+   "vel_deg_s": 846,
+   "sec_per_360": 0.426,
+   "effort_Nm": 130.5,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 12.57,
+   "vel_deg_s": 720,
+   "sec_per_360": 0.5,
+   "effort_Nm": 73.1,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 12.57,
+   "vel_deg_s": 720,
+   "sec_per_360": 0.5,
+   "effort_Nm": 17.2,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 17.59,
+   "vel_deg_s": 1008,
+   "sec_per_360": 0.357,
+   "effort_Nm": 38.3,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T1",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_pitch_joint",
+   "vel_rad_s": 17.59,
+   "vel_deg_s": 1008,
+   "sec_per_360": 0.357,
+   "effort_Nm": 38.3,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 14.66,
+   "vel_deg_s": 840,
+   "sec_per_360": 0.429,
+   "effort_Nm": 68.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 12.57,
+   "vel_deg_s": 720,
+   "sec_per_360": 0.5,
+   "effort_Nm": 43.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 17.59,
+   "vel_deg_s": 1008,
+   "sec_per_360": 0.357,
+   "effort_Nm": 38.3,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_pitch_joint",
+   "vel_rad_s": 12.57,
+   "vel_deg_s": 720,
+   "sec_per_360": 0.5,
+   "effort_Nm": 112.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 17.59,
+   "vel_deg_s": 1008,
+   "sec_per_360": 0.357,
+   "effort_Nm": 38.3,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 17.59,
+   "vel_deg_s": 1008,
+   "sec_per_360": 0.357,
+   "effort_Nm": 38.3,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "aaleft_shoulder_pitch_joint",
+   "vel_rad_s": 33.51,
+   "vel_deg_s": 1920,
+   "sec_per_360": 0.188,
+   "effort_Nm": 14.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster K1",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_pitch_joint",
+   "vel_rad_s": 33.51,
+   "vel_deg_s": 1920,
+   "sec_per_360": 0.188,
+   "effort_Nm": 14.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 20.94395102,
+   "vel_deg_s": 1200,
+   "sec_per_360": 0.3,
+   "effort_Nm": 135.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 20.94395102,
+   "vel_deg_s": 1200,
+   "sec_per_360": 0.3,
+   "effort_Nm": 135.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 20.94395102,
+   "vel_deg_s": 1200,
+   "sec_per_360": 0.3,
+   "effort_Nm": 135.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_pitch_joint",
+   "vel_rad_s": 20.94395102,
+   "vel_deg_s": 1200,
+   "sec_per_360": 0.3,
+   "effort_Nm": 135.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 16.63996909,
+   "vel_deg_s": 953,
+   "sec_per_360": 0.378,
+   "effort_Nm": 132.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 23.77138441,
+   "vel_deg_s": 1362,
+   "sec_per_360": 0.264,
+   "effort_Nm": 72.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 23.45722515,
+   "vel_deg_s": 1344,
+   "sec_per_360": 0.268,
+   "effort_Nm": 74.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Booster T2",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_pitch_joint",
+   "vel_rad_s": 23.77138441,
+   "vel_deg_s": 1362,
+   "sec_per_360": 0.264,
+   "effort_Nm": 60.0,
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 18.54,
+   "vel_deg_s": 1062,
+   "sec_per_360": 0.339,
+   "effort_Nm": 135.0,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 7.64,
+   "vel_deg_s": 438,
+   "sec_per_360": 0.822,
+   "effort_Nm": 84.18,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 9.8,
+   "vel_deg_s": 561,
+   "sec_per_360": 0.641,
+   "effort_Nm": 65.0,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_pitch_joint",
+   "vel_rad_s": 18.53,
+   "vel_deg_s": 1062,
+   "sec_per_360": 0.339,
+   "effort_Nm": 135.0,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 10.26,
+   "vel_deg_s": 588,
+   "sec_per_360": 0.612,
+   "effort_Nm": 41.67,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 10.26,
+   "vel_deg_s": 588,
+   "sec_per_360": 0.612,
+   "effort_Nm": 41.67,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 6.28,
+   "vel_deg_s": 360,
+   "sec_per_360": 1.001,
+   "effort_Nm": 38.46,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-1 (T2)",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_pitch_joint",
+   "vel_rad_s": 5.24,
+   "vel_deg_s": 300,
+   "sec_per_360": 1.199,
+   "effort_Nm": 30.3,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_hip_pitch_joint",
+   "vel_rad_s": 6.4997,
+   "vel_deg_s": 372,
+   "sec_per_360": 0.967,
+   "effort_Nm": 366.05,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_hip_roll_joint",
+   "vel_rad_s": 12.362,
+   "vel_deg_s": 708,
+   "sec_per_360": 0.508,
+   "effort_Nm": 95.472,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_hip_yaw_joint",
+   "vel_rad_s": 14.745,
+   "vel_deg_s": 845,
+   "sec_per_360": 0.426,
+   "effort_Nm": 54.33,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_pitch_joint",
+   "vel_rad_s": 6.4997,
+   "vel_deg_s": 372,
+   "sec_per_360": 0.967,
+   "effort_Nm": 366.05,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 14.745,
+   "vel_deg_s": 845,
+   "sec_per_360": 0.426,
+   "effort_Nm": 54.33,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 16.755,
+   "vel_deg_s": 960,
+   "sec_per_360": 0.375,
+   "effort_Nm": 29.835,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_shoulder_pitch_joint",
+   "vel_rad_s": 7.7568,
+   "vel_deg_s": 444,
+   "sec_per_360": 0.81,
+   "effort_Nm": 74.45,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Fourier GR-2",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_pitch_joint",
+   "vel_rad_s": 6.283,
+   "vel_deg_s": 360,
+   "sec_per_360": 1.0,
+   "effort_Nm": 42.75,
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "left_thigh_pitch_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 120.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "left_thigh_roll_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 120.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "left_thigh_yaw_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 120.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "left_knee_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 120.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "left_ankle_pitch_joint",
+   "vel_rad_s": 8.0,
+   "vel_deg_s": 458,
+   "sec_per_360": 0.785,
+   "effort_Nm": 27.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "left_ankle_roll_joint",
+   "vel_rad_s": 8.0,
+   "vel_deg_s": 458,
+   "sec_per_360": 0.785,
+   "effort_Nm": 27.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "left_arm_pitch_joint",
+   "vel_rad_s": 8.0,
+   "vel_deg_s": 458,
+   "sec_per_360": 0.785,
+   "effort_Nm": 27.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "RoboParty Atom01 (오픈소스)",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "left_elbow_pitch_joint",
+   "vel_rad_s": 8.0,
+   "vel_deg_s": 458,
+   "sec_per_360": 0.785,
+   "effort_Nm": 27.0,
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "EngineAI SA01",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "leg_l1_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 140.0,
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "EngineAI SA01",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "leg_l2_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 140.0,
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "EngineAI SA01",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "leg_l3_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 140.0,
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "EngineAI SA01",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "leg_l4_joint",
+   "vel_rad_s": 25.0,
+   "vel_deg_s": 1432,
+   "sec_per_360": 0.251,
+   "effort_Nm": 140.0,
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "EngineAI SA01",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "leg_l5_joint",
+   "vel_rad_s": 31.0,
+   "vel_deg_s": 1776,
+   "sec_per_360": 0.203,
+   "effort_Nm": 24.0,
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "EngineAI SA01",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "leg_l6_joint",
+   "vel_rad_s": 31.0,
+   "vel_deg_s": 1776,
+   "sec_per_360": 0.203,
+   "effort_Nm": 24.0,
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "leg_left_hip_pitch_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "leg_left_hip_roll_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "leg_left_hip_yaw_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "leg_left_knee_pitch_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "leg_left_ankle_pitch_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "leg_left_ankle_roll_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "arm_left_shoulder_pitch_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "Berkeley Humanoid Lite (오픈소스)",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "arm_left_elbow_pitch_joint",
+   "vel_rad_s": 15.0,
+   "vel_deg_s": 859,
+   "sec_per_360": 0.419,
+   "effort_Nm": 20.0,
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "source_kind": "URDF"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "hip_pitch",
+   "joint_ko": "고관절 피치(앞뒤)",
+   "model_joint": "2XC430",
+   "vel_rad_s": 6.78,
+   "vel_deg_s": 388,
+   "sec_per_360": 0.927,
+   "effort_Nm": 1.09,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "hip_roll",
+   "joint_ko": "고관절 롤(옆)",
+   "model_joint": "2XC430",
+   "vel_rad_s": 6.78,
+   "vel_deg_s": 388,
+   "sec_per_360": 0.927,
+   "effort_Nm": 1.09,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "hip_yaw",
+   "joint_ko": "고관절 요(돌림)",
+   "model_joint": "XC330 (모터축)",
+   "vel_rad_s": 6.52,
+   "vel_deg_s": 374,
+   "sec_per_360": 0.964,
+   "effort_Nm": 0.68,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "knee",
+   "joint_ko": "무릎",
+   "model_joint": "XM430-W210",
+   "vel_rad_s": 7.6,
+   "vel_deg_s": 435,
+   "sec_per_360": 0.827,
+   "effort_Nm": 1.94,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "ankle_pitch",
+   "joint_ko": "발목 피치",
+   "model_joint": "XM430-W210",
+   "vel_rad_s": 7.6,
+   "vel_deg_s": 435,
+   "sec_per_360": 0.827,
+   "effort_Nm": 1.94,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "ankle_roll",
+   "joint_ko": "발목 롤",
+   "model_joint": "XC430",
+   "vel_rad_s": 7.0,
+   "vel_deg_s": 401,
+   "sec_per_360": 0.898,
+   "effort_Nm": 1.47,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "shoulder_pitch",
+   "joint_ko": "어깨 피치",
+   "model_joint": "XC430",
+   "vel_rad_s": 7.0,
+   "vel_deg_s": 401,
+   "sec_per_360": 0.898,
+   "effort_Nm": 1.47,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "ToddlerBot (오픈소스)",
+   "joint": "elbow",
+   "joint_ko": "팔꿈치",
+   "model_joint": "2XL430 (elbow_roll)",
+   "vel_rad_s": 5.97,
+   "vel_deg_s": 342,
+   "sec_per_360": 1.052,
+   "effort_Nm": 0.93,
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "source_kind": "모터 설정"
+  },
+  {
+   "robot": "Berkeley Humanoid (2024)",
+   "joint": "actuator",
+   "joint_ko": "액추에이터 5013",
+   "model_joint": "5013",
+   "vel_rad_s": 83.7,
+   "vel_deg_s": 4796,
+   "sec_per_360": 0.075,
+   "effort_Nm": 9.7,
+   "source": "https://arxiv.org/html/2407.21781",
+   "source_kind": "논문 표2"
+  },
+  {
+   "robot": "Berkeley Humanoid (2024)",
+   "joint": "actuator",
+   "joint_ko": "액추에이터 8513",
+   "model_joint": "8513",
+   "vel_rad_s": 40.7,
+   "vel_deg_s": 2332,
+   "sec_per_360": 0.154,
+   "effort_Nm": 45.3,
+   "source": "https://arxiv.org/html/2407.21781",
+   "source_kind": "논문 표2"
+  },
+  {
+   "robot": "Berkeley Humanoid (2024)",
+   "joint": "actuator",
+   "joint_ko": "액추에이터 8518",
+   "model_joint": "8518",
+   "vel_rad_s": 29.0,
+   "vel_deg_s": 1662,
+   "sec_per_360": 0.217,
+   "effort_Nm": 62.6,
+   "source": "https://arxiv.org/html/2407.21781",
+   "source_kind": "논문 표2"
+  },
+  {
+   "robot": "Berkeley Humanoid (2024)",
+   "joint": "actuator",
+   "joint_ko": "액추에이터 10413",
+   "model_joint": "10413",
+   "vel_rad_s": 27.9,
+   "vel_deg_s": 1599,
+   "sec_per_360": 0.225,
+   "effort_Nm": 81.1,
+   "source": "https://arxiv.org/html/2407.21781",
+   "source_kind": "논문 표2"
+  },
+  {
+   "robot": "Feetech ST3215 (12V판, 참고)",
+   "joint": "servo",
+   "joint_ko": "서보 무부하",
+   "model_joint": "ST3215",
+   "vel_rad_s": 4.712,
+   "vel_deg_s": 270,
+   "sec_per_360": 1.333,
+   "effort_Nm": 2.94,
+   "source": "https://www.waveshare.com/wiki/ST3215_Servo",
+   "source_kind": "판매처 위키"
+  }
+ ],
+ "robots": [
+  {
+   "name": "Unitree G1",
+   "maker": "Unitree(중국)",
+   "size": "키 132cm · 약 35kg [공식]",
+   "actuator": "Unitree 자체 관절 모터",
+   "joints": {
+    "hip_pitch": [
+     32.0,
+     88.0,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     20.0,
+     139.0,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     32.0,
+     88.0,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     20.0,
+     139.0,
+     "left_knee_joint"
+    ],
+    "ankle_pitch": [
+     30.0,
+     35.0,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     30.0,
+     35.0,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     37.0,
+     25.0,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     37.0,
+     25.0,
+     "left_elbow_joint"
+    ]
+   },
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf",
+   "note": "공식 사이트: 무릎 최대 토크 90N·m(EDU 120N·m)",
+   "kind": "URDF"
+  },
+  {
+   "name": "Unitree H1",
+   "maker": "Unitree(중국)",
+   "size": "키 약 180cm · 약 47kg [공식]",
+   "actuator": "Unitree M107 계열 관절 모터",
+   "joints": {
+    "hip_pitch": [
+     23.0,
+     200.0,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     23.0,
+     200.0,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     23.0,
+     200.0,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     14.0,
+     300.0,
+     "left_knee_joint"
+    ],
+    "ankle_pitch": [
+     9.0,
+     40.0,
+     "left_ankle_joint"
+    ],
+    "shoulder_pitch": [
+     9.0,
+     40.0,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     20.0,
+     18.0,
+     "left_elbow_joint"
+    ]
+   },
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf",
+   "note": "공식 사이트: 무릎 약 360N·m, 고관절 약 220N·m",
+   "kind": "URDF"
+  },
+  {
+   "name": "Unitree H1-2",
+   "maker": "Unitree(중국)",
+   "size": "키 약 178cm · 약 70kg [공식]",
+   "actuator": "Unitree 자체 관절 모터",
+   "joints": {
+    "hip_pitch": [
+     23.0,
+     200.0,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     23.0,
+     200.0,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     23.0,
+     200.0,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     14.0,
+     300.0,
+     "left_knee_joint"
+    ],
+    "ankle_pitch": [
+     9.0,
+     60.0,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     9.0,
+     40.0,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     9.0,
+     40.0,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     20.0,
+     18.0,
+     "left_elbow_joint"
+    ]
+   },
+   "source": "https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf",
+   "note": "",
+   "kind": "URDF"
+  },
+  {
+   "name": "Booster T1",
+   "maker": "Booster Robotics(중국)",
+   "size": "(공식 페이지가 JS라 못 읽음)",
+   "actuator": "Booster 자체 관절 모터",
+   "joints": {
+    "hip_pitch": [
+     15.29,
+     98.8,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     14.66,
+     68.0,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     14.66,
+     68.0,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     14.76,
+     130.5,
+     "left_knee_pitch_joint"
+    ],
+    "ankle_pitch": [
+     12.57,
+     73.1,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     12.57,
+     17.2,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     17.59,
+     38.3,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     17.59,
+     38.3,
+     "left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf",
+   "note": "",
+   "kind": "URDF"
+  },
+  {
+   "name": "Booster K1",
+   "maker": "Booster Robotics(중국)",
+   "size": "키 약 95cm · 약 19.5kg [공식]",
+   "actuator": "Booster 자체 관절 모터",
+   "joints": {
+    "hip_pitch": [
+     14.66,
+     68.0,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     12.57,
+     43.0,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     17.59,
+     38.3,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     12.57,
+     112.0,
+     "left_knee_pitch_joint"
+    ],
+    "ankle_pitch": [
+     17.59,
+     38.3,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     17.59,
+     38.3,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     33.51,
+     14.0,
+     "aaleft_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     33.51,
+     14.0,
+     "left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf",
+   "note": "공식 사이트: 최대 피크 토크 60N·m",
+   "kind": "URDF"
+  },
+  {
+   "name": "Booster T2",
+   "maker": "Booster Robotics(중국)",
+   "size": "(못 찾음)",
+   "actuator": "Booster 자체 관절 모터",
+   "joints": {
+    "hip_pitch": [
+     20.94395102,
+     135.0,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     20.94395102,
+     135.0,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     20.94395102,
+     135.0,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     20.94395102,
+     135.0,
+     "left_knee_pitch_joint"
+    ],
+    "ankle_pitch": [
+     16.63996909,
+     132.0,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     23.77138441,
+     72.0,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     23.45722515,
+     74.0,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     23.77138441,
+     60.0,
+     "left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf",
+   "note": "",
+   "kind": "URDF"
+  },
+  {
+   "name": "Fourier GR-1 (T2)",
+   "maker": "Fourier(중국)",
+   "size": "(공식 페이지가 JS라 못 읽음)",
+   "actuator": "Fourier FSA 액추에이터",
+   "joints": {
+    "hip_pitch": [
+     18.54,
+     135.0,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     7.64,
+     84.18,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     9.8,
+     65.0,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     18.53,
+     135.0,
+     "left_knee_pitch_joint"
+    ],
+    "ankle_pitch": [
+     10.26,
+     41.67,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     10.26,
+     41.67,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     6.28,
+     38.46,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     5.24,
+     30.3,
+     "left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf",
+   "note": "",
+   "kind": "URDF"
+  },
+  {
+   "name": "Fourier GR-2",
+   "maker": "Fourier(중국)",
+   "size": "(공식 페이지가 JS라 못 읽음)",
+   "actuator": "Fourier FSA 2.0 액추에이터",
+   "joints": {
+    "hip_pitch": [
+     6.4997,
+     366.05,
+     "left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     12.362,
+     95.472,
+     "left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     14.745,
+     54.33,
+     "left_hip_yaw_joint"
+    ],
+    "knee": [
+     6.4997,
+     366.05,
+     "left_knee_pitch_joint"
+    ],
+    "ankle_pitch": [
+     14.745,
+     54.33,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     16.755,
+     29.835,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     7.7568,
+     74.45,
+     "left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     6.283,
+     42.75,
+     "left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf",
+   "note": "모델상 고관절 피치·무릎 366N·m, 6.5rad/s — 큰 토크 대신 느림",
+   "kind": "URDF"
+  },
+  {
+   "name": "RoboParty Atom01 (오픈소스)",
+   "maker": "RoboParty(중국)",
+   "size": "(못 찾음)",
+   "actuator": "",
+   "joints": {
+    "hip_pitch": [
+     25.0,
+     120.0,
+     "left_thigh_pitch_joint"
+    ],
+    "hip_roll": [
+     25.0,
+     120.0,
+     "left_thigh_roll_joint"
+    ],
+    "hip_yaw": [
+     25.0,
+     120.0,
+     "left_thigh_yaw_joint"
+    ],
+    "knee": [
+     25.0,
+     120.0,
+     "left_knee_joint"
+    ],
+    "ankle_pitch": [
+     8.0,
+     27.0,
+     "left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     8.0,
+     27.0,
+     "left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     8.0,
+     27.0,
+     "left_arm_pitch_joint"
+    ],
+    "elbow": [
+     8.0,
+     27.0,
+     "left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf",
+   "note": "다리·몸통 25rad/s/120N·m, 발목·팔 8rad/s/27N·m 두 종류로 묶어 둔 값",
+   "kind": "URDF"
+  },
+  {
+   "name": "EngineAI SA01",
+   "maker": "EngineAI(중국)",
+   "size": "(공식 사이트에 키 없음, 다리 12자유도)",
+   "actuator": "EngineAI S160 등 자체 모터 [공식 사이트 문구]",
+   "joints": {
+    "hip_pitch": [
+     25.0,
+     140.0,
+     "leg_l1_joint"
+    ],
+    "hip_roll": [
+     25.0,
+     140.0,
+     "leg_l2_joint"
+    ],
+    "hip_yaw": [
+     25.0,
+     140.0,
+     "leg_l3_joint"
+    ],
+    "knee": [
+     25.0,
+     140.0,
+     "leg_l4_joint"
+    ],
+    "ankle_pitch": [
+     31.0,
+     24.0,
+     "leg_l5_joint"
+    ],
+    "ankle_roll": [
+     31.0,
+     24.0,
+     "leg_l6_joint"
+    ]
+   },
+   "source": "https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf",
+   "note": "URDF 관절 이름이 leg_l1~l6 번호뿐이라 1~4번=고관절·무릎, 5~6번=발목으로 가정(토크가 작아 발목으로 보임)",
+   "kind": "URDF"
+  },
+  {
+   "name": "Berkeley Humanoid Lite (오픈소스)",
+   "maker": "UC Berkeley",
+   "size": "키 0.8m · 16kg [논문]",
+   "actuator": "3D프린트 사이클로이드 감속 액추에이터 2종",
+   "joints": {
+    "hip_pitch": [
+     15.0,
+     20.0,
+     "leg_left_hip_pitch_joint"
+    ],
+    "hip_roll": [
+     15.0,
+     20.0,
+     "leg_left_hip_roll_joint"
+    ],
+    "hip_yaw": [
+     15.0,
+     20.0,
+     "leg_left_hip_yaw_joint"
+    ],
+    "knee": [
+     15.0,
+     20.0,
+     "leg_left_knee_pitch_joint"
+    ],
+    "ankle_pitch": [
+     15.0,
+     20.0,
+     "leg_left_ankle_pitch_joint"
+    ],
+    "ankle_roll": [
+     15.0,
+     20.0,
+     "leg_left_ankle_roll_joint"
+    ],
+    "shoulder_pitch": [
+     15.0,
+     20.0,
+     "arm_left_shoulder_pitch_joint"
+    ],
+    "elbow": [
+     15.0,
+     20.0,
+     "arm_left_elbow_pitch_joint"
+    ]
+   },
+   "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf",
+   "note": "모든 관절이 15rad/s·20N·m 동일 — 실측 사양보다는 묶어 둔 값으로 보임. 논문: https://arxiv.org/abs/2504.17249",
+   "kind": "URDF"
+  },
+  {
+   "name": "ToddlerBot (오픈소스)",
+   "maker": "Stanford",
+   "size": "키 0.56m · 3.4kg [논문 arXiv 2502.00893]",
+   "actuator": "Dynamixel 서보(2XC430·XM430-W210·XC430·XC330·2XL430)",
+   "joints": {
+    "hip_pitch": [
+     6.78,
+     1.09,
+     "2XC430"
+    ],
+    "hip_roll": [
+     6.78,
+     1.09,
+     "2XC430"
+    ],
+    "hip_yaw": [
+     6.52,
+     0.68,
+     "XC330 (모터축)"
+    ],
+    "knee": [
+     7.6,
+     1.94,
+     "XM430-W210"
+    ],
+    "ankle_pitch": [
+     7.6,
+     1.94,
+     "XM430-W210"
+    ],
+    "ankle_roll": [
+     7.0,
+     1.47,
+     "XC430"
+    ],
+    "shoulder_pitch": [
+     7.0,
+     1.47,
+     "XC430"
+    ],
+    "elbow": [
+     5.97,
+     0.93,
+     "2XL430 (elbow_roll)"
+    ]
+   },
+   "source": "https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml",
+   "note": "관절 모델이 아니라 모터 식별값(q_dot_max, tau_max). 서보라 QDD보다 느림 — 사용자 STS3215 꼬마와 가장 비슷한 급",
+   "kind": "모터 설정"
+  },
+  {
+   "name": "Berkeley Humanoid (2024, 연구용)",
+   "maker": "UC Berkeley",
+   "size": "키 0.85m · 16kg(다리만) [논문]",
+   "actuator": "자체 QDD 액추에이터 5013/8513/8518/10413 (9:1)",
+   "joints": {},
+   "source": "https://arxiv.org/html/2407.21781",
+   "note": "논문 표2(48V 최대 속도): 5013 83.7rad/s·9.7N·m, 8513 40.7rad/s·45.3N·m, 8518 29rad/s·62.6N·m, 10413 27.9rad/s·81.1N·m. 어느 관절에 어느 것을 썼는지는 그림에만 있어 관절별 표에는 안 넣음",
+   "kind": "논문"
+  }
+ ],
+ "closed": [
+  [
+   "Tesla Optimus",
+   "tesla.com/AI 403 차단, 관절 속도 공개 자료 못 찾음",
+   "https://www.tesla.com/AI"
+  ],
+  [
+   "Figure 03",
+   "키 5'8\"(약 173cm)·61kg·보행 1.2m/s만 공개, 관절 속도 비공개",
+   "https://www.figure.ai/figure"
+  ],
+  [
+   "1X NEO",
+   "키 5'6\"(약 168cm)·66lbs(약 30kg)만 공개, 관절 속도 비공개",
+   "https://www.1x.tech/neo"
+  ],
+  [
+   "Agility Digit",
+   "사이트에 관절 사양 없음",
+   "https://www.agilityrobotics.com/solution"
+  ],
+  [
+   "Apptronik Apollo",
+   "사이트에 관절 사양 없음. MuJoCo Menagerie 모델에 토크(최대 494N·m)만 있고 속도는 없음",
+   "https://github.com/google-deepmind/mujoco_menagerie/tree/main/apptronik_apollo"
+  ],
+  [
+   "UBTech Walker S2",
+   "허리 ±162°·들기 15kg만, 관절 속도 비공개",
+   "https://www.ubtrobot.com/en/humanoid/products/walker-s2"
+  ],
+  [
+   "Unitree H2",
+   "키 182cm·약 70kg, 다리 최대 360N·m·팔 120N·m만, 관절 속도 비공개",
+   "https://www.unitree.com/H2/"
+  ],
+  [
+   "Unitree R1",
+   "키 약 123cm·약 29kg, 관절 속도 비공개(R1 URDF는 팔 7관절만 공개)",
+   "https://www.unitree.com/R1/"
+  ],
+  [
+   "Kepler Forerunner",
+   "공식 페이지가 JS라 내용 못 읽음",
+   "https://www.gotokepler.com/"
+  ],
+  [
+   "EngineAI T800 / PM01",
+   "T800 키 173cm·최대 450N·m, PM01 키 138cm만, 관절 속도 비공개",
+   "https://www.engineai.com.cn/"
+  ],
+  [
+   "PNDbotics Adam Lite",
+   "Menagerie 모델에 토크(최대 230N·m)만, 속도 없음",
+   "https://github.com/google-deepmind/mujoco_menagerie/tree/main/pndbotics_adam_lite"
+  ],
+  [
+   "Fourier N1",
+   "Menagerie 모델에 토크(30/54/95N·m)만, 속도 없음",
+   "https://github.com/google-deepmind/mujoco_menagerie/tree/main/fourier_n1"
+  ],
+  [
+   "Open Duck Mini v2 (STS3215 사용 오픈소스, 42cm)",
+   "URDF 값이 전 관절 20rad/s·1N·m 자리채움 값이라 제외",
+   "https://github.com/apirrone/Open_Duck_Mini/blob/v2/mini_bdx/robots/open_duck_mini_v2/robot.urdf"
+  ]
+ ]
+}

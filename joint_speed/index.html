@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>휴머노이드 관절 속도</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d232b;--mute:#5d6875;--line:#dde2e8;--acc:#1f5fd1;--fast:#e3f4e8;--fastfg:#17663a;--mid:#fdf3dc;--midfg:#80590b;--slow:#fbe5e3;--slowfg:#9a2b22;--head:#eef2f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--fg:#e6e9ee;--mute:#9aa4b0;--line:#323942;--acc:#7aa8ff;--fast:#183a25;--fastfg:#8fe0ad;--mid:#3d3215;--midfg:#f0cd7a;--slow:#43201d;--slowfg:#f3a39b;--head:#252b33}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--fg:#e6e9ee;--mute:#9aa4b0;--line:#323942;--acc:#7aa8ff;--fast:#183a25;--fastfg:#8fe0ad;--mid:#3d3215;--midfg:#f0cd7a;--slow:#43201d;--slowfg:#f3a39b;--head:#252b33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.45rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 10px}
+p{margin:6px 0}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.big{font-size:1.05rem}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+thead th{background:var(--head);white-space:nowrap;font-weight:600}
+td small,th small{display:block;color:var(--mute);font-weight:400;font-size:.78rem;line-height:1.35}
+td b{font-size:.98rem}
+th.rn{min-width:150px;position:sticky;left:0;background:var(--card);z-index:1}
+thead th:first-child{position:sticky;left:0;z-index:2}
+.wide td{min-width:92px}
+td.fast{background:var(--fast)} td.fast b{color:var(--fastfg)}
+td.mid{background:var(--mid)} td.mid b{color:var(--midfg)}
+td.slow{background:var(--slow)} td.slow b{color:var(--slowfg)}
+td.na{color:var(--mute);text-align:center}
+td.src{min-width:70px}
+a{color:var(--acc);word-break:break-all}
+.legend span{display:inline-block;padding:1px 8px;border-radius:6px;margin:2px 4px 2px 0;font-size:.82rem}
+ul{padding-left:20px;margin:6px 0} li{margin:4px 0}
+.formula{background:var(--head);border-radius:8px;padding:8px 12px;display:inline-block;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>휴머노이드 관절, 한 바퀴(360°)에 몇 초?</h1>
+<p class="sub">공개된 모델 파일(URDF)·설정 파일·논문에 적힌 관절 최대 속도로 계산 · 2026-11-17 조사</p>
+
+<section class="card big">
+<h2>한 줄 결론</h2>
+<p>공개 자료가 있는 상용·연구용 휴머노이드의 <b>다리 관절은 360°에 약 0.20~0.97초</b>, 대부분 <b>0.25~0.5초</b> 사이입니다.</p>
+<p>계획한 <b>"다리 관절 360°에 약 0.5초"(≈12.6 rad/s, 720°/s)</b>는 Booster T1·K1, Berkeley Humanoid Lite(키 80cm) 같은 <b>70~130cm급 QDD 로봇과 같은 수준</b>이라 현실적인 목표입니다. 반대로 서보(Dynamixel)를 쓰는 ToddlerBot은 0.8~1초, STS3215 계열 서보는 무부하로도 약 1.3초라 <b>0.5초는 서보로는 어렵고 QDD가 필요</b>합니다.</p>
+</section>
+
+<section class="card">
+<h2>읽는 법</h2>
+<p><span class="formula">360° 시간(초) = 2π ÷ 최대 속도(rad/s)</span></p>
+<p class="legend">색: <span style="background:var(--fast);color:var(--fastfg)">0.35초 이하 빠름</span><span style="background:var(--mid);color:var(--midfg)">0.35~0.6초 보통</span><span style="background:var(--slow);color:var(--slowfg)">0.6초 넘음 느림</span></p>
+<ul>
+<li>값은 모델 파일의 <b>"이보다 빨리 돌리지 마라" 한계값</b>입니다. 무거운 걸 들거나 큰 힘을 낼 때는 이보다 느려집니다.</li>
+<li>실제 관절은 360°를 다 돌지 못합니다(가동 범위가 막혀 있음). "빠르기"를 비교하기 위한 숫자일 뿐입니다.</li>
+<li>왼쪽 다리·왼팔 기준. 칸 아래 작은 글씨: 속도(rad/s · °/s)와 최대 토크(N·m).</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>다리 관절 요약 (빠른 관절 ~ 느린 관절)</h2>
+<div class="scroll"><table>
+<thead><tr><th>로봇</th><th>가장 빠른 다리 관절</th><th>가장 느린 다리 관절</th></tr></thead>
+<tbody><tr><th class="rn">Unitree G1<small>키 132cm · 약 35kg [공식]</small></th><td>0.20초<small>고관절 요(돌림)</small></td><td>0.31초<small>고관절 롤(옆)</small></td></tr><tr><th class="rn">EngineAI SA01<small>(공식 사이트에 키 없음, 다리 12자유도)</small></th><td>0.20초<small>발목 롤</small></td><td>0.25초<small>고관절 피치(앞뒤)</small></td></tr><tr><th class="rn">RoboParty Atom01 (오픈소스)<small>(못 찾음)</small></th><td>0.25초<small>무릎</small></td><td>0.79초<small>발목 피치</small></td></tr><tr><th class="rn">Booster T2<small>(못 찾음)</small></th><td>0.26초<small>발목 롤</small></td><td>0.38초<small>발목 피치</small></td></tr><tr><th class="rn">Unitree H1<small>키 약 180cm · 약 47kg [공식]</small></th><td>0.27초<small>고관절 요(돌림)</small></td><td>0.70초<small>발목 피치</small></td></tr><tr><th class="rn">Unitree H1-2<small>키 약 178cm · 약 70kg [공식]</small></th><td>0.27초<small>고관절 요(돌림)</small></td><td>0.70초<small>발목 피치</small></td></tr><tr><th class="rn">Fourier GR-1 (T2)<small>(공식 페이지가 JS라 못 읽음)</small></th><td>0.34초<small>고관절 피치(앞뒤)</small></td><td>0.82초<small>고관절 롤(옆)</small></td></tr><tr><th class="rn">Booster K1<small>키 약 95cm · 약 19.5kg [공식]</small></th><td>0.36초<small>고관절 요(돌림)</small></td><td>0.50초<small>고관절 롤(옆)</small></td></tr><tr><th class="rn">Fourier GR-2<small>(공식 페이지가 JS라 못 읽음)</small></th><td>0.38초<small>발목 롤</small></td><td>0.97초<small>고관절 피치(앞뒤)</small></td></tr><tr><th class="rn">Booster T1<small>(공식 페이지가 JS라 못 읽음)</small></th><td>0.41초<small>고관절 피치(앞뒤)</small></td><td>0.50초<small>발목 피치</small></td></tr><tr><th class="rn">Berkeley Humanoid Lite (오픈소스)<small>키 0.8m · 16kg [논문]</small></th><td>0.42초<small>무릎</small></td><td>0.42초<small>발목 피치</small></td></tr><tr><th class="rn">ToddlerBot (오픈소스)<small>키 0.56m · 3.4kg [논문 arXiv 2502.00893]</small></th><td>0.83초<small>무릎</small></td><td>0.96초<small>고관절 요(돌림)</small></td></tr></tbody></table></div>
+</section>
+
+<section class="card">
+<h2>관절별 자세히</h2>
+<p class="sub" style="margin:0 0 8px">표는 옆으로 밀어서 보세요 →</p>
+<div class="scroll"><table class="wide">
+<thead><tr><th>로봇</th><th>고관절 피치(앞뒤)</th><th>고관절 롤(옆)</th><th>고관절 요(돌림)</th><th>무릎</th><th>발목 피치</th><th>발목 롤</th><th>어깨 피치</th><th>팔꿈치</th><th>출처</th></tr></thead>
+<tbody>
+<tr><th class="rn">Unitree G1<small>키 132cm · 약 35kg [공식]</small></th><td class="fast"><b>0.20초</b><small>32.0 rad/s · 1833°/s<br>88 N·m</small></td><td class="fast"><b>0.31초</b><small>20.0 rad/s · 1146°/s<br>139 N·m</small></td><td class="fast"><b>0.20초</b><small>32.0 rad/s · 1833°/s<br>88 N·m</small></td><td class="fast"><b>0.31초</b><small>20.0 rad/s · 1146°/s<br>139 N·m</small></td><td class="fast"><b>0.21초</b><small>30.0 rad/s · 1719°/s<br>35 N·m</small></td><td class="fast"><b>0.21초</b><small>30.0 rad/s · 1719°/s<br>35 N·m</small></td><td class="fast"><b>0.17초</b><small>37.0 rad/s · 2120°/s<br>25 N·m</small></td><td class="fast"><b>0.17초</b><small>37.0 rad/s · 2120°/s<br>25 N·m</small></td><td class="src"><a href="https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf">URDF</a></td></tr>
+<tr><th class="rn">Unitree H1<small>키 약 180cm · 약 47kg [공식]</small></th><td class="fast"><b>0.27초</b><small>23.0 rad/s · 1318°/s<br>200 N·m</small></td><td class="fast"><b>0.27초</b><small>23.0 rad/s · 1318°/s<br>200 N·m</small></td><td class="fast"><b>0.27초</b><small>23.0 rad/s · 1318°/s<br>200 N·m</small></td><td class="mid"><b>0.45초</b><small>14.0 rad/s · 802°/s<br>300 N·m</small></td><td class="slow"><b>0.70초</b><small>9.0 rad/s · 516°/s<br>40 N·m</small></td><td class="na">–</td><td class="slow"><b>0.70초</b><small>9.0 rad/s · 516°/s<br>40 N·m</small></td><td class="fast"><b>0.31초</b><small>20.0 rad/s · 1146°/s<br>18 N·m</small></td><td class="src"><a href="https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_description/urdf/h1.urdf">URDF</a></td></tr>
+<tr><th class="rn">Unitree H1-2<small>키 약 178cm · 약 70kg [공식]</small></th><td class="fast"><b>0.27초</b><small>23.0 rad/s · 1318°/s<br>200 N·m</small></td><td class="fast"><b>0.27초</b><small>23.0 rad/s · 1318°/s<br>200 N·m</small></td><td class="fast"><b>0.27초</b><small>23.0 rad/s · 1318°/s<br>200 N·m</small></td><td class="mid"><b>0.45초</b><small>14.0 rad/s · 802°/s<br>300 N·m</small></td><td class="slow"><b>0.70초</b><small>9.0 rad/s · 516°/s<br>60 N·m</small></td><td class="slow"><b>0.70초</b><small>9.0 rad/s · 516°/s<br>40 N·m</small></td><td class="slow"><b>0.70초</b><small>9.0 rad/s · 516°/s<br>40 N·m</small></td><td class="fast"><b>0.31초</b><small>20.0 rad/s · 1146°/s<br>18 N·m</small></td><td class="src"><a href="https://github.com/unitreerobotics/unitree_ros/blob/master/robots/h1_2_description/h1_2.urdf">URDF</a></td></tr>
+<tr><th class="rn">Booster T1<small>(공식 페이지가 JS라 못 읽음)</small></th><td class="mid"><b>0.41초</b><small>15.3 rad/s · 876°/s<br>98.8 N·m</small></td><td class="mid"><b>0.43초</b><small>14.7 rad/s · 840°/s<br>68 N·m</small></td><td class="mid"><b>0.43초</b><small>14.7 rad/s · 840°/s<br>68 N·m</small></td><td class="mid"><b>0.43초</b><small>14.8 rad/s · 846°/s<br>130.5 N·m</small></td><td class="mid"><b>0.50초</b><small>12.6 rad/s · 720°/s<br>73.1 N·m</small></td><td class="mid"><b>0.50초</b><small>12.6 rad/s · 720°/s<br>17.2 N·m</small></td><td class="mid"><b>0.36초</b><small>17.6 rad/s · 1008°/s<br>38.3 N·m</small></td><td class="mid"><b>0.36초</b><small>17.6 rad/s · 1008°/s<br>38.3 N·m</small></td><td class="src"><a href="https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf">URDF</a></td></tr>
+<tr><th class="rn">Booster K1<small>키 약 95cm · 약 19.5kg [공식]</small></th><td class="mid"><b>0.43초</b><small>14.7 rad/s · 840°/s<br>68 N·m</small></td><td class="mid"><b>0.50초</b><small>12.6 rad/s · 720°/s<br>43 N·m</small></td><td class="mid"><b>0.36초</b><small>17.6 rad/s · 1008°/s<br>38.3 N·m</small></td><td class="mid"><b>0.50초</b><small>12.6 rad/s · 720°/s<br>112 N·m</small></td><td class="mid"><b>0.36초</b><small>17.6 rad/s · 1008°/s<br>38.3 N·m</small></td><td class="mid"><b>0.36초</b><small>17.6 rad/s · 1008°/s<br>38.3 N·m</small></td><td class="fast"><b>0.19초</b><small>33.5 rad/s · 1920°/s<br>14 N·m</small></td><td class="fast"><b>0.19초</b><small>33.5 rad/s · 1920°/s<br>14 N·m</small></td><td class="src"><a href="https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf">URDF</a></td></tr>
+<tr><th class="rn">Booster T2<small>(못 찾음)</small></th><td class="fast"><b>0.30초</b><small>20.9 rad/s · 1200°/s<br>135 N·m</small></td><td class="fast"><b>0.30초</b><small>20.9 rad/s · 1200°/s<br>135 N·m</small></td><td class="fast"><b>0.30초</b><small>20.9 rad/s · 1200°/s<br>135 N·m</small></td><td class="fast"><b>0.30초</b><small>20.9 rad/s · 1200°/s<br>135 N·m</small></td><td class="mid"><b>0.38초</b><small>16.6 rad/s · 953°/s<br>132 N·m</small></td><td class="fast"><b>0.26초</b><small>23.8 rad/s · 1362°/s<br>72 N·m</small></td><td class="fast"><b>0.27초</b><small>23.5 rad/s · 1344°/s<br>74 N·m</small></td><td class="fast"><b>0.26초</b><small>23.8 rad/s · 1362°/s<br>60 N·m</small></td><td class="src"><a href="https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T2/T2_31dof/T2_31dof.urdf">URDF</a></td></tr>
+<tr><th class="rn">Fourier GR-1 (T2)<small>(공식 페이지가 JS라 못 읽음)</small></th><td class="fast"><b>0.34초</b><small>18.5 rad/s · 1062°/s<br>135 N·m</small></td><td class="slow"><b>0.82초</b><small>7.6 rad/s · 438°/s<br>84.18 N·m</small></td><td class="slow"><b>0.64초</b><small>9.8 rad/s · 561°/s<br>65 N·m</small></td><td class="fast"><b>0.34초</b><small>18.5 rad/s · 1062°/s<br>135 N·m</small></td><td class="slow"><b>0.61초</b><small>10.3 rad/s · 588°/s<br>41.67 N·m</small></td><td class="slow"><b>0.61초</b><small>10.3 rad/s · 588°/s<br>41.67 N·m</small></td><td class="slow"><b>1.00초</b><small>6.3 rad/s · 360°/s<br>38.46 N·m</small></td><td class="slow"><b>1.20초</b><small>5.2 rad/s · 300°/s<br>30.3 N·m</small></td><td class="src"><a href="https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR1/gr1t2/basic_urdf/gr1t2.urdf">URDF</a></td></tr>
+<tr><th class="rn">Fourier GR-2<small>(공식 페이지가 JS라 못 읽음)</small></th><td class="slow"><b>0.97초</b><small>6.5 rad/s · 372°/s<br>366.05 N·m</small></td><td class="mid"><b>0.51초</b><small>12.4 rad/s · 708°/s<br>95.472 N·m</small></td><td class="mid"><b>0.43초</b><small>14.7 rad/s · 845°/s<br>54.33 N·m</small></td><td class="slow"><b>0.97초</b><small>6.5 rad/s · 372°/s<br>366.05 N·m</small></td><td class="mid"><b>0.43초</b><small>14.7 rad/s · 845°/s<br>54.33 N·m</small></td><td class="mid"><b>0.38초</b><small>16.8 rad/s · 960°/s<br>29.835 N·m</small></td><td class="slow"><b>0.81초</b><small>7.8 rad/s · 444°/s<br>74.45 N·m</small></td><td class="slow"><b>1.00초</b><small>6.3 rad/s · 360°/s<br>42.75 N·m</small></td><td class="src"><a href="https://github.com/FFTAI/Wiki-GRx-Models/blob/master/GRX/GR2/gr2v3_8_7/basic_urdf/gr2v3_8_7.urdf">URDF</a></td></tr>
+<tr><th class="rn">RoboParty Atom01 (오픈소스)<small>(못 찾음)</small></th><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>120 N·m</small></td><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>120 N·m</small></td><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>120 N·m</small></td><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>120 N·m</small></td><td class="slow"><b>0.79초</b><small>8.0 rad/s · 458°/s<br>27 N·m</small></td><td class="slow"><b>0.79초</b><small>8.0 rad/s · 458°/s<br>27 N·m</small></td><td class="slow"><b>0.79초</b><small>8.0 rad/s · 458°/s<br>27 N·m</small></td><td class="slow"><b>0.79초</b><small>8.0 rad/s · 458°/s<br>27 N·m</small></td><td class="src"><a href="https://github.com/roboparty/atom01_description/blob/main/urdf/rpo.urdf">URDF</a></td></tr>
+<tr><th class="rn">EngineAI SA01<small>(공식 사이트에 키 없음, 다리 12자유도)</small></th><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>140 N·m</small></td><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>140 N·m</small></td><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>140 N·m</small></td><td class="fast"><b>0.25초</b><small>25.0 rad/s · 1432°/s<br>140 N·m</small></td><td class="fast"><b>0.20초</b><small>31.0 rad/s · 1776°/s<br>24 N·m</small></td><td class="fast"><b>0.20초</b><small>31.0 rad/s · 1776°/s<br>24 N·m</small></td><td class="na">–</td><td class="na">–</td><td class="src"><a href="https://github.com/engineai-robotics/engineai_legged_gym/blob/master/resources/robots/zq_humanoid/urdf/zq_sa01.urdf">URDF</a></td></tr>
+<tr><th class="rn">Berkeley Humanoid Lite (오픈소스)<small>키 0.8m · 16kg [논문]</small></th><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="mid"><b>0.42초</b><small>15.0 rad/s · 859°/s<br>20 N·m</small></td><td class="src"><a href="https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets/blob/main/data/robots/berkeley_humanoid/berkeley_humanoid_lite/urdf/berkeley_humanoid_lite.urdf">URDF</a></td></tr>
+<tr><th class="rn">ToddlerBot (오픈소스)<small>키 0.56m · 3.4kg [논문 arXiv 2502.00893]</small></th><td class="slow"><b>0.93초</b><small>6.8 rad/s · 388°/s<br>1.09 N·m</small></td><td class="slow"><b>0.93초</b><small>6.8 rad/s · 388°/s<br>1.09 N·m</small></td><td class="slow"><b>0.96초</b><small>6.5 rad/s · 374°/s<br>0.68 N·m</small></td><td class="slow"><b>0.83초</b><small>7.6 rad/s · 435°/s<br>1.94 N·m</small></td><td class="slow"><b>0.83초</b><small>7.6 rad/s · 435°/s<br>1.94 N·m</small></td><td class="slow"><b>0.90초</b><small>7.0 rad/s · 401°/s<br>1.47 N·m</small></td><td class="slow"><b>0.90초</b><small>7.0 rad/s · 401°/s<br>1.47 N·m</small></td><td class="slow"><b>1.05초</b><small>6.0 rad/s · 342°/s<br>0.93 N·m</small></td><td class="src"><a href="https://github.com/hshi74/toddlerbot/blob/main/toddlerbot/descriptions/default.yml">모터 설정</a></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="card">
+<h2>참고: Berkeley Humanoid(2024) 액추에이터 사양 (논문 표2, 48V)</h2>
+<p>키 0.85m 연구용 QDD 이족. 관절별 배치는 논문 그림에만 있어 액추에이터별로 적었습니다. <a href="https://arxiv.org/html/2407.21781">출처</a></p>
+<div class="scroll"><table>
+<thead><tr><th>액추에이터</th><th>360° 시간</th><th>최대 속도</th><th>최대 토크</th></tr></thead>
+<tbody><tr><th class="rn">5013</th><td>0.08초</td><td>83.7 rad/s · 4796°/s</td><td>9.7 N·m</td></tr><tr><th class="rn">8513</th><td>0.15초</td><td>40.7 rad/s · 2332°/s</td><td>45.3 N·m</td></tr><tr><th class="rn">8518</th><td>0.22초</td><td>29.0 rad/s · 1662°/s</td><td>62.6 N·m</td></tr><tr><th class="rn">10413</th><td>0.23초</td><td>27.9 rad/s · 1599°/s</td><td>81.1 N·m</td></tr></tbody></table></div>
+<p class="sub" style="margin-top:8px">QDD 액추에이터 자체는 360°에 0.1~0.2초까지 나옵니다. 로봇 모델에 적힌 관절 한계가 이보다 느린 건 안전 여유와 전압·부하 때문입니다.</p>
+</section>
+
+<section class="card">
+<h2>참고: 작은 서보</h2>
+<p>Feetech ST3215 (12V판, 참고): 무부하 0.222초/60° (45RPM) @12V, 토크 30kg·cm(≈2.9N·m). 360°에 약 1.33초. 사용자의 STS3215가 7.4V판이면 더 느릴 수 있음 <a href="https://www.waveshare.com/wiki/ST3215_Servo">출처</a></p>
+</section>
+
+<section class="card">
+<h2>로봇별 메모</h2>
+<ul><li><b>Unitree G1</b> — Unitree 자체 관절 모터 ·  공식 사이트: 무릎 최대 토크 90N·m(EDU 120N·m)</li><li><b>Unitree H1</b> — Unitree M107 계열 관절 모터 ·  공식 사이트: 무릎 약 360N·m, 고관절 약 220N·m</li><li><b>Unitree H1-2</b> — Unitree 자체 관절 모터 ·  </li><li><b>Booster T1</b> — Booster 자체 관절 모터 ·  </li><li><b>Booster K1</b> — Booster 자체 관절 모터 ·  공식 사이트: 최대 피크 토크 60N·m</li><li><b>Booster T2</b> — Booster 자체 관절 모터 ·  </li><li><b>Fourier GR-1 (T2)</b> — Fourier FSA 액추에이터 ·  </li><li><b>Fourier GR-2</b> — Fourier FSA 2.0 액추에이터 ·  모델상 고관절 피치·무릎 366N·m, 6.5rad/s — 큰 토크 대신 느림</li><li><b>RoboParty Atom01 (오픈소스)</b> —  다리·몸통 25rad/s/120N·m, 발목·팔 8rad/s/27N·m 두 종류로 묶어 둔 값</li><li><b>EngineAI SA01</b> — EngineAI S160 등 자체 모터 [공식 사이트 문구] ·  URDF 관절 이름이 leg_l1~l6 번호뿐이라 1~4번=고관절·무릎, 5~6번=발목으로 가정(토크가 작아 발목으로 보임)</li><li><b>Berkeley Humanoid Lite (오픈소스)</b> — 3D프린트 사이클로이드 감속 액추에이터 2종 ·  모든 관절이 15rad/s·20N·m 동일 — 실측 사양보다는 묶어 둔 값으로 보임. 논문: https://arxiv.org/abs/2504.17249</li><li><b>ToddlerBot (오픈소스)</b> — Dynamixel 서보(2XC430·XM430-W210·XC430·XC330·2XL430) ·  관절 모델이 아니라 모터 식별값(q_dot_max, tau_max). 서보라 QDD보다 느림 — 사용자 STS3215 꼬마와 가장 비슷한 급</li><li><b>Berkeley Humanoid (2024, 연구용)</b> — 자체 QDD 액추에이터 5013/8513/8518/10413 (9:1) ·  논문 표2(48V 최대 속도): 5013 83.7rad/s·9.7N·m, 8513 40.7rad/s·45.3N·m, 8518 29rad/s·62.6N·m, 10413 27.9rad/s·81.1N·m. 어느 관절에 어느 것을 썼는지는 그림에만 있어 관절별 표에는 안 넣음</li></ul>
+</section>
+
+<section class="card">
+<h2>관절 속도가 공개 안 된 로봇</h2>
+<ul><li><b>Tesla Optimus</b> — tesla.com/AI 403 차단, 관절 속도 공개 자료 못 찾음 <a href="https://www.tesla.com/AI">출처</a></li><li><b>Figure 03</b> — 키 5&#x27;8&quot;(약 173cm)·61kg·보행 1.2m/s만 공개, 관절 속도 비공개 <a href="https://www.figure.ai/figure">출처</a></li><li><b>1X NEO</b> — 키 5&#x27;6&quot;(약 168cm)·66lbs(약 30kg)만 공개, 관절 속도 비공개 <a href="https://www.1x.tech/neo">출처</a></li><li><b>Agility Digit</b> — 사이트에 관절 사양 없음 <a href="https://www.agilityrobotics.com/solution">출처</a></li><li><b>Apptronik Apollo</b> — 사이트에 관절 사양 없음. MuJoCo Menagerie 모델에 토크(최대 494N·m)만 있고 속도는 없음 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/apptronik_apollo">출처</a></li><li><b>UBTech Walker S2</b> — 허리 ±162°·들기 15kg만, 관절 속도 비공개 <a href="https://www.ubtrobot.com/en/humanoid/products/walker-s2">출처</a></li><li><b>Unitree H2</b> — 키 182cm·약 70kg, 다리 최대 360N·m·팔 120N·m만, 관절 속도 비공개 <a href="https://www.unitree.com/H2/">출처</a></li><li><b>Unitree R1</b> — 키 약 123cm·약 29kg, 관절 속도 비공개(R1 URDF는 팔 7관절만 공개) <a href="https://www.unitree.com/R1/">출처</a></li><li><b>Kepler Forerunner</b> — 공식 페이지가 JS라 내용 못 읽음 <a href="https://www.gotokepler.com/">출처</a></li><li><b>EngineAI T800 / PM01</b> — T800 키 173cm·최대 450N·m, PM01 키 138cm만, 관절 속도 비공개 <a href="https://www.engineai.com.cn/">출처</a></li><li><b>PNDbotics Adam Lite</b> — Menagerie 모델에 토크(최대 230N·m)만, 속도 없음 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/pndbotics_adam_lite">출처</a></li><li><b>Fourier N1</b> — Menagerie 모델에 토크(30/54/95N·m)만, 속도 없음 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/fourier_n1">출처</a></li><li><b>Open Duck Mini v2 (STS3215 사용 오픈소스, 42cm)</b> — URDF 값이 전 관절 20rad/s·1N·m 자리채움 값이라 제외 <a href="https://github.com/apirrone/Open_Duck_Mini/blob/v2/mini_bdx/robots/open_duck_mini_v2/robot.urdf">출처</a></li></ul>
+</section>
+
+<section class="card">
+<h2>내 계획과 비교</h2>
+<ul>
+<li><b>지금: 키 40cm, STS3215 꼬마 이족</b> — 서보 무부하 360°≈1.3초(12V판 기준). 같은 서보 급인 ToddlerBot(56cm)도 다리 0.8~1초.</li>
+<li><b>다음: 70~80cm, QDD 다리, 목표 360°≈0.5초</b> — 비슷한 크기 Berkeley Humanoid Lite(80cm)가 0.42초, 95cm Booster K1이 0.36~0.5초, 큰 로봇 Booster T1·Fourier GR-1도 0.34~0.8초. 0.5초는 무리 없는 값.</li>
+<li>더 빠른 쪽(Unitree G1 0.2~0.31초)은 고급 모터 영역. 키 70~80cm에서는 0.4~0.5초면 걷기·균형 잡기에 상용 로봇과 같은 급입니다.</li>
+<li>원자료: <a href="data.json">data.json</a> · <a href="data.tsv">data.tsv</a></li>
+</ul>
+</section>
+</main>
+</body>
+</html>
