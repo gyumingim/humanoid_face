@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>모터 공장 목차</title>
+<meta name="description" content="휴머노이드 무릎용 BLDC 아웃러너 모터를 직접 만드는 자동화 제조 시스템 — 스프린트 1 결론, 문서, 백로그, 역할 에이전트">
+<style>
+/* Layout: 파란 띠 머리 + 한 줄 읽기 칸(최대 760px). 결론 상자 → 핵심 숫자 → 문서 카드 → 백로그 → 역할 */
+:root{
+  --bg:#f2f5fa; --card:#ffffff; --fg:#1b2433; --mut:#586376; --line:#d9e0ea;
+  --band:#1f5fbf; --bandfg:#ffffff; --acc:#1f5fbf; --accbg:#e8f0fc;
+  --key:#0f7a4a; --keybg:#e4f4ec; --warn:#a4460b; --warnbg:#fdf0e6;
+  --f-body:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --card:#18202b; --fg:#e5eaf2; --mut:#a2adbf; --line:#2b3543;
+  --band:#1d4a8f; --bandfg:#ffffff; --acc:#86b4ff; --accbg:#1c2a40;
+  --key:#6fd3a0; --keybg:#163126; --warn:#f3a46b; --warnbg:#33221a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --card:#18202b; --fg:#e5eaf2; --mut:#a2adbf; --line:#2b3543;
+  --band:#1d4a8f; --bandfg:#ffffff; --acc:#86b4ff; --accbg:#1c2a40;
+  --key:#6fd3a0; --keybg:#163126; --warn:#f3a46b; --warnbg:#33221a; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--acc)}
+.band{background:var(--band);color:var(--bandfg)}
+.band .in,main{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band .in{padding-block:20px 18px}
+.band h1{margin:0;font-size:1.5rem;line-height:1.3;text-wrap:balance}
+.band p{margin:6px 0 0;font-size:15px;opacity:.9}
+.band a{color:var(--bandfg)}
+main{padding-block:16px 56px;display:flex;flex-direction:column;gap:22px}
+.box{background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:16px 18px}
+.box h2{margin:0 0 10px;font-size:1.15rem;color:var(--acc)}
+.box ol,.box ul{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:8px}
+.box li::marker{color:var(--acc);font-weight:700}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--fg);font-size:15px;border-left:4px solid var(--warn)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+section{display:flex;flex-direction:column;gap:10px;min-width:0}
+section>h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat .k{font-size:13px;color:var(--mut);line-height:1.4}
+.stat .v{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
+.stat .s{font-size:13px;color:var(--mut);line-height:1.4}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:640px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.card,div.card{display:flex;flex-direction:column;gap:4px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--fg);text-decoration:none;min-width:0}
+a.card:hover{border-color:var(--acc)}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card .t{font-weight:700;font-size:1.05rem;color:var(--acc)}
+a.card .t::after{content:" →"}
+.card .d{font-size:15px;color:var(--mut);line-height:1.55}
+.card .f{font-size:13px;color:var(--mut);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.card.main{border:2px solid var(--key);background:var(--keybg)}
+.card.main .t{color:var(--key)}
+.pill{display:inline-block;align-self:flex-start;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--key);color:var(--card)}
+.pill.gray{background:var(--mut)}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.score b{font-size:1.6rem;color:var(--warn);font-variant-numeric:tabular-nums}
+.score span{font-size:15px;color:var(--mut)}
+footer{font-size:15px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="in">
+  <h1>모터 공장 — 무릎 모터 직접 만들기</h1>
+  <p>휴머노이드 관절용 BLDC 아웃러너(바깥이 도는 모터)를 만드는 반자동 제조 시스템 · 스프린트 1 끝(2026-11-17) · <a href="../index.html">전체 프로젝트로</a></p>
+</div></div>
+
+<main>
+
+<div class="box">
+  <h2>스프린트 1 결론</h2>
+  <div class="score"><b>6.5 / 10</b><span>검토 2라운드 · 통과 기준 8 미만 → 불통과 · 지적 19개는 반영했고, 다시 채점하지는 않음</span></div>
+  <ol>
+    <li><b>가설 사양이 나왔어요.</b> 알리 10020 스테이터(지름 100 mm, 두께 20 mm)에 자석 42개(36N42P)를 쓰고, Y 결선 2병렬, 치(톱니)당 6턴, 0.5 mm 선 3가닥으로 감아요. KV는 약 <span class="num">82</span>(N52 자석이면 약 74)예요.</li>
+    <li><b>무릎 요구는 아직 "미정"이에요.</b> 연속 50 N·m는 못 내요(완제품도 못 냄). 순간 110 N·m는 계산 범위가 <span class="num">약 67~167 N·m</span>로 넓어요. 연속 20 N·m는 멈춰 있거나 느릴 때만 "예(가설)"이고, 걷는 속도에서는 판정을 보류했어요.</li>
+    <li><b>값은 사는 쪽이 훨씬 싸요.</b> DIY 1호기는 <span class="num">52만~123만 원</span>, 기준 모터·드라이버까지 하면 실제로 <span class="num">104만~219만 원</span>이 나가요. 완제품 P80 III는 <span class="num">32만~34만 원</span>이에요. DIY로 얻는 것은 배움과 자동화할 공정이에요.</li>
+    <li><b>가장 큰 위험은 열과 감속기예요.</b> 멈춘 채 60 A를 흘리면 가장 뜨거운 상이 초당 약 18 ℃ 올라요. 프린트 감속기가 30:1에서 버티는지는 아직 시험할 감속기가 없어요.</li>
+    <li><b>오늘 할 수 있는 것은 0원짜리 판매자 질문(G0-a)과 측정·안전 도구 준비(16만~29만 원)예요.</b> 스테이터·동선은 판매자 답을 받은 뒤에 사요.</li>
+  </ol>
+  <p class="note"><b>사용자 확인 필요:</b> 문서가 요구값 두 개를 바꿔 놓았어요. ① 속도 360°/0.5초 → 150°/0.5초, ② 연속 토크 50 → 20 N·m. 모터 성능을 보고 나서 정한 값이라 동의가 필요해요. <b>경로 A</b>(완제품 2대, 약 65만~68만 원)와 <b>경로 B</b>(DIY 1호기는 시험대 전용) 중 하나도 골라 주세요.</p>
+</div>
+
+<section>
+  <h2>사양 v1 핵심 숫자 (가설)</h2>
+  <div class="stats">
+    <div class="stat"><div class="k">슬롯 / 극</div><div class="v">36N42P</div><div class="s">10020 스테이터</div></div>
+    <div class="stat"><div class="k">KV(1 V당 rpm)</div><div class="v">약 82</div><div class="s">범위 76~93</div></div>
+    <div class="stat"><div class="k">상저항 20 ℃</div><div class="v">38.4 mΩ</div><div class="s">선간 76.8(리드 끝)</div></div>
+    <div class="stat"><div class="k">Km(열 1 W당 토크)</div><div class="v">0.42</div><div class="s">P80 III와 오차 안</div></div>
+    <div class="stat"><div class="k">순간 관절 토크</div><div class="v">67~167</div><div class="s">N·m, 미정</div></div>
+    <div class="stat"><div class="k">무게</div><div class="v">1.0~1.1 kg</div><div class="s">추정</div></div>
+    <div class="stat"><div class="k">제작 시간</div><div class="v">54~92 h</div><div class="s">+ 선행 2~5주</div></div>
+    <div class="stat"><div class="k">DIY 1호기</div><div class="v">중간 88만</div><div class="s">52만~123만 원</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>스프린트 1 문서</h2>
+  <div class="cards">
+    <a class="card main" href="sprint1/motor_spec_v1.md"><span class="pill">핵심</span><span class="t">모터 사양서 v1</span><span class="d">판정, 사양 1장, 감는 방향표, 열·순간 토크 표, 완제품 비교, 안전 한계값, 위험 목록</span><span class="f">sprint1/motor_spec_v1.md</span></a>
+    <a class="card main" href="sprint1/manual_build_v1.md"><span class="pill">핵심</span><span class="t">손으로 1대 만드는 절차서</span><span class="d">지금 할 수 있는 것 / 못 하는 것, 관문 순서, 부품·공구·돈, 안전 규칙, 측정법 M1~M6, 단계별 절차</span><span class="f">sprint1/manual_build_v1.md</span></a>
+    <a class="card" href="sprint1/review_log.md"><span class="t">검토 기록</span><span class="d">검토자 역할별 지적, 라운드 1(5.5)·2(6.5) 판결, must_fix 19개 반영표, 숫자 변화</span><span class="f">sprint1/review_log.md</span></a>
+    <a class="card" href="sprint1/retro.md"><span class="t">회고</span><span class="d">잘된 점, 바꿀 점(요구부터, 문서 쪼개기, 안전 먼저), 스프린트 2 진행 방식</span><span class="f">sprint1/retro.md</span></a>
+    <a class="card" href="sprint1/r2_cost_time.py"><span class="t">비용·시간 계산 스크립트</span><span class="d">라운드 2 비용·시간·손실 세 숫자(python3 -I로 실행). 옛 값은 r1_cost_time.py</span><span class="f">sprint1/r2_cost_time.py</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>계획·조사</h2>
+  <div class="cards">
+    <a class="card" href="00_research_plan.md"><span class="t">00 사전조사 계획서</span><span class="d">공정 P0~P12, 조사 A~G조, 위험 8가지, "시험기를 권선기보다 먼저" 권고</span><span class="f">00_research_plan.md</span></a>
+    <a class="card" href="research/A_em_design.md"><span class="t">A조 전자기 설계</span><span class="d">턴 수·선 굵기·저항·KV 손계산(가정 기반 초안)</span><span class="f">research/A_em_design.md</span></a>
+    <a class="card" href="research/a_em_calc.py"><span class="t">전자기 계산 스크립트</span><span class="d">사양서 숫자의 출처. 모델 검증은 아직 안 함</span><span class="f">research/a_em_calc.py</span></a>
+    <a class="card" href="research/F_benchmarks.md"><span class="t">F조 선행 사례</span><span class="d">직접 만든 모터·액추에이터와 상용 모터의 숫자, 실패담</span><span class="f">research/F_benchmarks.md</span></a>
+    <a class="card" href="../diy_motor/index.html"><span class="t">부품 구매 조사</span><span class="d">스테이터·자석·동선 판매 링크와 값(별도 조사)</span><span class="f">../diy_motor/</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>백로그 요약</h2>
+  <div class="cards">
+    <a class="card main" href="backlog.md"><span class="pill">추천</span><span class="t">스프린트 2 후보 ① 검사 지그 + 자동 차단</span><span class="d">ESP32로 NTC 3채널·4단자 저항·로드셀·역기전력을 기록하고, 릴레이로 전원을 끊어요. 모터 없이도 만들고 시험할 수 있고, 어느 경로를 골라도 버려지지 않아요(16만~29만 원)</span></a>
+    <a class="card main" href="backlog.md"><span class="pill">추천</span><span class="t">후보 ② 요구 시뮬 + 골든 샘플 열 시험 계획</span><span class="d">무릎에 실제로 필요한 토크·속도를 Python으로 계산해요(0원). 요구값 변경 2건은 사용자에게 확인받아요. 기준 모터를 감속기 시험보다 먼저 살지는 사용자가 정해요</span></a>
+    <a class="card" href="backlog.md"><span class="pill gray">나중</span><span class="t">후보 ③ 자석 인덱서</span><span class="d">자석 42개를 N/S 번갈아 붙이는 지그예요. 자석·링은 G-1을 통과한 뒤에 사기 때문에 스프린트 3 이후로 미뤘어요</span></a>
+    <a class="card" href="backlog.md"><span class="t">전체 백로그</span><span class="d">0원 판매자 질문 4건, 공정 P0~P13 작업 23개, 조사 A~G조 남은 일, 위험별 확인 작업</span><span class="f">backlog.md</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>역할 에이전트</h2>
+  <div class="cards">
+    <div class="card"><span class="t">📋 스크럼 마스터</span><span class="d">백로그·스프린트 목표, 검토 기록·회고·목차, 커밋</span></div>
+    <div class="card"><span class="t">🔌 모터 설계 담당</span><span class="d">사양서·계산 스크립트. 스프린트 2: 요구 반영 v2, 모델 검증</span></div>
+    <div class="card"><span class="t">🛠️ 제작 절차 담당</span><span class="d">손 제작 절차서, 관문·측정법·부품표</span></div>
+    <div class="card"><span class="t">🔍 검토자 3명</span><span class="d">전기·열 / 안전·기구 / 비용·초보 독자 눈으로 따로 재계산</span></div>
+    <div class="card"><span class="t">⚖️ 재판관</span><span class="d">must_fix(꼭 고침) · rejected(안 고침) · later(다음에)로 판결하고 점수를 매김</span></div>
+    <div class="card"><span class="t">🦵 요구·동역학 담당 <span class="pill">새</span></span><span class="d">무릎 동작별 토크·속도 시뮬, 관성 토크, 20:1 대 30:1</span></div>
+    <div class="card"><span class="t">🛡️ 안전 담당 <span class="pill">새</span></span><span class="d">안전 요구서 1장, 차단 회로 배선·시험 절차, 전원 용량 표</span></div>
+    <div class="card"><span class="t">🧪 시험 장비 담당 <span class="pill">새</span></span><span class="d">검사 지그·EOL 시험기, 기준 모터 열 시험 계획</span></div>
+    <div class="card"><span class="t">⚙️ 감속기 담당 <span class="pill gray">후보</span></span><span class="d">공개 사이클로이드 설계 확인, G0-b 시험용 감속기 계획</span></div>
+  </div>
+</section>
+
+<footer>
+  숫자 대부분은 [계산]·[추정] 값이고, 실측 전에는 바뀔 수 있어요. 자세한 꼬리표와 출처는 사양서 맨 앞과 맨 끝에 있어요. .md 문서는 글자 그대로 열려요.
+</footer>
+
+</main>
+</body>
+</html>
