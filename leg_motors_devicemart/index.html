@@ -1,0 +1,500 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다리 모터 디바이스마트</title><style>
+:root{--bg:#f3f6fb;--card:#fff;--fg:#1d2530;--mut:#5d6878;--line:#dbe2ec;--band:#1f5fbf;--bandfg:#fff;--acc:#1f5fbf;--o:#1b8a4a;--t:#c27a00;--x:#c0392b;--hl:#eaf2ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11161d;--card:#1a212b;--fg:#e4e9f0;--mut:#9aa6b6;--line:#2c3644;--band:#1b4a91;--bandfg:#fff;--acc:#7fb0ff;--o:#4cc47f;--t:#f0b03c;--x:#ff7a6b;--hl:#1d2b40}}
+:root[data-theme=dark]{--bg:#11161d;--card:#1a212b;--fg:#e4e9f0;--mut:#9aa6b6;--line:#2c3644;--band:#1b4a91;--bandfg:#fff;--acc:#7fb0ff;--o:#4cc47f;--t:#f0b03c;--x:#ff7a6b;--hl:#1d2b40}
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+header{background:var(--band);color:var(--bandfg);padding:18px 16px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:16px}section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 16px;min-width:0}
+h2{margin:0 0 10px;font-size:18px;border-left:4px solid var(--acc);padding-left:8px}a{color:var(--acc)}small{color:var(--mut)}
+.verdict{border:2px solid var(--acc);background:var(--hl)}.big1{font-size:18px;font-weight:bold;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;min-width:0}
+.card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block}.card.big img{aspect-ratio:4/3}
+.cb{padding:10px 12px}.cb h3{margin:0 0 4px;font-size:15px}.cb h3 a{color:var(--fg);text-decoration:none}.price{font-weight:bold;font-size:16px;margin-bottom:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}dt{color:var(--mut)}dd{margin:0;min-width:0}
+.st{font-size:12px;font-weight:normal;padding:1px 6px;border-radius:10px;border:1px solid}.st.ok{color:var(--o)}.st.bad{color:var(--x)}
+.tw{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;vertical-align:middle}th{background:var(--hl)}td.l{text-align:left}
+ul{margin:6px 0;padding-left:20px}.note{color:var(--mut);font-size:13px;margin:6px 0 0}
+main,section,li,p,dd,td{overflow-wrap:anywhere}
+</style></head><body>
+<header><h1>다리 관절용 저KV 드론·짐벌 모터 — 디바이스마트 조사</h1><p>디바이스마트(devicemart.co.kr) 직접 수집 · 2026-11-17 · KV 200 이하 · 지름 50mm 이상 · 87종 (+100만원 넘는 대형 15종)</p></header><main>
+<section class="verdict"><h2>결론</h2>
+<p class="big1">알시뱅크 비교: 알시뱅크 1위 T-MOTOR P80 III 100KV 323,100원(6:1 연속 8.9 / 순간 25.3 N·m), DUALSKY XM9025HD-6 268,000원(9.6 / 21.1) ↔ 디바이스마트 <b>P80Ⅲ Pin KV120 169,400원</b>(8.6 / 21.1, 30:1이면 43.1 / 105.4 N·m) — 값은 절반 가까이, 순간 토크는 DUALSKY와 같고 P80 100KV의 83%.</p>
+<ul>
+<li><b>단, 169,400원은 가격 오류일 수 있습니다.</b> 같은 P80Ⅲ의 다른 3종(핀 있음 100KV, 핀 없음 100KV·120KV)은 모두 339,900원이고, 이 상품의 상세 본문은 "핀 없는" 제품 글을 그대로 붙여 놓았습니다. 사기 전에 디바이스마트에 값과 재고를 꼭 물어보세요.</li>
+<li>그 값이 아니라면 디바이스마트의 P80Ⅲ 100KV는 <b>339,900원</b>으로 알시뱅크(323,100원)보다 16,800원 비쌉니다. 모터 자체는 같은 제품(Φ91.6×43, 36N42P, 저항 45~51mΩ, 피크 60A)입니다.</li>
+<li>디바이스마트에만 있는 쓸 만한 것: <b>ODrive M8325s 100KV</b>(495,000원, Φ92, 최대 60A)는 P80 100KV와 토크가 같지만 ODrive Pro/S1을 등에 바로 붙여 <b>내장 자석 엔코더</b>를 쓸 수 있습니다. 값은 비싸도 엔코더·장착판 고민이 줄어듭니다. <b>ODrive D6374 150KV</b>(385,000원)는 뒷축에 엔코더를 달 수 있지만 토크는 P80보다 낮습니다.</li>
+<li>짐벌 모터(GB54, CubeMars G/GL)는 KV가 아주 낮아도 코일 저항이 수~수십 Ω이라 24V에서 전류가 1~2A밖에 안 흘러 <b>관절 토크가 P80의 1/4 이하</b>입니다. 다리용으로는 맞지 않습니다.</li>
+<li>무릎(순간 약 110 N·m)은 6:1로는 어느 모터도 안 되고, P80급에 <b>30:1</b>을 달아야 순간 토크로 겨우 닿습니다(30:1이면 360° 한 바퀴에 P80 120KV 약 0.6초, 100KV 0.75초).</li>
+</ul>
+<div class="grid2"><article class="card big"><a href="https://www.devicemart.co.kr/goods/view?no=15769743" target="_blank" rel="noopener"><img src="img/15769745.jpg" alt="P80Ⅲ Pin Agricultural UAV 모터 KV100" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769743" target="_blank" rel="noopener">P80Ⅲ Pin Agricultural UAV 모터 KV100</a></h3>
+<div class="price">339,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd>Φ91.6×43 mm</dd><dt>무게</dt><dd>649g</dd>
+<dt>최대 전류</dt><dd>60A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>2700W</dd><dt>코일 저항</dt><dd>48 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.9 / 순간 25.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 44.3 / 순간 126.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card big"><a href="https://www.devicemart.co.kr/goods/view?no=15604453" target="_blank" rel="noopener"><img src="img/15604453.jpg" alt="M8325s 엔코더 모터 KV100 [M8325s]" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15604453" target="_blank" rel="noopener">M8325s 엔코더 모터 KV100 [M8325s]</a></h3>
+<div class="price">495,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd>Φ92×46.5 mm</dd><dt>무게</dt><dd>840g</dd>
+<dt>최대 전류</dt><dd>60A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>~60V</dd>
+<dt>6:1 관절</dt><dd>연속 8.9 / 순간 25.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 44.3 / 순간 126.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl><p class="note">ODrive 공식 모터. ODrive Pro/S1을 뒤에 바로 붙이면 내장 자석 엔코더 사용 가능. 저항은 페이지에 없음.</p></div></article><article class="card big"><a href="https://www.devicemart.co.kr/goods/view?no=15769745" target="_blank" rel="noopener"><img src="img/15769745.jpg" alt="P80Ⅲ Pin Agricultural UAV 모터 KV120" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769745" target="_blank" rel="noopener">P80Ⅲ Pin Agricultural UAV 모터 KV120</a></h3>
+<div class="price">169,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd>Φ91.6×43 mm</dd><dt>무게</dt><dd>649g</dd>
+<dt>최대 전류</dt><dd>70A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>3600W</dd><dt>코일 저항</dt><dd>38.5 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.6 / 순간 21.1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 43.1 / 순간 105.4 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl><p class="note">같은 P80Ⅲ KV120인데 핀 있는 것만 169,400원(다른 3종은 339,900원). 상세 설명 본문은 &quot;핀 없는&quot; 제품 글을 그대로 씀 → 가격 오류일 수 있으니 주문 전 디바이스마트에 확인 필요.</p></div></article></div></section>
+<section><h2>토크 비교표 <small>(30:1 순간 토크 1 N·m당 값이 싼 순)</small></h2>
+<p class="note">토크는 관절 출력 기준 "연속 / 순간" N·m. 지름 옆 * 는 모델명으로 추정. 전류 사양을 못 찾은 모델은 표에서 빠지고 아래 카드에만 있습니다.</p>
+<div class="tw"><table><thead><tr><th>모델</th><th>가격</th><th>KV</th><th>지름 mm</th><th>6:1 관절</th><th>30:1 관절</th><th>30:1 한 바퀴(초)</th><th>원/N·m (30:1 순간)</th><th>전류 근거</th></tr></thead><tbody>
+<tr style="background:var(--hl)"><td class=l>[알시뱅크] T-MOTOR P80 III 100KV</td><td>323,100원</td><td>100</td><td>91.6</td><td>8.9 / 25.3</td><td>44.4 / 126.5</td><td>0.75</td><td>2,554</td><td><small>사양 이미지</small></td></tr>
+<tr style="background:var(--hl)"><td class=l>[알시뱅크] DUALSKY XM9025HD-6 120KV</td><td>268,000원</td><td>120</td><td>89</td><td>9.6 / 21.1</td><td>47.9 / 105.3</td><td>0.63</td><td>2,545</td><td><small>사양 이미지</small></td></tr>
+<tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769745" target="_blank" rel="noopener">P80Ⅲ Pin Agricultural UAV 모터 KV120</a></td><td>169,400원</td><td>120</td><td>91.6</td><td>8.6 / 21.1</td><td>43.1 / 105.4</td><td>0.62</td><td>1,607</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769743" target="_blank" rel="noopener">P80Ⅲ Pin Agricultural UAV 모터 KV100</a></td><td>339,900원</td><td>100</td><td>91.6</td><td>8.9 / 25.3</td><td>44.3 / 126.5</td><td>0.75</td><td>2,686</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769742" target="_blank" rel="noopener">P80Ⅲ Without Pin Agricultural UAV 모터 KV100</a></td><td>339,900원</td><td>100</td><td>91.6</td><td>8.9 / 25.3</td><td>44.3 / 126.5</td><td>0.75</td><td>2,686</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769744" target="_blank" rel="noopener">P80Ⅲ Without Pin Agricultural UAV 모터 KV120</a></td><td>339,900원</td><td>120</td><td>91.6</td><td>8.6 / 21.1</td><td>43.1 / 105.4</td><td>0.62</td><td>3,224</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069023" target="_blank" rel="noopener">MN1123 고중량 산업용 드론 모터 KV53 (24S)</a></td><td>914,100원</td><td>53</td><td>—<small>*</small></td><td>16.7 / 47.7</td><td>83.6 / 238.7</td><td>1.42</td><td>3,829</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769739" target="_blank" rel="noopener">P60 Pin Agricultural UAV 모터 KV170</a></td><td>183,700원</td><td>170</td><td>69</td><td>3.3 / 9.4</td><td>16.5 / 47.1</td><td>0.44</td><td>3,897</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769738" target="_blank" rel="noopener">P60 Without Pin P Agricultural UAV 모터 KV170</a></td><td>183,700원</td><td>170</td><td>69</td><td>3.3 / 9.4</td><td>16.5 / 47.1</td><td>0.44</td><td>3,897</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15604453" target="_blank" rel="noopener">M8325s 엔코더 모터 KV100 [M8325s]</a></td><td>495,000원</td><td>100</td><td>92</td><td>8.9 / 25.3</td><td>44.3 / 126.5</td><td>0.75</td><td>3,912</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745189" target="_blank" rel="noopener">V602 KV180 Vtol BL Motor 모터</a></td><td>237,600원</td><td>180</td><td>68.8</td><td>3.7 / 10.5</td><td>18.5 / 52.7</td><td>0.42</td><td>4,507</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15604455" target="_blank" rel="noopener">D6374 듀얼 샤프트 모터 KV150 [D6374]</a></td><td>385,000원</td><td>150</td><td>63<small>*</small></td><td>5.9 / 16.9</td><td>29.5 / 84.4</td><td>0.5</td><td>4,564</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745320" target="_blank" rel="noopener">AT7224 BL MOTOR 160KV 모터</a></td><td>389,400원</td><td>160</td><td>81.4</td><td>8.8 / 15.8</td><td>43.9 / 79.1</td><td>0.47</td><td>4,924</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769753" target="_blank" rel="noopener">MN605-S IP45 Multirotor Fixed Wing UAV 모터 KV170 2PCS/SET</a></td><td>476,300원<br><small>2개</small></td><td>170</td><td>68.8</td><td>3.3 / 9.5</td><td>16.6 / 47.5</td><td>0.44</td><td>5,014</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745257" target="_blank" rel="noopener">MN801S 150KV BL Motor 모터</a></td><td>425,700원</td><td>150</td><td>89</td><td>5.9 / 16.9</td><td>29.5 / 84.4</td><td>0.5</td><td>5,047</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769751" target="_blank" rel="noopener">MN601-S IP45 Multirotor Fixed Wing UAV KV170 2PCS/SET</a></td><td>442,200원<br><small>2개</small></td><td>170</td><td>68.8</td><td>2.9 / 8.4</td><td>14.7 / 41.9</td><td>0.44</td><td>5,276</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745256" target="_blank" rel="noopener">MN801S 120KV BL Motor 모터</a></td><td>425,700원</td><td>120</td><td>89</td><td>5.5 / 15.8</td><td>27.7 / 79.1</td><td>0.62</td><td>5,383</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769755" target="_blank" rel="noopener">MN701-S IP45 Multirotor Fixed Wing UAV 모터 KV135 2PCS/SET</a></td><td>749,100원<br><small>2개</small></td><td>135</td><td>79.2</td><td>4.7 / 13.4</td><td>23.4 / 66.8</td><td>0.56</td><td>5,603</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069021" target="_blank" rel="noopener">MN1118 고중량 산업용 드론 모터 KV90 (14S)</a></td><td>808,500원</td><td>90</td><td>—<small>*</small></td><td>9.8 / 28.1</td><td>49.2 / 140.6</td><td>0.83</td><td>5,751</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069019" target="_blank" rel="noopener">MN1115 고중량 산업용 드론 모터 KV110 (14S)</a></td><td>668,800원</td><td>110</td><td>—<small>*</small></td><td>8.1 / 23</td><td>40.3 / 115</td><td>0.68</td><td>5,814</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745321" target="_blank" rel="noopener">AT7224 BL MOTOR 190KV 모터</a></td><td>389,400원</td><td>190</td><td>81.4</td><td>9.1 / 13.3</td><td>45.3 / 66.6</td><td>0.39</td><td>5,847</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264714" target="_blank" rel="noopener">G60 KV55</a></td><td>174,900원</td><td>55</td><td>—<small>*</small></td><td>1.9 / 5.5</td><td>9.6 / 27.5</td><td>1.36</td><td>6,371</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264723" target="_blank" rel="noopener">GL60 KV55</a></td><td>174,900원</td><td>55</td><td>—<small>*</small></td><td>1.9 / 5.5</td><td>9.6 / 27.5</td><td>1.36</td><td>6,371</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069020" target="_blank" rel="noopener">MN1115 고중량 산업용 드론 모터 KV130 (12S)</a></td><td>668,800원</td><td>130</td><td>—<small>*</small></td><td>6.8 / 19.5</td><td>34.1 / 97.3</td><td>0.58</td><td>6,871</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069022" target="_blank" rel="noopener">MN1118 고중량 산업용 드론 모터 KV108 (12S)</a></td><td>808,500원</td><td>108</td><td>—<small>*</small></td><td>8.2 / 23.4</td><td>41 / 117.2</td><td>0.69</td><td>6,901</td><td><small>상품 설명</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745133" target="_blank" rel="noopener">GB54-1 KV33 짐벌모터</a></td><td>118,800원</td><td>33</td><td>60.7<small>*</small></td><td>1.2 / 3.3</td><td>5.8 / 16.5</td><td>2.27</td><td>7,212</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769782" target="_blank" rel="noopener">MN5008 Antigravity Type 6-12S UAV 모터 KV170</a></td><td>152,900원</td><td>170</td><td>55.6</td><td>1.4 / 4</td><td>7 / 20.1</td><td>0.44</td><td>7,601</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745218" target="_blank" rel="noopener">U8 Ⅱ 100KV BL Motor 모터</a></td><td>528,000원</td><td>100</td><td>87.1</td><td>4.3 / 12.4</td><td>21.6 / 61.8</td><td>0.75</td><td>8,545</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769785" target="_blank" rel="noopener">MN6007 Antigravity Type 6-12S UAV 모터 KV160</a></td><td>203,500원</td><td>160</td><td>67</td><td>1.7 / 4.7</td><td>8.3 / 23.7</td><td>0.47</td><td>8,578</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264716" target="_blank" rel="noopener">G80 KV60</a></td><td>291,500원</td><td>60</td><td>—<small>*</small></td><td>2.1 / 6</td><td>10.5 / 29.9</td><td>1.25</td><td>9,733</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264725" target="_blank" rel="noopener">GL80 KV60</a></td><td>291,500원</td><td>60</td><td>—<small>*</small></td><td>2.1 / 6</td><td>10.5 / 29.9</td><td>1.25</td><td>9,733</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745134" target="_blank" rel="noopener">GB54-2 KV26 짐벌모터</a></td><td>127,600원</td><td>26</td><td>60.7</td><td>0.9 / 2.6</td><td>4.5 / 13</td><td>2.88</td><td>9,832</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769888" target="_blank" rel="noopener">VL1032 드론 모터</a></td><td>748,000원</td><td>180</td><td>109.6</td><td>4.9 / 14.1</td><td>24.6 / 70.3</td><td>0.42</td><td>10,641</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745221" target="_blank" rel="noopener">U8 Ⅱ 85KV BL Motor 모터</a></td><td>528,000원</td><td>85</td><td>87.1</td><td>3.3 / 9.5</td><td>16.6 / 47.4</td><td>0.88</td><td>11,142</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769787" target="_blank" rel="noopener">MN7005 Antigravity Type 6-12S UAV 모터 KV115</a></td><td>374,000원</td><td>115</td><td>79</td><td>2.2 / 6.2</td><td>10.8 / 31</td><td>0.65</td><td>12,074</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745219" target="_blank" rel="noopener">U8 Ⅱ 150KV BL Motor 모터</a></td><td>528,000원</td><td>150</td><td>87.1</td><td>2.9 / 8.4</td><td>14.6 / 41.8</td><td>0.5</td><td>12,645</td><td><small>사양 이미지</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264713" target="_blank" rel="noopener">G60 KV25</a></td><td>174,900원</td><td>25</td><td>—<small>*</small></td><td>0.9 / 2.5</td><td>4.4 / 12.5</td><td>3</td><td>14,016</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264722" target="_blank" rel="noopener">GL60 KV25</a></td><td>174,900원</td><td>25</td><td>—<small>*</small></td><td>0.9 / 2.5</td><td>4.4 / 12.5</td><td>3</td><td>14,016</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264715" target="_blank" rel="noopener">G80 KV30</a></td><td>291,500원</td><td>30</td><td>—<small>*</small></td><td>1 / 3</td><td>5.2 / 15</td><td>2.5</td><td>19,467</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264724" target="_blank" rel="noopener">GL80 KV30</a></td><td>291,500원</td><td>30</td><td>—<small>*</small></td><td>1 / 3</td><td>5.2 / 15</td><td>2.5</td><td>19,467</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264717" target="_blank" rel="noopener">G100 KV10</a></td><td>435,600원</td><td>10</td><td>—<small>*</small></td><td>0.3 / 1</td><td>1.7 / 5</td><td>7.5</td><td>87,271</td><td><small>추정</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15264726" target="_blank" rel="noopener">GL100 KV10</a></td><td>435,600원</td><td>10</td><td>—<small>*</small></td><td>0.3 / 1</td><td>1.7 / 5</td><td>7.5</td><td>87,271</td><td><small>추정</small></td></tr></tbody></table></div></section>
+<section><h2>전체 모델 사진 <small>(KV 낮은 순)</small></h2><div class="grid"><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264717" target="_blank" rel="noopener"><img src="img/15264713.jpg" alt="G100 KV10" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264717" target="_blank" rel="noopener">G100 KV10</a></h3>
+<div class="price">435,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>10</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>0.2A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>101.4 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 0.3 / 순간 1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 1.7 / 순간 5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>7.5초 <small>(무부하 8 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264726" target="_blank" rel="noopener"><img src="img/15264722.jpg" alt="GL100 KV10" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264726" target="_blank" rel="noopener">GL100 KV10</a></h3>
+<div class="price">435,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>10</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>0.2A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>101.4 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 0.3 / 순간 1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 1.7 / 순간 5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>7.5초 <small>(무부하 8 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264713" target="_blank" rel="noopener"><img src="img/15264713.jpg" alt="G60 KV25" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264713" target="_blank" rel="noopener">G60 KV25</a></h3>
+<div class="price">174,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>25</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>1.5A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>16.2 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 0.9 / 순간 2.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 4.4 / 순간 12.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>3초 <small>(무부하 20 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264722" target="_blank" rel="noopener"><img src="img/15264722.jpg" alt="GL60 KV25" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264722" target="_blank" rel="noopener">GL60 KV25</a></h3>
+<div class="price">174,900원 <span class="st bad">품절</span></div>
+<dl><dt>KV</dt><dd>25</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>1.5A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>16.2 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 0.9 / 순간 2.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 4.4 / 순간 12.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>3초 <small>(무부하 20 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745134" target="_blank" rel="noopener"><img src="img/15745133.png" alt="GB54-2 KV26 짐벌모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745134" target="_blank" rel="noopener">GB54-2 KV26 짐벌모터</a></h3>
+<div class="price">127,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>26</dd><dt>크기</dt><dd>Φ60.7×25 mm</dd><dt>무게</dt><dd>156g</dd>
+<dt>최대 전류</dt><dd>1.6A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>15.0 Ω</dd><dt>전압</dt><dd>3~6S</dd>
+<dt>6:1 관절</dt><dd>연속 0.9 / 순간 2.6 N·m</dd><dt>30:1 관절</dt><dd><b>연속 4.5 / 순간 13 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>2.88초 <small>(무부하 20.8 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264715" target="_blank" rel="noopener"><img src="img/15264713.jpg" alt="G80 KV30" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264715" target="_blank" rel="noopener">G80 KV30</a></h3>
+<div class="price">291,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>30</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>2.1A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>11.3 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 1 / 순간 3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 5.2 / 순간 15 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>2.5초 <small>(무부하 24 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264724" target="_blank" rel="noopener"><img src="img/15264722.jpg" alt="GL80 KV30" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264724" target="_blank" rel="noopener">GL80 KV30</a></h3>
+<div class="price">291,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>30</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>2.1A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>11.3 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 1 / 순간 3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 5.2 / 순간 15 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>2.5초 <small>(무부하 24 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745133" target="_blank" rel="noopener"><img src="img/15745133.png" alt="GB54-1 KV33 짐벌모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745133" target="_blank" rel="noopener">GB54-1 KV33 짐벌모터</a></h3>
+<div class="price">118,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>33</dd><dt>크기</dt><dd>Φ60.7 mm <small>(모델명 추정)</small></dd><dt>무게</dt><dd>137g</dd>
+<dt>최대 전류</dt><dd>2.6A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>9.3 Ω <small>(추정)</small></dd><dt>전압</dt><dd>3~6S</dd>
+<dt>6:1 관절</dt><dd>연속 1.2 / 순간 3.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 5.8 / 순간 16.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>2.27초 <small>(무부하 26.4 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=16069023" target="_blank" rel="noopener"><img src="img/16069019.png" alt="MN1123 고중량 산업용 드론 모터 KV53 (24S)" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=16069023" target="_blank" rel="noopener">MN1123 고중량 산업용 드론 모터 KV53 (24S)</a></h3>
+<div class="price">914,100원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>53</dd><dt>크기</dt><dd><small>모델명상 110급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>108A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>2400W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>24S</dd>
+<dt>6:1 관절</dt><dd>연속 16.7 / 순간 47.7 N·m</dd><dt>30:1 관절</dt><dd><b>연속 83.6 / 순간 238.7 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>1.42초 <small>(무부하 42.4 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264714" target="_blank" rel="noopener"><img src="img/15264713.jpg" alt="G60 KV55" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264714" target="_blank" rel="noopener">G60 KV55</a></h3>
+<div class="price">174,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>55</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>7.2A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>3.4 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 1.9 / 순간 5.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 9.6 / 순간 27.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>1.36초 <small>(무부하 44 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264723" target="_blank" rel="noopener"><img src="img/15264722.jpg" alt="GL60 KV55" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264723" target="_blank" rel="noopener">GL60 KV55</a></h3>
+<div class="price">174,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>55</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>7.2A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>3.4 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 1.9 / 순간 5.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 9.6 / 순간 27.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>1.36초 <small>(무부하 44 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264716" target="_blank" rel="noopener"><img src="img/15264713.jpg" alt="G80 KV60" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264716" target="_blank" rel="noopener">G80 KV60</a></h3>
+<div class="price">291,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>60</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>8.5A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>2.8 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 2.1 / 순간 6 N·m</dd><dt>30:1 관절</dt><dd><b>연속 10.5 / 순간 29.9 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>1.25초 <small>(무부하 48 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15264725" target="_blank" rel="noopener"><img src="img/15264722.jpg" alt="GL80 KV60" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15264725" target="_blank" rel="noopener">GL80 KV60</a></h3>
+<div class="price">291,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>60</dd><dt>크기</dt><dd><small>모델명상</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>8.5A <small>(추정)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>2.8 Ω <small>(추정)</small></dd><dt>전압</dt><dd>—</dd>
+<dt>6:1 관절</dt><dd>연속 2.1 / 순간 6 N·m</dd><dt>30:1 관절</dt><dd><b>연속 10.5 / 순간 29.9 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>1.25초 <small>(무부하 48 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745213" target="_blank" rel="noopener"><img src="img/15745213.png" alt="U12 II KV60 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745213" target="_blank" rel="noopener">U12 II KV60 BL Motor 모터</a></h3>
+<div class="price">630,300원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>60</dd><dt>크기</dt><dd><small>모델명상 120급</small></dd><dt>무게</dt><dd>803g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>1.25초 <small>(무부하 48 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745207" target="_blank" rel="noopener"><img src="img/15745207.png" alt="U13 ll 65KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745207" target="_blank" rel="noopener">U13 ll 65KV BL Motor 모터</a></h3>
+<div class="price">646,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>65</dd><dt>크기</dt><dd><small>모델명상 130급</small></dd><dt>무게</dt><dd>990g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>1.15초 <small>(무부하 52 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745241" target="_blank" rel="noopener"><img src="img/15745240.png" alt="MN1015 KV70 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745241" target="_blank" rel="noopener">MN1015 KV70 BL Motor 모터</a></h3>
+<div class="price">612,700원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>70</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>855g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>1.07초 <small>(무부하 56 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745242" target="_blank" rel="noopener"><img src="img/15745240.png" alt="MN1018 KV72 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745242" target="_blank" rel="noopener">MN1018 KV72 BL Motor 모터</a></h3>
+<div class="price">646,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>72</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>1020g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>1.04초 <small>(무부하 57.6 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745217" target="_blank" rel="noopener"><img src="img/15745217.png" alt="U8 Lite 85KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745217" target="_blank" rel="noopener">U8 Lite 85KV BL Motor 모터</a></h3>
+<div class="price">510,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>85</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>243g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.88초 <small>(무부하 68 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745221" target="_blank" rel="noopener"><img src="img/15745221.png" alt="U8 Ⅱ 85KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745221" target="_blank" rel="noopener">U8 Ⅱ 85KV BL Motor 모터</a></h3>
+<div class="price">528,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>85</dd><dt>크기</dt><dd>Φ87.1×29.1 mm</dd><dt>무게</dt><dd>277g</dd>
+<dt>최대 전류</dt><dd>19.1A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>917W</dd><dt>코일 저항</dt><dd>225 mΩ</dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 3.3 / 순간 9.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 16.6 / 순간 47.4 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.88초 <small>(무부하 68 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745277" target="_blank" rel="noopener"><img src="img/15745277.png" alt="Antigravity 1005 BL Motor V2.0 모터 KV90" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745277" target="_blank" rel="noopener">Antigravity 1005 BL Motor V2.0 모터 KV90</a></h3>
+<div class="price">425,700원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>90</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.83초 <small>(무부하 72 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745240" target="_blank" rel="noopener"><img src="img/15745240.png" alt="MN1010 KV90 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745240" target="_blank" rel="noopener">MN1010 KV90 BL Motor 모터</a></h3>
+<div class="price">578,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>90</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>645g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.83초 <small>(무부하 72 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=16069021" target="_blank" rel="noopener"><img src="img/16069019.png" alt="MN1118 고중량 산업용 드론 모터 KV90 (14S)" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=16069021" target="_blank" rel="noopener">MN1118 고중량 산업용 드론 모터 KV90 (14S)</a></h3>
+<div class="price">808,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>90</dd><dt>크기</dt><dd><small>모델명상 110급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>163A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>2281W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>14S</dd>
+<dt>6:1 관절</dt><dd>연속 9.8 / 순간 28.1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 49.2 / 순간 140.6 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.83초 <small>(무부하 72 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745210" target="_blank" rel="noopener"><img src="img/15745217.png" alt="U8 Lite L 95KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745210" target="_blank" rel="noopener">U8 Lite L 95KV BL Motor 모터</a></h3>
+<div class="price">562,100원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>95</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>280g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.79초 <small>(무부하 76 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769743" target="_blank" rel="noopener"><img src="img/15769745.jpg" alt="P80Ⅲ Pin Agricultural UAV 모터 KV100" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769743" target="_blank" rel="noopener">P80Ⅲ Pin Agricultural UAV 모터 KV100</a></h3>
+<div class="price">339,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd>Φ91.6×43 mm</dd><dt>무게</dt><dd>649g</dd>
+<dt>최대 전류</dt><dd>60A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>2700W</dd><dt>코일 저항</dt><dd>48 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.9 / 순간 25.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 44.3 / 순간 126.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769742" target="_blank" rel="noopener"><img src="img/15769745.jpg" alt="P80Ⅲ Without Pin Agricultural UAV 모터 KV100" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769742" target="_blank" rel="noopener">P80Ⅲ Without Pin Agricultural UAV 모터 KV100</a></h3>
+<div class="price">339,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd>Φ91.6×43 mm</dd><dt>무게</dt><dd>649g</dd>
+<dt>최대 전류</dt><dd>60A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>2700W</dd><dt>코일 저항</dt><dd>48 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.9 / 순간 25.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 44.3 / 순간 126.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745278" target="_blank" rel="noopener"><img src="img/15745278.png" alt="Antigravity 8012 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745278" target="_blank" rel="noopener">Antigravity 8012 BL Motor 모터</a></h3>
+<div class="price">459,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>351g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745279" target="_blank" rel="noopener"><img src="img/15745278.png" alt="Antigravity 8014 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745279" target="_blank" rel="noopener">Antigravity 8014 BL Motor 모터</a></h3>
+<div class="price">476,300원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>392g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15604453" target="_blank" rel="noopener"><img src="img/15604453.jpg" alt="M8325s 엔코더 모터 KV100 [M8325s]" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15604453" target="_blank" rel="noopener">M8325s 엔코더 모터 KV100 [M8325s]</a></h3>
+<div class="price">495,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd>Φ92×46.5 mm</dd><dt>무게</dt><dd>840g</dd>
+<dt>최대 전류</dt><dd>60A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>~60V</dd>
+<dt>6:1 관절</dt><dd>연속 8.9 / 순간 25.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 44.3 / 순간 126.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl><p class="note">ODrive 공식 모터. ODrive Pro/S1을 뒤에 바로 붙이면 내장 자석 엔코더 사용 가능. 저항은 페이지에 없음.</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745214" target="_blank" rel="noopener"><img src="img/15745217.png" alt="U8 Lite 100KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745214" target="_blank" rel="noopener">U8 Lite 100KV BL Motor 모터</a></h3>
+<div class="price">510,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>238g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745218" target="_blank" rel="noopener"><img src="img/15745221.png" alt="U8 Ⅱ 100KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745218" target="_blank" rel="noopener">U8 Ⅱ 100KV BL Motor 모터</a></h3>
+<div class="price">528,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd>Φ87.1×29.1 mm</dd><dt>무게</dt><dd>272g</dd>
+<dt>최대 전류</dt><dd>29.3A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>1406W</dd><dt>코일 저항</dt><dd>170 mΩ</dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 4.3 / 순간 12.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 21.6 / 순간 61.8 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745211" target="_blank" rel="noopener"><img src="img/15745221.png" alt="U8II Lite-NET KV100 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745211" target="_blank" rel="noopener">U8II Lite-NET KV100 모터</a></h3>
+<div class="price">528,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>256g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745208" target="_blank" rel="noopener"><img src="img/15745208.png" alt="U10 II BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745208" target="_blank" rel="noopener">U10 II BL Motor 모터</a></h3>
+<div class="price">578,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>100</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>415g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.75초 <small>(무부하 80 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=16069022" target="_blank" rel="noopener"><img src="img/16069019.png" alt="MN1118 고중량 산업용 드론 모터 KV108 (12S)" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=16069022" target="_blank" rel="noopener">MN1118 고중량 산업용 드론 모터 KV108 (12S)</a></h3>
+<div class="price">808,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>108</dd><dt>크기</dt><dd><small>모델명상 110급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>192A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>2230W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.2 / 순간 23.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 41 / 순간 117.2 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.69초 <small>(무부하 86.4 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745209" target="_blank" rel="noopener"><img src="img/15745217.png" alt="U8 Lite L 110KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745209" target="_blank" rel="noopener">U8 Lite L 110KV BL Motor 모터</a></h3>
+<div class="price">562,100원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>110</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>280g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.68초 <small>(무부하 88 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=16069019" target="_blank" rel="noopener"><img src="img/16069019.png" alt="MN1115 고중량 산업용 드론 모터 KV110 (14S)" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=16069019" target="_blank" rel="noopener">MN1115 고중량 산업용 드론 모터 KV110 (14S)</a></h3>
+<div class="price">668,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>110</dd><dt>크기</dt><dd><small>모델명상 110급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>152A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>2800W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>14S</dd>
+<dt>6:1 관절</dt><dd>연속 8.1 / 순간 23 N·m</dd><dt>30:1 관절</dt><dd><b>연속 40.3 / 순간 115 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.68초 <small>(무부하 88 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769787" target="_blank" rel="noopener"><img src="img/15769787.jpg" alt="MN7005 Antigravity Type 6-12S UAV 모터 KV115" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769787" target="_blank" rel="noopener">MN7005 Antigravity Type 6-12S UAV 모터 KV115</a></h3>
+<div class="price">374,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>115</dd><dt>크기</dt><dd>Φ79×21 mm</dd><dt>무게</dt><dd>188g</dd>
+<dt>최대 전류</dt><dd>16.9A <small>(추정)</small></dd><dt>최대 전력</dt><dd>750W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 2.2 / 순간 6.2 N·m</dd><dt>30:1 관절</dt><dd><b>연속 10.8 / 순간 31 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.65초 <small>(무부하 92 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769745" target="_blank" rel="noopener"><img src="img/15769745.jpg" alt="P80Ⅲ Pin Agricultural UAV 모터 KV120" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769745" target="_blank" rel="noopener">P80Ⅲ Pin Agricultural UAV 모터 KV120</a></h3>
+<div class="price">169,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd>Φ91.6×43 mm</dd><dt>무게</dt><dd>649g</dd>
+<dt>최대 전류</dt><dd>70A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>3600W</dd><dt>코일 저항</dt><dd>38.5 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.6 / 순간 21.1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 43.1 / 순간 105.4 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl><p class="note">같은 P80Ⅲ KV120인데 핀 있는 것만 169,400원(다른 3종은 339,900원). 상세 설명 본문은 &quot;핀 없는&quot; 제품 글을 그대로 씀 → 가격 오류일 수 있으니 주문 전 디바이스마트에 확인 필요.</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769744" target="_blank" rel="noopener"><img src="img/15769745.jpg" alt="P80Ⅲ Without Pin Agricultural UAV 모터 KV120" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769744" target="_blank" rel="noopener">P80Ⅲ Without Pin Agricultural UAV 모터 KV120</a></h3>
+<div class="price">339,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd>Φ91.6×43 mm</dd><dt>무게</dt><dd>649g</dd>
+<dt>최대 전류</dt><dd>70A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>3600W</dd><dt>코일 저항</dt><dd>38.5 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.6 / 순간 21.1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 43.1 / 순간 105.4 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745256" target="_blank" rel="noopener"><img src="img/15745256.png" alt="MN801S 120KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745256" target="_blank" rel="noopener">MN801S 120KV BL Motor 모터</a></h3>
+<div class="price">425,700원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd>Φ89×39.4 mm</dd><dt>무게</dt><dd>470g</dd>
+<dt>최대 전류</dt><dd>45A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>2200W</dd><dt>코일 저항</dt><dd>80 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 5.5 / 순간 15.8 N·m</dd><dt>30:1 관절</dt><dd><b>연속 27.7 / 순간 79.1 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745258" target="_blank" rel="noopener"><img src="img/15745256.png" alt="MN805S 120KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745258" target="_blank" rel="noopener">MN805S 120KV BL Motor 모터</a></h3>
+<div class="price">459,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd>Φ89 mm <small>(모델명 추정)</small></dd><dt>무게</dt><dd>620g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745280" target="_blank" rel="noopener"><img src="img/15745278.png" alt="Antigravity 8017 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745280" target="_blank" rel="noopener">Antigravity 8017 BL Motor 모터</a></h3>
+<div class="price">493,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>453g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769737" target="_blank" rel="noopener"><img src="img/15769737.jpg" alt="U11ⅡPower Type UAV 모터 KV120" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769737" target="_blank" rel="noopener">U11ⅡPower Type UAV 모터 KV120</a></h3>
+<div class="price">596,200원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd><small>모델명상 110급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745212" target="_blank" rel="noopener"><img src="img/15745213.png" alt="U12 II KV120 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745212" target="_blank" rel="noopener">U12 II KV120 BL Motor 모터</a></h3>
+<div class="price">630,300원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>120</dd><dt>크기</dt><dd><small>모델명상 120급</small></dd><dt>무게</dt><dd>778g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.62초 <small>(무부하 96 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745206" target="_blank" rel="noopener"><img src="img/15745207.png" alt="U13 ll 130KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745206" target="_blank" rel="noopener">U13 ll 130KV BL Motor 모터</a></h3>
+<div class="price">646,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>130</dd><dt>크기</dt><dd><small>모델명상 130급</small></dd><dt>무게</dt><dd>990g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.58초 <small>(무부하 104 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=16069020" target="_blank" rel="noopener"><img src="img/16069019.png" alt="MN1115 고중량 산업용 드론 모터 KV130 (12S)" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=16069020" target="_blank" rel="noopener">MN1115 고중량 산업용 드론 모터 KV130 (12S)</a></h3>
+<div class="price">668,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>130</dd><dt>크기</dt><dd><small>모델명상 110급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>180A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>2816W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 6.8 / 순간 19.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 34.1 / 순간 97.3 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.58초 <small>(무부하 104 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745239" target="_blank" rel="noopener"><img src="img/15745240.png" alt="MN1010 KV135  BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745239" target="_blank" rel="noopener">MN1010 KV135  BL Motor 모터</a></h3>
+<div class="price">578,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>135</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>645g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.56초 <small>(무부하 108 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769755" target="_blank" rel="noopener"><img src="img/15769755.jpg" alt="MN701-S IP45 Multirotor Fixed Wing UAV 모터 KV135 2PCS/SET" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769755" target="_blank" rel="noopener">MN701-S IP45 Multirotor Fixed Wing UAV 모터 KV135 2PCS/SET</a></h3>
+<div class="price">749,100원 <small>(2개)</small> <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>135</dd><dt>크기</dt><dd>Φ79.2×37.4 mm</dd><dt>무게</dt><dd>350g</dd>
+<dt>최대 전류</dt><dd>42.8A <small>(추정)</small></dd><dt>최대 전력</dt><dd>1900W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 4.7 / 순간 13.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 23.4 / 순간 66.8 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.56초 <small>(무부하 108 rpm)</small></dd></dl><p class="note">2개 1세트 가격.</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745255" target="_blank" rel="noopener"><img src="img/15745255.png" alt="MN705S KV140 BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745255" target="_blank" rel="noopener">MN705S KV140 BL Motor 모터</a></h3>
+<div class="price">408,100원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>140</dd><dt>크기</dt><dd><small>모델명상 70급</small></dd><dt>무게</dt><dd>475g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.54초 <small>(무부하 112 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15604455" target="_blank" rel="noopener"><img src="img/15604455.jpg" alt="D6374 듀얼 샤프트 모터 KV150 [D6374]" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15604455" target="_blank" rel="noopener">D6374 듀얼 샤프트 모터 KV150 [D6374]</a></h3>
+<div class="price">385,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>150</dd><dt>크기</dt><dd>Φ63×74 mm <small>(모델명 추정)</small></dd><dt>무게</dt><dd>890g</dd>
+<dt>최대 전류</dt><dd>70A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>~48V</dd>
+<dt>6:1 관절</dt><dd>연속 5.9 / 순간 16.9 N·m</dd><dt>30:1 관절</dt><dd><b>연속 29.5 / 순간 84.4 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.5초 <small>(무부하 120 rpm)</small></dd></dl><p class="note">ODrive D6374(지름·길이는 모델명 63×74 기준). 뒤쪽 8mm 축에 AMT 엔코더 장착 가능, 온도센서(NTC) 내장.</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745257" target="_blank" rel="noopener"><img src="img/15745256.png" alt="MN801S 150KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745257" target="_blank" rel="noopener">MN801S 150KV BL Motor 모터</a></h3>
+<div class="price">425,700원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>150</dd><dt>크기</dt><dd>Φ89×39.4 mm</dd><dt>무게</dt><dd>480g</dd>
+<dt>최대 전류</dt><dd>60A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>2800W</dd><dt>코일 저항</dt><dd>50 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 5.9 / 순간 16.9 N·m</dd><dt>30:1 관절</dt><dd><b>연속 29.5 / 순간 84.4 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.5초 <small>(무부하 120 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745259" target="_blank" rel="noopener"><img src="img/15745256.png" alt="MN805S 150KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745259" target="_blank" rel="noopener">MN805S 150KV BL Motor 모터</a></h3>
+<div class="price">459,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>150</dd><dt>크기</dt><dd>Φ89 mm <small>(모델명 추정)</small></dd><dt>무게</dt><dd>625g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.5초 <small>(무부하 120 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745215" target="_blank" rel="noopener"><img src="img/15745217.png" alt="U8 Lite 150KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745215" target="_blank" rel="noopener">U8 Lite 150KV BL Motor 모터</a></h3>
+<div class="price">510,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>150</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>239g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.5초 <small>(무부하 120 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745219" target="_blank" rel="noopener"><img src="img/15745221.png" alt="U8 Ⅱ 150KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745219" target="_blank" rel="noopener">U8 Ⅱ 150KV BL Motor 모터</a></h3>
+<div class="price">528,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>150</dd><dt>크기</dt><dd>Φ87.1×29.1 mm</dd><dt>무게</dt><dd>273g</dd>
+<dt>최대 전류</dt><dd>29.7A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd>85 mΩ</dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 2.9 / 순간 8.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 14.6 / 순간 41.8 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.5초 <small>(무부하 120 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745202" target="_blank" rel="noopener"><img src="img/15745201.png" alt="VL1035 KV150 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745202" target="_blank" rel="noopener">VL1035 KV150 모터</a></h3>
+<div class="price">816,200원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>150</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>1205g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.5초 <small>(무부하 120 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769785" target="_blank" rel="noopener"><img src="img/15769785.jpg" alt="MN6007 Antigravity Type 6-12S UAV 모터 KV160" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769785" target="_blank" rel="noopener">MN6007 Antigravity Type 6-12S UAV 모터 KV160</a></h3>
+<div class="price">203,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>160</dd><dt>크기</dt><dd>Φ67×30.1 mm</dd><dt>무게</dt><dd>180g</dd>
+<dt>최대 전류</dt><dd>18A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>864W</dd><dt>코일 저항</dt><dd>227 mΩ</dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 1.7 / 순간 4.7 N·m</dd><dt>30:1 관절</dt><dd><b>연속 8.3 / 순간 23.7 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.47초 <small>(무부하 128 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745281" target="_blank" rel="noopener"><img src="img/15745281.png" alt="Antigravity 6007 ll 160KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745281" target="_blank" rel="noopener">Antigravity 6007 ll 160KV BL Motor 모터</a></h3>
+<div class="price">221,100원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>160</dd><dt>크기</dt><dd><small>MN6007과 같은 60급</small></dd><dt>무게</dt><dd>155g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.47초 <small>(무부하 128 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745320" target="_blank" rel="noopener"><img src="img/15745316.png" alt="AT7224 BL MOTOR 160KV 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745320" target="_blank" rel="noopener">AT7224 BL MOTOR 160KV 모터</a></h3>
+<div class="price">389,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>160</dd><dt>크기</dt><dd>Φ81.4×66.9 mm</dd><dt>무게</dt><dd>780g</dd>
+<dt>최대 전류</dt><dd>105A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>4800W</dd><dt>코일 저항</dt><dd>24 mΩ</dd><dt>전압</dt><dd>10~12S</dd>
+<dt>6:1 관절</dt><dd>연속 8.8 / 순간 15.8 N·m</dd><dt>30:1 관절</dt><dd><b>연속 43.9 / 순간 79.1 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.47초 <small>(무부하 128 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745191" target="_blank" rel="noopener"><img src="img/15745191.png" alt="V10 KV160 Vtol BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745191" target="_blank" rel="noopener">V10 KV160 Vtol BL Motor 모터</a></h3>
+<div class="price">630,300원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>160</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>865g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.47초 <small>(무부하 128 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769881" target="_blank" rel="noopener"><img src="img/15769879.jpg" alt="AT8025 70CC VTOL UAV Fixed Wing Aircraft Long Shaft 모터 KV160" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769881" target="_blank" rel="noopener">AT8025 70CC VTOL UAV Fixed Wing Aircraft Long Shaft 모터 KV160</a></h3>
+<div class="price">679,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>160</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>985g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.47초 <small>(무부하 128 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745323" target="_blank" rel="noopener"><img src="img/15769879.jpg" alt="AT8030 85CC 160KV Long Shaft Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745323" target="_blank" rel="noopener">AT8030 85CC 160KV Long Shaft Motor 모터</a></h3>
+<div class="price">798,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>160</dd><dt>크기</dt><dd>Φ90×80.8 mm</dd><dt>무게</dt><dd>1110g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.47초 <small>(무부하 128 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769782" target="_blank" rel="noopener"><img src="img/15769782.jpg" alt="MN5008 Antigravity Type 6-12S UAV 모터 KV170" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769782" target="_blank" rel="noopener">MN5008 Antigravity Type 6-12S UAV 모터 KV170</a></h3>
+<div class="price">152,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd>Φ55.6×32 mm</dd><dt>무게</dt><dd>128g</dd>
+<dt>최대 전류</dt><dd>16.2A <small>(추정)</small></dd><dt>최대 전력</dt><dd>720W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd>연속 1.4 / 순간 4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 7 / 순간 20.1 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769739" target="_blank" rel="noopener"><img src="img/15769739.jpg" alt="P60 Pin Agricultural UAV 모터 KV170" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769739" target="_blank" rel="noopener">P60 Pin Agricultural UAV 모터 KV170</a></h3>
+<div class="price">183,700원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd>Φ69×37 mm</dd><dt>무게</dt><dd>375g</dd>
+<dt>최대 전류</dt><dd>38A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>1800W</dd><dt>코일 저항</dt><dd>80 mΩ</dd><dt>전압</dt><dd>6~14S</dd>
+<dt>6:1 관절</dt><dd>연속 3.3 / 순간 9.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 16.5 / 순간 47.1 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl><p class="note">38A는 180초 연속 최대 전류(피크 아님).</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769738" target="_blank" rel="noopener"><img src="img/15769739.jpg" alt="P60 Without Pin P Agricultural UAV 모터 KV170" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769738" target="_blank" rel="noopener">P60 Without Pin P Agricultural UAV 모터 KV170</a></h3>
+<div class="price">183,700원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd>Φ69×37 mm</dd><dt>무게</dt><dd>375g</dd>
+<dt>최대 전류</dt><dd>38A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>1800W</dd><dt>코일 저항</dt><dd>80 mΩ</dd><dt>전압</dt><dd>6~14S</dd>
+<dt>6:1 관절</dt><dd>연속 3.3 / 순간 9.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 16.5 / 순간 47.1 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl><p class="note">38A는 180초 연속 최대 전류(피크 아님).</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769751" target="_blank" rel="noopener"><img src="img/15769751.jpg" alt="MN601-S IP45 Multirotor Fixed Wing UAV KV170 2PCS/SET" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769751" target="_blank" rel="noopener">MN601-S IP45 Multirotor Fixed Wing UAV KV170 2PCS/SET</a></h3>
+<div class="price">442,200원 <small>(2개)</small> <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd>Φ68.8×34.9 mm</dd><dt>무게</dt><dd>250g</dd>
+<dt>최대 전류</dt><dd>33.8A <small>(추정)</small></dd><dt>최대 전력</dt><dd>1500W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 2.9 / 순간 8.4 N·m</dd><dt>30:1 관절</dt><dd><b>연속 14.7 / 순간 41.9 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl><p class="note">2개 1세트 가격.</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745197" target="_blank" rel="noopener"><img src="img/15745197.png" alt="VL8015 KV170 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745197" target="_blank" rel="noopener">VL8015 KV170 모터</a></h3>
+<div class="price">457,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>610g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745260" target="_blank" rel="noopener"><img src="img/15745256.png" alt="MN805S 170KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745260" target="_blank" rel="noopener">MN805S 170KV BL Motor 모터</a></h3>
+<div class="price">459,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd>Φ89 mm <small>(모델명 추정)</small></dd><dt>무게</dt><dd>625g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>6~12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769753" target="_blank" rel="noopener"><img src="img/15769751.jpg" alt="MN605-S IP45 Multirotor Fixed Wing UAV 모터 KV170 2PCS/SET" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769753" target="_blank" rel="noopener">MN605-S IP45 Multirotor Fixed Wing UAV 모터 KV170 2PCS/SET</a></h3>
+<div class="price">476,300원 <small>(2개)</small> <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd>Φ68.8×34.9 mm</dd><dt>무게</dt><dd>350g</dd>
+<dt>최대 전류</dt><dd>38.3A <small>(추정)</small></dd><dt>최대 전력</dt><dd>1700W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 3.3 / 순간 9.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 16.6 / 순간 47.5 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl><p class="note">2개 1세트 가격.</p></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745190" target="_blank" rel="noopener"><img src="img/15745190.png" alt="V804 KV170 Vtol BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745190" target="_blank" rel="noopener">V804 KV170 Vtol BL Motor 모터</a></h3>
+<div class="price">493,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>560g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745188" target="_blank" rel="noopener"><img src="img/15745190.png" alt="V807 KV170 Vtol BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745188" target="_blank" rel="noopener">V807 KV170 Vtol BL Motor 모터</a></h3>
+<div class="price">510,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>650g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745199" target="_blank" rel="noopener"><img src="img/15745197.png" alt="VL8020 KV170 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745199" target="_blank" rel="noopener">VL8020 KV170 모터</a></h3>
+<div class="price">559,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>735g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745200" target="_blank" rel="noopener"><img src="img/15745197.png" alt="VL8022 KV170 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745200" target="_blank" rel="noopener">VL8022 KV170 모터</a></h3>
+<div class="price">577,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>785g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745192" target="_blank" rel="noopener"><img src="img/15745191.png" alt="V10L KV170 Vtol BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745192" target="_blank" rel="noopener">V10L KV170 Vtol BL Motor 모터</a></h3>
+<div class="price">679,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>170</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.44초 <small>(무부하 136 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745194" target="_blank" rel="noopener"><img src="img/15745189.png" alt="VL6011 KV180 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745194" target="_blank" rel="noopener">VL6011 KV180 모터</a></h3>
+<div class="price">236,500원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>180</dd><dt>크기</dt><dd><small>모델명상 60급</small></dd><dt>무게</dt><dd>300g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.42초 <small>(무부하 144 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745189" target="_blank" rel="noopener"><img src="img/15745189.png" alt="V602 KV180 Vtol BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745189" target="_blank" rel="noopener">V602 KV180 Vtol BL Motor 모터</a></h3>
+<div class="price">237,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>180</dd><dt>크기</dt><dd>Φ68.8×36.9 mm</dd><dt>무게</dt><dd>300g</dd>
+<dt>최대 전류</dt><dd>45A <small>(사양 이미지)</small></dd><dt>최대 전력</dt><dd>2000W</dd><dt>코일 저항</dt><dd>88 mΩ</dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 3.7 / 순간 10.5 N·m</dd><dt>30:1 관절</dt><dd><b>연속 18.5 / 순간 52.7 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.42초 <small>(무부하 144 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745198" target="_blank" rel="noopener"><img src="img/15745197.png" alt="VL8018 KV180 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745198" target="_blank" rel="noopener">VL8018 KV180 모터</a></h3>
+<div class="price">509,300원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>180</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>655g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.42초 <small>(무부하 144 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769879" target="_blank" rel="noopener"><img src="img/15769879.jpg" alt="AT8020 55CC VTOL UAV Fixed Wing Aircraft Long Shaft 모터 KV180" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769879" target="_blank" rel="noopener">AT8020 55CC VTOL UAV Fixed Wing Aircraft Long Shaft 모터 KV180</a></h3>
+<div class="price">525,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>180</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>870g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.42초 <small>(무부하 144 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769888" target="_blank" rel="noopener"><img src="img/15745201.png" alt="VL1032 드론 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769888" target="_blank" rel="noopener">VL1032 드론 모터</a></h3>
+<div class="price">748,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>180</dd><dt>크기</dt><dd>Φ109.6×56 mm</dd><dt>무게</dt><dd>—</dd>
+<dt>최대 전류</dt><dd>78.8A <small>(추정)</small></dd><dt>최대 전력</dt><dd>3500W</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd>연속 4.9 / 순간 14.1 N·m</dd><dt>30:1 관절</dt><dd><b>연속 24.6 / 순간 70.3 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.42초 <small>(무부하 144 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745196" target="_blank" rel="noopener"><img src="img/15745196.png" alt="VL7015 KV190 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745196" target="_blank" rel="noopener">VL7015 KV190 모터</a></h3>
+<div class="price">389,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd><small>모델명상 70급</small></dd><dt>무게</dt><dd>540g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745321" target="_blank" rel="noopener"><img src="img/15745316.png" alt="AT7224 BL MOTOR 190KV 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745321" target="_blank" rel="noopener">AT7224 BL MOTOR 190KV 모터</a></h3>
+<div class="price">389,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd>Φ81.4×66.9 mm</dd><dt>무게</dt><dd>780g</dd>
+<dt>최대 전류</dt><dd>135A <small>(상품 설명)</small></dd><dt>최대 전력</dt><dd>6000W</dd><dt>코일 저항</dt><dd>16 mΩ</dd><dt>전압</dt><dd>10~12S</dd>
+<dt>6:1 관절</dt><dd>연속 9.1 / 순간 13.3 N·m</dd><dt>30:1 관절</dt><dd><b>연속 45.3 / 순간 66.6 N·m</b></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745216" target="_blank" rel="noopener"><img src="img/15745217.png" alt="U8 Lite 190KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745216" target="_blank" rel="noopener">U8 Lite 190KV BL Motor 모터</a></h3>
+<div class="price">510,400원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd><small>U8급 약 87</small></dd><dt>무게</dt><dd>243g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745220" target="_blank" rel="noopener"><img src="img/15745221.png" alt="U8 Ⅱ 190KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745220" target="_blank" rel="noopener">U8 Ⅱ 190KV BL Motor 모터</a></h3>
+<div class="price">528,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd>Φ87.1×29.1 mm</dd><dt>무게</dt><dd>277g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15769882" target="_blank" rel="noopener"><img src="img/15769879.jpg" alt="AT8025 70CC VTOL UAV Fixed Wing Aircraft Long Shaft 모터 KV190" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15769882" target="_blank" rel="noopener">AT8025 70CC VTOL UAV Fixed Wing Aircraft Long Shaft 모터 KV190</a></h3>
+<div class="price">679,800원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd><small>모델명상 80급</small></dd><dt>무게</dt><dd>990g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745201" target="_blank" rel="noopener"><img src="img/15745201.png" alt="VL1028 KV190 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745201" target="_blank" rel="noopener">VL1028 KV190 모터</a></h3>
+<div class="price">696,300원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd><small>모델명상 100급</small></dd><dt>무게</dt><dd>940g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745324" target="_blank" rel="noopener"><img src="img/15769879.jpg" alt="AT8030 85CC 190KV Long Shaft Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745324" target="_blank" rel="noopener">AT8030 85CC 190KV Long Shaft Motor 모터</a></h3>
+<div class="price">798,600원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>190</dd><dt>크기</dt><dd>Φ90×80.8 mm</dd><dt>무게</dt><dd>1115g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.39초 <small>(무부하 152 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745314" target="_blank" rel="noopener"><img src="img/15745314.png" alt="AT5230-A 25-30CC 200KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745314" target="_blank" rel="noopener">AT5230-A 25-30CC 200KV BL Motor 모터</a></h3>
+<div class="price">253,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>200</dd><dt>크기</dt><dd><small>모델명상 52급</small></dd><dt>무게</dt><dd>610g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.38초 <small>(무부하 160 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745315" target="_blank" rel="noopener"><img src="img/15745314.png" alt="AT5230-B 25-30CC 200KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745315" target="_blank" rel="noopener">AT5230-B 25-30CC 200KV BL Motor 모터</a></h3>
+<div class="price">253,000원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>200</dd><dt>크기</dt><dd><small>모델명상 52급</small></dd><dt>무게</dt><dd>610g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.38초 <small>(무부하 160 rpm)</small></dd></dl></div></article><article class="card"><a href="https://www.devicemart.co.kr/goods/view?no=15745316" target="_blank" rel="noopener"><img src="img/15745316.png" alt="AT7215 200KV BL Motor 모터" loading="lazy"></a>
+<div class="cb"><h3><a href="https://www.devicemart.co.kr/goods/view?no=15745316" target="_blank" rel="noopener">AT7215 200KV BL Motor 모터</a></h3>
+<div class="price">372,900원 <span class="st ok">주문 가능</span></div>
+<dl><dt>KV</dt><dd>200</dd><dt>크기</dt><dd><small>모델명상 72급</small></dd><dt>무게</dt><dd>550g</dd>
+<dt>최대 전류</dt><dd><small>미확인</small></dd><dt>최대 전력</dt><dd>—</dd><dt>코일 저항</dt><dd><small>미확인</small></dd><dt>전압</dt><dd>12S</dd>
+<dt>6:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 관절</dt><dd><small>전류 사양 미확인</small></dd><dt>30:1 한 바퀴</dt><dd>0.38초 <small>(무부하 160 rpm)</small></dd></dl></div></article></div></section>
+<section><h2>100만원 넘는 대형 (사진 없이 목록만)</h2><div class="tw"><table><thead><tr><th>모델</th><th>가격</th><th>KV</th><th>요약</th></tr></thead><tbody><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745205" target="_blank" rel="noopener">U15XXL KV29 BL Motor 모터</a></td><td>3,407,800원</td><td>29</td><td class=l><small>U Type / KV29 / 무게 : 5130g / 최대추력 : 98kg / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745204" target="_blank" rel="noopener">U15XL KV38 BL Motor 모터</a></td><td>2,896,300원</td><td>38</td><td class=l><small>U Type / KV38 / 무게 : 4408g / 최대추력 : 78kg / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069029" target="_blank" rel="noopener">MN1330 고중량 산업용 드론 모터 KV40 (24S)</a></td><td>1,934,900원</td><td>40</td><td class=l><small>최고하중 소방·특수목적용 드론 모터 / KV: 40 / 최대 출력(180s): 3400W / 정격 전압(Lipo): 24S / 최대 전류: 177A / 최대 추력: 75.0kg</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745203" target="_blank" rel="noopener">U15L KV43 BL Motor 모터</a></td><td>1,873,300원</td><td>43</td><td class=l><small>U Type / KV43 / 무게 : 3600g / 최대추력 : 63kg / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069024" target="_blank" rel="noopener">MN1130 고중량 산업용 드론 모터 KV45 (24S)</a></td><td>1,230,900원</td><td>45</td><td class=l><small>소방·구조 및 화물 수송용 드론 모터 / KV: 45 / 최대 출력(180s): 3218W / 정격 전압(Lipo): 24S / 최대 전류: 132A / 최대 추력: 57.3kg</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069028" target="_blank" rel="noopener">MN1325 고중량 산업용 드론 모터 KV47 (24S)</a></td><td>1,899,700원</td><td>47</td><td class=l><small>초고중량 화물 수송용 드론 모터 / KV: 47 / 최대 출력(180s): 3400W / 정격 전압(Lipo): 24S / 최대 전류: 170A / 최대 추력: 68.0kg</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069027" target="_blank" rel="noopener">MN1320 고중량 산업용 드론 모터 KV49 (24S)</a></td><td>1,635,700원</td><td>49</td><td class=l><small>고중량 화물 수송 전용 드론 모터 / KV: 49 / 최대 출력(180s): 2900W / 정격 전압(Lipo): 24S / 최대 전류: 150A / 최대 추력: 58.0kg</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069025" target="_blank" rel="noopener">MN1130 고중량 산업용 드론 모터 KV53 (24S)</a></td><td>1,230,900원</td><td>53</td><td class=l><small>소방·구조 및 화물 수송용 드론 모터 / KV: 53 / 최대 출력(180s): 2926W / 정격 전압(Lipo): 24S / 최대 전류: 128A / 최대 추력: 52.0kg</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769887" target="_blank" rel="noopener">V13L KV65 24S Brushless Big Vtol 드론 모터</a></td><td>1,464,100원</td><td>65</td><td class=l><small>V Type / KV65 / 모터 크기 φ144.2*78.1mm / 모터 무게(케이블 포함) 1680g / 최대 연속 전력 6000W / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745223" target="_blank" rel="noopener">U15 ll 80KV BL Motor 모터</a></td><td>1,175,900원</td><td>80</td><td class=l><small>U Type / KV80 / 최대추력 : 36kg / IP33 / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769883" target="_blank" rel="noopener">AT1030 110CC 드론 모터</a></td><td>1,020,800원</td><td>90</td><td class=l><small>A Type / KV90 / 모터 치수 Φ110.6*99.8mm / 최대 추력 28kg / 최대 연속 전력 4000W / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769884" target="_blank" rel="noopener">AT1040 130CC 드론 모터</a></td><td>1,071,400원</td><td>90</td><td class=l><small>A Type / KV90 / 모터 치수 Φ110.6*109.8mm / 최대 추력 32kg / 최대 연속 전력 6000W / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15769885" target="_blank" rel="noopener">AT1050 150CC 드론 모터</a></td><td>1,157,200원</td><td>90</td><td class=l><small>A Type / KV90 / 모터 치수 Φ110.6*119.8mm / 최대 추력 36kg / 최대 연속 전력 8000W / 모터 단품</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=16069026" target="_blank" rel="noopener">MN1315 고중량 산업용 드론 모터 KV100 (14S)</a></td><td>1,406,900원</td><td>100</td><td class=l><small>농업 방제 및 화물 수송용 드론 모터 / KV: 100 / 최대 출력(180s): 3300W / 정격 전압(Lipo): 14S / 최대 전류: 248A / 최대 추력: 50.0kg</small></td></tr><tr><td class=l><a href="https://www.devicemart.co.kr/goods/view?no=15745222" target="_blank" rel="noopener">U15 ll 100KV BL Motor 모터</a></td><td>1,175,900원</td><td>100</td><td class=l><small>U Type / KV100 / 최대추력 : 36kg / IP33 / 모터 단품</small></td></tr></tbody></table></div>
+<p class="note">1~5kg짜리 대형 드론 모터라 다리 관절용으로는 너무 크고 비쌉니다.</p></section>
+<section><h2>계산 방법·한계</h2><ul>
+<li>알시뱅크 조사와 같은 방식: Kt = 8.27/KV, 연속 전류 = 최대 전류의 35%(저항을 알면 동손 1.5·I²·R ≤ 40W로도 제한), 순간 상한 60A(드라이버), 효율 0.85, 전원 24V.</li>
+<li>저항을 모르고 최대 전류가 60A를 넘는 모델(MN11xx, D6374 등)은 연속 전류를 60A의 35%(21A)로 잡았습니다.</li>
+<li>최대 전류가 페이지에 없는 모델은 "최대 출력 ÷ (최대 셀 수 × 3.7V)"로 추정했습니다(표의 "추정"). 출력도 없으면 계산하지 않았습니다.</li>
+<li>짐벌 모터는 24V ÷ 코일 저항을 최대 전류로 봤습니다. GB54-2(KV26, 15Ω)만 실제 사양이고 나머지 짐벌 저항은 R∝1/KV²로 추정한 값이라 크게 틀릴 수 있습니다.</li>
+<li>재고: 디바이스마트 검색 API의 재고 값이 대부분 100(상한값으로 보임)이라 실제 수량은 알 수 없습니다. 0인 것만 "품절"로 표시했습니다. P80Ⅲ 상세페이지에는 "평균 준비기간 1주일"로 나옵니다.</li>
+<li>사양 이미지를 직접 읽은 모델: P80Ⅲ(100/120KV), P60 170KV, MN6007 160KV, MN801S(120/150KV), U8Ⅱ(85/100/150KV), V602 180KV, GB54-2. AT7224는 본문 표, M8325s·D6374·MN11xx는 상품 요약에서 가져왔습니다. 나머지는 요청 수 제한(150회) 때문에 상세 사양을 열지 않았습니다.</li>
+<li>DUALSKY XM7015GB-SS 짐벌 모터(140,800원)는 KV가 안 적혀 있어 목록에서 뺐습니다. iPower·SunnySky는 디바이스마트 검색에 저KV 대형 모터가 없었습니다. CubeMars RI/RO/R(프레임리스·바퀴용)과 AK·AKE(감속기 일체형)는 이번 대상(드론/짐벌 아웃러너)이 아니라 제외했습니다.</li>
+</ul></section>
+</main></body></html>
