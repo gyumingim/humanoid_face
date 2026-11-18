@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 팔 초안</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:rgba(255,255,255,.94); --text:#1c2128; --muted:#5b6470; --line:#d5d9df;
+  --accent:#d0642c; --ok:#1d8a4e; --bad:#c0392b; --warn:#b7791f; --scene:#aeb6bf; --floor:#9aa2ab;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181c; --panel:rgba(28,32,38,.94); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+    --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181c; --panel:rgba(28,32,38,.94); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+  --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{position:fixed;top:8px;right:8px;bottom:8px;width:350px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:5}
+#panel h1{font-size:15px;margin:0 0 4px}
+.note{color:var(--muted);font-size:12px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:86px 1fr 44px;gap:6px;align-items:center;margin:3px 0}
+.row input[type=range]{width:100%}
+.row output{text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+button{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:2px 3px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+#info{position:fixed;left:8px;top:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;max-width:330px}
+#info b{color:var(--accent)}
+#chk{position:fixed;left:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;font-size:12px;max-width:360px}
+.lbl{position:fixed;z-index:3;font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-120%)}
+label.ck{display:flex;gap:6px;align-items:center;margin:2px 0}
+@media (max-width:720px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:46vh;border-radius:10px 10px 0 0}
+  #info{max-width:calc(100% - 16px);font-size:12px}
+  #chk{display:none}
+}
+body.nopanel #panel{display:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"><b>초안</b> — 치수·부품은 추정. 왼팔 (손+아래팔+팔꿈치+위팔+어깨). 단위 mm.<br><span class="note" id="modeTxt"></span></div>
+<div id="chk"></div>
+<div id="panel">
+  <h1>로봇 팔 초안</h1>
+  <div class="note">손가락: MCP 1개 입력 + 4절 링크로 PIP·DIP 연동. 서보는 아래팔 안, 케이블(풀-풀, PTFE 시스)로 손목 통과.</div>
+  <details open><summary>보기</summary>
+    <div class="btns" id="modeBtns"></div>
+    <div class="btns" id="viewBtns"></div>
+    <label class="ck"><input type="checkbox" id="ckLabels"> 라벨</label>
+    <label class="ck"><input type="checkbox" id="ckTheme"> 어두운 테마 강제</label>
+  </details>
+  <details open><summary>프리셋</summary>
+    <div class="note">손</div><div class="btns" id="handPre"></div>
+    <div class="note">팔</div><div class="btns" id="armPre"></div>
+  </details>
+  <details open><summary>구동기 슬라이더 (°)</summary><div id="sliders"></div>
+    <label class="ck"><input type="checkbox" id="ckComp" checked> 손목 결합 보정 (서보가 반대로 돌려 상쇄)</label>
+    <label class="ck"><input type="checkbox" id="ckSpring" checked> 어깨 중력보상 스프링</label>
+    <label class="ck"><input type="checkbox" id="ckLoad" checked> 손에 1 kg 물체</label>
+  </details>
+  <details open><summary>케이블 이동량 · 손목 결합</summary><div id="cableTbl"></div><div id="sweepTbl"></div></details>
+  <details open><summary>관절 토크 (필요 vs 구동기)</summary><div id="torqueTbl"></div></details>
+  <details><summary>점검 값</summary><div id="checks"></div></details>
+  <details><summary>부품 · 가정</summary><div id="parts" class="note"></div></details>
+</div>
+<script>
+'use strict';
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+// ---------------- renderer / scene ----------------
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.68;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,5,8000);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;
+let envOn=false;
+if(THREE.RoomEnvironment){
+  const pm=new THREE.PMREMGenerator(renderer);
+  scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;envOn=true;
+}
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function applyTheme(){scene.background=new THREE.Color(cssVar('--scene'));floorMat.color.set(cssVar('--floor'));}
+
+scene.add(new THREE.HemisphereLight(0xf4f6ff,0x3a3530,0.2));
+const key=new THREE.DirectionalLight(0xfff1e0,1.25);
+key.position.set(900,900,-700);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-650,right:650,top:650,bottom:-650,near:100,far:4000});
+key.shadow.bias=-0.0004;key.shadow.normalBias=0.6;
+scene.add(key);scene.add(key.target);
+const fill=new THREE.DirectionalLight(0xdde8ff,0.35);fill.position.set(-800,300,900);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,0.7);rim.position.set(-600,700,-1200);scene.add(rim);
+const floorMat=new THREE.MeshStandardMaterial({color:0xd9dde2,roughness:0.95});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),floorMat);
+floor.rotation.x=-Math.PI/2;floor.position.y=-860;floor.receiveShadow=true;scene.add(floor);
+
+// ---------------- materials ----------------
+const M={
+  pla:new THREE.MeshPhysicalMaterial({color:0xe9e4d8,roughness:0.5,clearcoat:0.15,clearcoatRoughness:0.6}),
+  plaGrey:new THREE.MeshPhysicalMaterial({color:0x8d939b,roughness:0.55,clearcoat:0.1}),
+  link:new THREE.MeshPhysicalMaterial({color:0xe0702f,roughness:0.45,clearcoat:0.2}),
+  metal:new THREE.MeshStandardMaterial({color:0xc9ced6,metalness:1,roughness:0.25}),
+  dark:new THREE.MeshStandardMaterial({color:0x2c2f34,metalness:0.55,roughness:0.4}),
+  servoBlue:new THREE.MeshPhysicalMaterial({color:0x2453a6,roughness:0.35,clearcoat:0.4}),
+  servoBlack:new THREE.MeshPhysicalMaterial({color:0x1e2023,roughness:0.45,clearcoat:0.3}),
+  ptfe:new THREE.MeshPhysicalMaterial({color:0xf4f6f7,roughness:0.3,transparent:true,opacity:0.5,depthWrite:false}),
+  flexor:new THREE.MeshStandardMaterial({color:0xd8402f,roughness:0.5}),
+  extensor:new THREE.MeshStandardMaterial({color:0x2f6fd8,roughness:0.5}),
+  belt:new THREE.MeshStandardMaterial({color:0x222222,roughness:0.8}),
+  spring:new THREE.MeshStandardMaterial({color:0xb8bcc4,metalness:0.9,roughness:0.3}),
+  skin:new THREE.MeshPhysicalMaterial({color:0xc27a5c,roughness:0.6,clearcoat:0.05,clearcoatRoughness:0.7,envMapIntensity:0.35}),
+  nail:new THREE.MeshPhysicalMaterial({color:0xd9a596,roughness:0.25,clearcoat:0.7,envMapIntensity:0.6}),
+  cup:new THREE.MeshPhysicalMaterial({color:0x5f9fc8,roughness:0.15,clearcoat:0.8,transparent:true,opacity:0.6,depthWrite:false,side:THREE.DoubleSide}),
+};
+M.skin.side=THREE.FrontSide;
+const skinMats=[M.skin,M.nail];
+
+// ---------------- geometry helpers ----------------
+const skinMeshes=[], mechMeshes=[];
+function mesh(geo,mat,parent,pos,isSkin){
+  const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;
+  if(pos)m.position.copy(pos);
+  (isSkin?skinMeshes:mechMeshes).push(m);
+  if(parent)parent.add(m);return m;
+}
+function box(w,h,d,mat,parent,pos){return mesh(new THREE.BoxGeometry(w,h,d),mat,parent,pos);}
+// cylinder with axis along given axis ('x','y','z')
+function cyl(r,h,mat,parent,pos,axis,seg,r2){
+  const g=new THREE.CylinderGeometry(r2===undefined?r:r2,r,h,seg||32);
+  if(axis==='x')g.rotateZ(-Math.PI/2);else if(axis==='z')g.rotateX(Math.PI/2);
+  return mesh(g,mat,parent,pos);
+}
+function cylBetween(p,q,r,mat,parent,r2){
+  const d=new THREE.Vector3().subVectors(q,p),L=d.length();
+  const g=new THREE.CylinderGeometry(r2===undefined?r:r2,r,L,20);
+  const m=mesh(g,mat,parent);
+  m.position.copy(p).addScaledVector(d,0.5);
+  m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+  m.userData.cylR=Math.max(r,r2===undefined?r:r2);m.userData.cylL=L;
+  return m;
+}
+function setBetween(m,p,q){
+  const d=new THREE.Vector3().subVectors(q,p),L=d.length();
+  m.position.copy(p).addScaledVector(d,0.5);
+  m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());
+  m.scale.set(1,L/m.userData.baseL,1);
+}
+// capsule-like bone along +X from 0..len, radius r0 -> r1, optional waist (bone look)
+function capsuleGeo(len,r0,r1,waist,segs){
+  const pts=[];const n=10;
+  for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;pts.push(new THREE.Vector2(r0*Math.sin(a),-r0*Math.cos(a)));}
+  const m=14;
+  for(let i=1;i<m;i++){const t=i/m;const r=lerp(r0,r1,t)*(1-(waist||0)*Math.sin(Math.PI*t));pts.push(new THREE.Vector2(r,t*len));}
+  for(let i=n;i>=0;i--){const a=i/n*Math.PI/2;pts.push(new THREE.Vector2(r1*Math.sin(a),len+r1*Math.cos(a)));}
+  const g=new THREE.LatheGeometry(pts,segs||28);
+  g.rotateZ(-Math.PI/2);return g;
+}
+// loft along local X: keys [{x,a(z half),b(y half),zc,yc}], superellipse exponent n
+function envAt(keys,x){
+  const nk=k=>({x,a:k.a,b:k.b,zc:k.zc||0,yc:k.yc||0});
+  if(x<=keys[0].x)return nk(keys[0]);
+  for(let i=0;i<keys.length-1;i++){const k0=keys[i],k1=keys[i+1];
+    if(x<=k1.x){let t=(x-k0.x)/(k1.x-k0.x);t=t*t*(3-2*t);
+      return {x,a:lerp(k0.a,k1.a,t),b:lerp(k0.b,k1.b,t),zc:lerp(k0.zc||0,k1.zc||0,t),yc:lerp(k0.yc||0,k1.yc||0,t)};}}
+  return nk(keys[keys.length-1]);
+}
+function loftGeo(keys,n,step,nr){
+  nr=nr||56;const xs=[];const x0=keys[0].x,x1=keys[keys.length-1].x;
+  const ns=Math.ceil((x1-x0)/step);
+  for(let i=0;i<=ns;i++)xs.push(x0+(x1-x0)*i/ns);
+  const pos=[],idx=[];
+  xs.forEach(x=>{const e=envAt(keys,x);
+    for(let j=0;j<nr;j++){const th=j/nr*Math.PI*2;const c=Math.cos(th),s=Math.sin(th);
+      const z=e.zc+e.a*Math.sign(c)*Math.pow(Math.abs(c),2/n);
+      const y=e.yc+e.b*Math.sign(s)*Math.pow(Math.abs(s),2/n);
+      pos.push(x,y,z);}});
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<nr;j++){
+    const a=i*nr+j,b=i*nr+(j+1)%nr,c=(i+1)*nr+j,d=(i+1)*nr+(j+1)%nr;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  return g;
+}
+function insideEnv(keys,n,p,inset){
+  const e=envAt(keys,p.x);const a=e.a-inset,b=e.b-inset;
+  if(p.x<keys[0].x||p.x>keys[keys.length-1].x||a<=0||b<=0)return false;
+  return Math.pow(Math.abs(p.z-e.zc)/a,n)+Math.pow(Math.abs(p.y-e.yc)/b,n)<=1;
+}
+const gauss2=(x,z,cx,cz,sx,sz)=>Math.exp(-(((x-cx)/sx)**2)-(((z-cz)/sz)**2));
+function palmGeo(){
+  const g=new THREE.SphereGeometry(1,72,56);const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i),w=p.getZ(i);
+    const sx=Math.sign(u)*Math.pow(Math.abs(u),0.5),sz=Math.sign(w)*Math.pow(Math.abs(w),0.55),sy=Math.sign(v)*Math.pow(Math.abs(v),0.8);
+    let Z=sz*41.5+1;
+    const xmax=101-0.011*(Z-9)*(Z-9);
+    let X=sx>0? 48+sx*(xmax+(sy<0?9*Math.min(1,-sy*1.6):0)-48) : 48+sx*50;
+    const nar=0.72+0.28*THREE.MathUtils.smoothstep(X,-2,38);
+    Z=Z*nar+(1-nar)*4;
+    let Y= sy>0? sy*12.5 : sy*14.5;
+    Y-=0.0028*Z*Z;
+    if(sy<0){const k=-sy;
+      Y-=k*(9*gauss2(X,Z,24,24,24,14)+6.5*gauss2(X,Z,46,-30,30,10)+3*gauss2(X,Z,88,0,9,40))-k*(-3.5*gauss2(X,Z,55,2,20,13));
+      Z+=k*5*gauss2(X,Z,24,30,22,10);}
+    else{Y+=sy*1.2*gauss2(X,Z,60,0,40,30);}
+    p.setXYZ(i,X,Y,Z);
+  }
+  g.computeVertexNormals();return g;
+}
+
+// ---------------- four-bar solver ----------------
+// 2D in segment plane: x distal, y dorsal; flexion rotates by -theta.
+function fbSolve(Lc,a,b,c,th1,br){
+  const ox=Lc*Math.cos(th1),oy=-Lc*Math.sin(th1);
+  const dx=a[0]-ox,dy=a[1]-oy,d=Math.hypot(dx,dy),rb=Math.hypot(b[0],b[1]);
+  if(d>c+rb||d<Math.abs(c-rb))return null;
+  const aa=(rb*rb-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(rb*rb-aa*aa,0));
+  const ux=dx/d,uy=dy/d,px=ox+aa*ux,py=oy+aa*uy;
+  const Bx=px+br*h*(-uy),By=py+br*h*ux;
+  let t=-(Math.atan2(By-oy,Bx-ox)-Math.atan2(b[1],b[0]))-th1;
+  t=Math.atan2(Math.sin(t),Math.cos(t));return {t,B:[Bx,By]};
+}
+function fbInit(L,a,b){return Math.hypot(L+b[0]-a[0],b[1]-a[1]);}
+
+// ---------------- data ----------------
+const RF=8, RS=6, RF_T=7, R_OPP=9; // finger MCP pulley, servo pulley, thumb MCP pulley, opposition pulley radius
+const FINGERS=[
+ {key:'index',name:'검지',L:[40,25,20],mcp:[92,0,27],yaw:-6,rS:[9.2,8.4,7.6],rB:[5.4,4.7,4.1],fb1:{a:[-3,-5],b:[-5,3]},fb2:{a:[-3,-3],b:[-5,2]},tz:4.5,row:1,sz:15},
+ {key:'middle',name:'중지',L:[45,28,21],mcp:[95,0.5,9],yaw:0,rS:[9.5,8.7,7.9],rB:[5.7,5.0,4.3],fb1:{a:[-3,-5],b:[-5,3]},fb2:{a:[-4,-5],b:[-8,2]},tz:1.5,row:1,sz:0},
+ {key:'ring',name:'약지',L:[42,27,20],mcp:[91,-1.5,-9],yaw:5,rS:[8.9,8.1,7.3],rB:[5.3,4.6,4.0],fb1:{a:[-3,-5],b:[-5,3]},fb2:{a:[-2,-6],b:[-7,4]},tz:-1.5,row:1,sz:-15},
+ {key:'little',name:'소지',L:[33,20,18],mcp:[83,-4,-26],yaw:12,rS:[7.8,7.1,6.5],rB:[4.6,4.1,3.6],fb1:{a:[-2,-3],b:[-3,2]},fb2:{a:[-1,-6],b:[-7,3]},tz:-4.5,row:0,sz:-15},
+];
+const THUMB={C:[20,-9,20],Lmc:44,L:[32,26],rS:[12,10.3,9.6],rB:[6.2,5.2,4.4],fb:{a:[-5,-5],b:[-7,2]},k:0.9,
+  d0:V(0.8,-0.35,0.45).normalize(),oppAxis:V(1,-0.3,0.5).normalize(),roll:-30};
+// actuators driven by forearm cables (servo layout: row0 x=-160, row1 x=-124; z = +15/0/-15)
+const ROWX=[-160,-124];
+const CABLE_ACT=[
+ {key:'index',name:'검지',row:1,sz:15,tz:4.5,r:RF},
+ {key:'middle',name:'중지',row:1,sz:0,tz:1.5,r:RF},
+ {key:'ring',name:'약지',row:1,sz:-15,tz:-1.5,r:RF},
+ {key:'little',name:'소지',row:0,sz:-15,tz:-4.5,r:RF},
+ {key:'tflex',name:'엄지 굽힘',row:0,sz:0,tz:7.5,r:RF_T},
+ {key:'topp',name:'엄지 맞섬',row:0,sz:15,tz:10,r:R_OPP},
+];
+const TY=2.5, GUIDE=12; // tunnel: flexor y=-TY, extensor y=+TY; guides at x=±12 from wrist axes
+
+// ---------------- state ----------------
+const S={index:0,middle:0,ring:0,little:0,tflex:0,topp:0,wflex:0,wdev:0,pron:0,sflex:15,sabd:0,srot:0,elbow:85};
+const SL=[
+ ['index','검지',0,95],['middle','중지',0,95],['ring','약지',0,95],['little','소지',0,95],
+ ['tflex','엄지 굽힘',0,70],['topp','엄지 맞섬',0,90],
+ ['wflex','손목 굽힘',-55,70],['wdev','손목 옆굽힘',-20,30],['pron','아래팔 회전',-80,80],
+ ['elbow','팔꿈치',0,140],['sflex','어깨 굽힘',-30,160],['sabd','어깨 벌림',0,150],['srot','어깨 회전',-70,80],
+];
+let mode='skin',explode=0,waving=false,showCup=false;
+
+// ---------------- scene graph ----------------
+const world=new THREE.Group();scene.add(world);
+// torso mount (fixed)
+const torso=new THREE.Group();world.add(torso);
+const flexG=new THREE.Group();world.add(flexG);
+const abdG=new THREE.Group();flexG.add(abdG);
+const restG=new THREE.Group();abdG.add(restG);
+restG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,-1,0),V(0,0,-1),V(1,0,0)));
+const rotG=new THREE.Group();restG.add(rotG);           // upper arm (local X toward elbow)
+const elbowG=new THREE.Group();elbowG.position.set(300,0,0);rotG.add(elbowG);
+const pronG=new THREE.Group();elbowG.add(pronG);
+const fore=new THREE.Group();fore.position.set(268,0,0);pronG.add(fore); // forearm, wrist-origin coords
+const wristDevG=new THREE.Group();fore.add(wristDevG);
+const wristFlexG=new THREE.Group();wristDevG.add(wristFlexG);
+const hand=new THREE.Group();wristFlexG.add(hand);
+const cableRoot=new THREE.Group();scene.add(cableRoot);
+
+const explodeList=[]; // [obj, basePos, offset]
+function regExplode(obj,off){explodeList.push([obj,obj.position.clone(),off]);}
+const labels=[];
+function label(txt,obj,p){labels.push({txt,obj,p:p||V(0,0,0)});}
+const OBB=[]; // {m, half:Vector3, name, env}
+function regOBB(m,half,name,env){OBB.push({m,half,name,env});return m;}
+function regCyl(m,r,h,name,env){OBB.push({m,half:V(r,h/2,r),name,env,cyl:true});return m;}
+
+// ===== torso + shoulder =====
+box(16,300,170,M.plaGrey,torso,V(0,-60,94));
+box(60,40,170,M.plaGrey,torso,V(0,100,140));
+box(60,40,170,M.plaGrey,torso,V(0,-210,140));
+cylBetween(V(-60,-260,180),V(-60,140,180),9,M.metal,torso);
+cylBetween(V(60,-260,180),V(60,140,180),9,M.metal,torso);
+const flexAct=regCyl(cyl(40,46,M.dark,torso,V(0,0,52),'z',48),40,46,'어깨 굽힘 구동기');
+cyl(42,10,M.plaGrey,torso,V(0,0,80),'z',48);
+label('어깨 굽힘 BLDC+사이클로이드',flexAct);
+// flexG: bracket + abduction actuator
+box(118,64,5,M.pla,flexG,V(-38,0,26.5));
+box(10,64,36,M.pla,flexG,V(-104,0,8));
+const abdAct=regCyl(cyl(30,44,M.dark,flexG,V(-80,0,-8),'x',48),30,44,'어깨 벌림 구동기');
+label('어깨 벌림 구동기',abdAct);
+// abdG: L bracket to rotation actuator
+box(6,56,60,M.pla,abdG,V(-55,-28,-8));
+box(88,5,60,M.pla,abdG,V(-14,-52.5,-8));
+const rotAct=regCyl(cyl(33,40,M.dark,restG,V(75,0,0),'x',48),33,40,'어깨 회전 구동기','upper');
+label('어깨 회전 구동기',rotAct);
+// gravity compensation spring (zero-length approx.)
+const springAnchor=V(-30,170,40);
+const springMesh=new THREE.Mesh(new THREE.BufferGeometry(),M.spring);springMesh.frustumCulled=false;springMesh.castShadow=true;scene.add(springMesh);
+cyl(6,12,M.metal,torso,springAnchor.clone(),'x');
+
+// ===== upper arm (rotG) =====
+const UA_KEYS=[{x:12,a:10,b:10},{x:25,a:50,b:47},{x:70,a:50,b:47},{x:120,a:48,b:45,zc:3},{x:170,a:47,b:44,zc:5},
+  {x:220,a:43,b:41,zc:3},{x:270,a:39,b:40},{x:300,a:37,b:42},{x:318,a:33,b:38},{x:330,a:20,b:24},{x:337,a:5,b:5}];
+const UA_N=2.2;
+const uaSkin=mesh(loftGeo(UA_KEYS,UA_N,3),M.skin,rotG,null,true);
+const delt=mesh(new THREE.SphereGeometry(1,48,36),M.skin,rotG,V(40,-2,-3),true);delt.scale.set(82,53,58);
+// humerus: side plates (clevis at elbow)
+[1,-1].forEach(s=>{
+  const p=regOBB(box(210,3,40,M.pla,rotG,V(198,23*s,0)),V(105,1.5,20),'위팔 옆판','upper');
+  label(s>0?'위팔 프레임(판)':'',p);
+});
+box(10,48,40,M.pla,rotG,V(98,0,0));
+const elbAct=regCyl(cyl(36,40,M.dark,rotG,V(150,0,0),'y',48),36,40,'팔꿈치 구동기','upper');
+label('팔꿈치 BLDC+사이클로이드(이두근 자리)',elbAct,V(0,0,36));
+const actPul=regCyl(cyl(13,6,M.metal,rotG,V(150,29,0),'y'),13,6,'벨트 풀리(소)','upper');
+cylBetween(V(150,20,0),V(150,27,0),4,M.metal,rotG);
+// belt (external tangents, XZ plane at y=30)
+(function(){
+  const c1=[150,0],r1=13,c2=[300,0],r2=19;const d=150,b=Math.asin((r2-r1)/d);const pts=[];
+  for(let i=0;i<=24;i++){const a=Math.PI/2+b+(Math.PI-2*b)*i/24;pts.push(V(c1[0]+r1*Math.cos(a),29,c1[1]+r1*Math.sin(a)));}
+  for(let i=0;i<=24;i++){const a=-Math.PI/2+b-(Math.PI+2*b)*0+((Math.PI+2*b)*i/24);const aa=-Math.PI/2-b+(Math.PI+2*b)*i/24;pts.push(V(c2[0]+r2*Math.cos(aa),29,c2[1]+r2*Math.sin(aa)));}
+  const curve=new THREE.CatmullRomCurve3(pts,true);
+  mesh(new THREE.TubeGeometry(curve,160,1.4,6,true),M.belt,rotG);
+})();
+cyl(4,52,M.metal,rotG,V(300,0,0),'y'); // elbow pin
+label('벨트 1.46:1',actPul,V(70,0,0));
+
+// ===== elbow yoke (elbowG) + pronation =====
+const elbPul=regCyl(cyl(19,6,M.metal,elbowG,V(0,29,0),'y'),19,6,'팔꿈치 풀리','upper');
+cyl(16,40,M.pla,elbowG,V(0,0,0),'y',32);
+box(26,30,30,M.pla,elbowG,V(16,0,0));
+cyl(31,6,M.pla,elbowG,V(28,0,0),'x',48);           // ring gear on yoke
+label('아래팔 회전 링기어',elbowG,V(28,0,30));
+
+// ===== forearm (fore, wrist at origin, elbow axis at x=-268) =====
+const FA_KEYS=[{x:-284,a:5,b:5},{x:-279,a:19,b:17},{x:-270,a:31,b:28},{x:-255,a:42,b:35},{x:-215,a:45,b:37.5},{x:-175,a:43,b:35.5},
+  {x:-130,a:39,b:32},{x:-80,a:34,b:26.5},{x:-35,a:30,b:21},{x:-8,a:29.5,b:19.5},{x:2,a:22,b:15},{x:6,a:8,b:6}];
+const FA_N=2.3;
+mesh(loftGeo(FA_KEYS,FA_N,3),M.skin,fore,null,true);
+const wristSleeve=mesh(new THREE.SphereGeometry(1,40,28),M.skin,wristDevG,V(0,0,0),true);wristSleeve.scale.set(22,19.5,29);
+// bones: radius (+Z thumb side, thicker distal), ulna (-Z, thicker proximal)
+const bRad=regOBB(cylBetween(V(-246,0,34),V(-40,0,22.5),4.5,M.pla,fore,4.5),null,'요골(PLA)');
+const bUln=regOBB(cylBetween(V(-246,0,-34),V(-40,0,-22.5),4.5,M.pla,fore,4.5),null,'척골(PLA)');
+[[-246,34],[-40,22.5]].forEach(([x,z])=>{[1,-1].forEach(s=>mesh(new THREE.SphereGeometry(5,16,12),M.pla,fore,V(x,0,z*s)));});
+[bRad,bUln].forEach(m=>{const o=OBB[OBB.length-(m===bRad?2:1)];o.half=V(m.userData.cylR,m.userData.cylL/2,m.userData.cylR);o.cyl=true;});
+label('요골형 PLA 뼈대',bRad);label('척골형 PLA 뼈대',bUln);
+cyl(30,5,M.pla,fore,V(-252,0,0),'x',48);           // pronation bearing plate
+cyl(26,4,M.metal,fore,V(-257,0,0),'x',48);
+box(5,26,44,M.pla,fore,V(-40,0,0));box(26,4,10,M.pla,fore,V(-28,-8,0));                  // wrist plate
+// pronation servo (SER0062 class) on the forearm, gear on ring
+const pronServo=regOBB(box(20,38,40,M.servoBlack,fore,V(-240,-1,0)),V(10,19,20),'아래팔 회전 서보');
+cyl(7,6,M.metal,fore,V(-252,-1,20),'x');
+label('아래팔 회전 서보(SER0062급)',pronServo);
+// wrist servos (2 x SER0062), horns down, push-rods to the hand
+const servoPack=new THREE.Group();fore.add(servoPack);
+const wristPack=new THREE.Group();fore.add(wristPack);
+regExplode(servoPack,V(0,85,0));regExplode(wristPack,V(0,-90,0));
+const WR=[];
+[1,-1].forEach(s=>{
+  const b=regOBB(box(40,38,20,M.servoBlack,wristPack,V(-205,-1,12*s)),V(20,19,10),'손목 서보');
+  label(s>0?'손목 서보 SER0062 ×2':'',b);
+  box(54,2.5,20,M.servoBlack,wristPack,V(-205,10,12*s)); // tabs
+  const hornG=new THREE.Group();hornG.position.set(-195,-22.5,12*s);wristPack.add(hornG);
+  box(5,3,24,M.pla,hornG,V(0,0,11*s));
+  cyl(4,4,M.metal,hornG,V(0,1,0),'y');
+  const H=V(7,-13,14*s);
+  const rod=cylBetween(V(0,0,0),V(0,1,0),1.8,M.metal,fore);rod.userData.baseL=1;
+  const ball1=mesh(new THREE.SphereGeometry(3,16,12),M.metal,fore),ball2=mesh(new THREE.SphereGeometry(2.4,16,12),M.metal,fore);
+  WR.push({s,hornG,H,L0:0,rod,ball1,ball2,alpha:0});
+});
+// finger servos (6 x MG90S class): body 23(X) x 12.2(Z) x 29(Y), horn axis +Y, pulley r=6 on top
+const SERVOS={};
+CABLE_ACT.forEach(c=>{
+  const xc=ROWX[c.row];
+  const b=regOBB(box(23,29,12.2,M.servoBlue,servoPack,V(xc,0.5,c.sz)),V(11.5,14.5,6.1),'MG90S '+c.name);
+  box(32,2,12.2,M.servoBlue,servoPack,V(xc,9,c.sz));
+  const pul=regCyl(cyl(RS,3,M.metal,servoPack,V(xc+5.5,18.5,c.sz),'y',32),RS,3,'풀리 '+c.name);
+  cyl(2.2,2,M.metal,servoPack,V(xc+5.5,16,c.sz),'y');
+  SERVOS[c.key]={body:b,pul,xs:xc+5.5,zc:c.sz};
+  label('MG90S '+c.name,b,V(0,0,0));
+});
+const plate=regOBB(box(76,2,44,M.pla,servoPack,V(-142,-15.3,0)),V(38,1,22),'서보 받침판');
+// forearm-side carpal tunnel guide + wrist fork
+const guideF=box(4,16,30,M.plaGrey,fore,V(-GUIDE,0,4));label('손목 케이블 터널(가이드)',guideF);
+[1,-1].forEach(s=>{box(26,3,12,M.pla,fore,V(-13,17*s,0));cyl(2.2,4.5,M.metal,wristDevG,V(0,16.4*s,0),'y');});
+// gimbal ring (wristDevG): dev pins along Y (forearm), flex pins along Z (hand)
+const ring=mesh(new THREE.TorusGeometry(14,2.2,12,48),M.pla,wristDevG);ring.rotation.y=Math.PI/2;
+label('손목 짐벌 링 (2축)',ring,V(0,14,0));
+[1,-1].forEach(s=>{cyl(2.2,7,M.metal,wristFlexG,V(0,0,18*s),'z');box(16,8,3,M.pla,hand,V(6,0,20*s));});
+
+// ===== hand =====
+regExplode(hand,V(70,0,0));
+mesh(palmGeo(),M.skin,hand,null,true);
+box(18,16,40,M.pla,hand,V(14,0,0));          // carpal block
+[1,-1].forEach(s=>box(14,10,4,M.pla,hand,V(8,0,23*s)));
+const guideH=box(4,16,32,M.plaGrey,hand,V(GUIDE,0,5));
+box(70,3,56,M.pla,hand,V(55,-3,0)).visible=true;
+const handPlate=mechMeshes[mechMeshes.length-1];label('손바닥 판(PLA)',handPlate);
+// rod attach lugs
+[1,-1].forEach(s=>{box(6,5,5,M.pla,hand,V(7,-10,14*s));});
+// metacarpals
+FINGERS.forEach(f=>{cylBetween(V(20,0,f.mcp[2]*0.35),V(f.mcp[0]-9,f.mcp[1],f.mcp[2]),4.2,M.pla,hand,3.6);});
+
+// finger chains
+const FG={};
+FINGERS.forEach(f=>{
+  const root=new THREE.Group();root.position.set(...f.mcp);root.rotation.y=f.yaw*D2R;hand.add(root);
+  regExplode(root,V(0,0,0));explodeList[explodeList.length-1][2]=V(Math.cos(f.yaw*D2R)*28,0,-Math.sin(f.yaw*D2R)*28);
+  const mcp=new THREE.Group();root.add(mcp);
+  const pip=new THREE.Group();pip.position.x=f.L[0];mcp.add(pip);
+  const dip=new THREE.Group();dip.position.x=f.L[1];pip.add(dip);
+  const segs=[mcp,pip,dip];
+  segs.forEach((g,i)=>{
+    const L=f.L[i];
+    const rb0=f.rB[i],rb1=(i<2?f.rB[i+1]:f.rB[i]*0.8);
+    const bone=mesh(capsuleGeo(L-6,rb0*0.95,rb1*0.95,0.16),M.pla,g);bone.position.x=3;
+    // skin
+    const rs0=f.rS[i],rs1=i<2?f.rS[i+1]:f.rS[i]*0.82;
+    const sk=mesh(capsuleGeo(L,rs0*0.98,rs1,0.04,36),M.skin,g,null,true);sk.scale.set(1,0.93,1);
+    // joint pin
+    cyl(1.6,2*rb0+3,M.metal,g,V(0,0,0),'z',12);
+  });
+  // nail
+  const nail=mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI/2),M.nail,dip,V(f.L[2]*0.62,f.rS[2]*0.58,0),true);
+  nail.scale.set(f.L[2]*0.42,2.2,f.rS[2]*0.72);nail.rotation.z=-0.08;
+  // MCP pulley
+  const pul=cyl(RF,3,M.metal,mcp,V(0,0,0),'z',36);
+  mesh(new THREE.TorusGeometry(RF,0.6,6,36),M.flexor,mcp);
+  // four-bar 1 (palm->middle phalanx), on +z side; four-bar 2 (proximal->distal) on -z side
+  const zo=f.rB[0]+1.5;
+  const c1=fbInit(f.L[0],f.fb1.a,f.fb1.b),c2=fbInit(f.L[1],f.fb2.a,f.fb2.b);
+  const lev=(parent,p,q,z)=>{const m=box(1,2.4,1.4,M.link,parent);const d=Math.hypot(q[0]-p[0],q[1]-p[1]);m.scale.x=d+2.4;m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,z);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);return m;};
+  lev(root,[0,0],f.fb1.a,zo);                       // ground lever on palm
+  lev(pip,[0,0],f.fb1.b,zo);                        // rocker on middle phalanx
+  const zo2=f.rB[1]+1.2;
+  lev(mcp,[f.L[0],0],[f.L[0]+f.fb2.a[0],f.fb2.a[1]],-zo2); // ground lever on proximal
+  lev(dip,[0,0],f.fb2.b,-zo2);
+  const bar1=box(1,2.2,1.6,M.link,root),bar2=box(1,2.2,1.6,M.link,mcp);
+  [[root,f.fb1.a,zo],[pip,f.fb1.b,zo],[mcp,[f.L[0]+f.fb2.a[0],f.fb2.a[1]],-zo2],[dip,f.fb2.b,-zo2]].forEach(([g,p,z])=>cyl(1.1,2.6,M.metal,g,V(p[0],p[1],z),'z',10));
+  if(f.key==='index'){label('4절 링크 1 (MCP→PIP)',bar1);label('4절 링크 2 (PIP→DIP)',bar2);label('MCP 풀리 (케이블 입력)',pul);}
+  FG[f.key]={f,root,mcp,pip,dip,bar1,bar2,c1,c2,zo,zo2,th:[0,0,0]};
+});
+// thumb
+const TH={};
+(function(){
+  const t=THUMB;
+  const root=new THREE.Group();root.position.set(...t.C);hand.add(root);regExplode(root,V(10,-12,30));
+  const base=new THREE.Group();root.add(base);
+  const X=t.d0.clone();let tt=V(0,-0.4,-1).normalize();tt.addScaledVector(X,-tt.dot(X)).normalize();
+  const Y=tt.clone().negate(),Z=new THREE.Vector3().crossVectors(X,Y);
+  base.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z).multiply(new THREE.Matrix4().makeRotationX(t.roll*D2R)));
+  const mc=new THREE.Group();base.add(mc);
+  const mcpG=new THREE.Group();mcpG.position.x=t.Lmc;mc.add(mcpG);
+  const ip=new THREE.Group();ip.position.x=t.L[0];mcpG.add(ip);
+  mesh(capsuleGeo(t.Lmc-8,t.rB[0],t.rB[0]*0.85,0.15),M.pla,mc,V(4,0,0));
+  const mcSkin=mesh(capsuleGeo(t.Lmc,14,t.rS[1]*1.05,0.0,36),M.skin,mc,V(0,0,0),true);mcSkin.scale.set(1,0.92,0.85);
+  [[mcpG,t.L[0],t.rB[1],t.rS[1],t.rS[2]],[ip,t.L[1],t.rB[2],t.rS[2],t.rS[2]*0.8]].forEach(([g,L,rb,rs0,rs1])=>{
+    mesh(capsuleGeo(L-6,rb*0.95,rb*0.8,0.15),M.pla,g,V(3,0,0));
+    const sk=mesh(capsuleGeo(L,rs0,rs1,0.04,36),M.skin,g,null,true);sk.scale.set(1,0.9,1);
+    cyl(1.6,2*rb+3,M.metal,g,V(0,0,0),'z',12);
+  });
+  const nail=mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI/2),M.nail,ip,V(t.L[1]*0.6,t.rS[2]*0.55,0),true);
+  nail.scale.set(t.L[1]*0.4,2.3,t.rS[2]*0.75);
+  const pul=cyl(RF_T,3,M.metal,mcpG,V(0,0,0),'z',36);
+  const opp=new THREE.Mesh(new THREE.CylinderGeometry(R_OPP,R_OPP,4,36),M.metal);
+  opp.quaternion.setFromUnitVectors(V(0,1,0),t.oppAxis);hand.add(opp);opp.position.set(...t.C);mechMeshes.push(opp);
+  label('엄지 맞섬 풀리 (CMC)',opp);label('엄지 MCP 풀리',pul);
+  const zo=t.rB[1]+1.5;const c=fbInit(t.L[0],t.fb.a,t.fb.b);
+  const lev=(parent,p,q,z)=>{const m=box(1,2.4,1.4,M.link,parent);const d=Math.hypot(q[0]-p[0],q[1]-p[1]);m.scale.x=d+2.4;m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,z);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);};
+  lev(mc,[t.Lmc,0],[t.Lmc+t.fb.a[0],t.fb.a[1]],zo);lev(ip,[0,0],t.fb.b,zo);
+  const bar=box(1,2.2,1.6,M.link,mc);
+  Object.assign(TH,{root,base,mc,mcpG,ip,bar,c,zo});
+})();
+// cup (for 물컵 들기)
+const cup=mesh(new THREE.CylinderGeometry(31,27,100,40,1,true),M.cup,hand,V(62,-60,0));cup.rotation.x=Math.PI/2;cup.castShadow=false;cup.visible=false;
+const coffee=mesh(new THREE.CylinderGeometry(29,29,2,40),new THREE.MeshStandardMaterial({color:0x6a4128,roughness:0.3}),cup,V(0,25,0));
+
+// ---------------- cables & sheaths ----------------
+const cableObjs=[];
+function forePath(c,s){ // s=-1 flexor, +1 extensor; forearm-frame points
+  const xs=ROWX[c.row]+5.5,y0=18.5,z0=c.sz+6*s,ty=TY*s,tz=c.tz;const P=[];
+  P.push(V(xs,y0,z0),V(xs+8,y0,z0));
+  if(c.row===0){
+    if(Math.abs(z0)>=12){P.push(V(-140,y0,Math.sign(z0)*25),V(-106,y0,Math.sign(z0)*25));}
+    else{P.push(V(-140,23,z0),V(-106,23,z0));}
+    P.push(V(-82,17,lerp(P[P.length-1].z,tz,0.35)));
+  }else{P.push(V(-92,y0-1,lerp(z0,tz,0.25)));}
+  P.push(V(-52,lerp(12,ty,0.5),lerp(z0,tz,0.7)),V(-26,ty*1.5,tz),V(-GUIDE,ty,tz));
+  return P;
+}
+CABLE_ACT.forEach(c=>{[-1,1].forEach(s=>{
+  const P=forePath(c,s);
+  // static forearm sheath (from 2nd point to the guide)
+  const sh=new THREE.CatmullRomCurve3(P.slice(1).map(p=>p.clone()),false,'centripetal');
+  const shm=mesh(new THREE.TubeGeometry(sh,80,1.6,8,false),M.ptfe,fore);shm.castShadow=false;shm.userData.sheath=true;
+  const cm=new THREE.Mesh(new THREE.BufferGeometry(),s<0?M.flexor:M.extensor);cm.castShadow=true;cm.frustumCulled=false;cableRoot.add(cm);
+  cableObjs.push({c,s,P,mesh:cm,sheath:sh});
+});});
+label('PTFE 시스 (아래팔)',fore,V(-70,14,12));
+// hand sheaths (static)
+const handSheathPts={};
+CABLE_ACT.forEach(c=>{[-1,1].forEach(s=>{
+  const ty=TY*s;let pts;
+  const f=FINGERS.find(q=>q.key===c.key);
+  if(f){const yp=(s<0?-8.5:7)+f.mcp[1]*0.6;pts=[V(GUIDE,ty,c.tz),V(30,s<0?-7:6,lerp(c.tz,f.mcp[2],0.35)),V(60,yp,lerp(c.tz,f.mcp[2],0.8)),V(f.mcp[0]-17,yp,f.mcp[2]+Math.sin(-f.yaw*D2R)*-17)];}
+  else if(c.key==='tflex'){pts=[V(GUIDE,ty,c.tz),V(22,s<0?-8:-2,15)];}
+  else{pts=[V(GUIDE,ty,c.tz),V(16,ty*2.4-3,15)];}
+  handSheathPts[c.key+s]=pts;
+  if(pts.length>2){const m=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(0).map((p,i)=>i===0?V(p.x+3,p.y,p.z):p)),40,1.5,8),M.ptfe,hand);m.castShadow=false;}
+});});
+
+// ---------------- labels DOM ----------------
+const lblDivs=labels.filter(l=>l.txt).map(l=>{const d=document.createElement('div');d.className='lbl';d.textContent=l.txt;d.style.display='none';document.body.appendChild(d);return {l,d};});
+let showLabels=false;
+
+// ---------------- kinematics update ----------------
+function wristMat(fl,dv){return new THREE.Matrix4().makeRotationY(-dv*D2R).multiply(new THREE.Matrix4().makeRotationZ(-fl*D2R));}
+function cableDL(c,s,fl,dv){
+  const Mw=wristMat(fl,dv);const ph=V(GUIDE,TY*s,c.tz).applyMatrix4(Mw);
+  return ph.distanceTo(V(-GUIDE,TY*s,c.tz))-2*GUIDE;
+}
+function drift(c,fl,dv){ // finger rotation (rad, + = flexion) when servo held fixed; slack (mm)
+  const f=cableDL(c,-1,fl,dv),e=cableDL(c,1,fl,dv);
+  return {dlf:f,dle:e,drift:(f-e)/(2*c.r),slack:f+e};
+}
+let actual={};
+function setFinger(F,thMcp){
+  const f=F.f;
+  const r1=fbSolve(f.L[0],f.fb1.a,f.fb1.b,F.c1,thMcp,-1);
+  const th2=r1?r1.t:0;
+  const r2=fbSolve(f.L[1],f.fb2.a,f.fb2.b,F.c2,th2,-1);
+  const th3=r2?r2.t:0;
+  F.mcp.rotation.z=-thMcp;F.pip.rotation.z=-th2;F.dip.rotation.z=-th3;F.th=[thMcp,th2,th3];F.ok=!!(r1&&r2);
+  // coupler bars
+  const A=f.fb1.a,B=r1?r1.B:[f.L[0]+f.fb1.b[0],f.fb1.b[1]];
+  placeBar(F.bar1,A,B,F.zo);
+  const A2=[f.L[0]+f.fb2.a[0],f.fb2.a[1]];
+  const dipP=[f.L[0]+f.L[1]*Math.cos(th2),-f.L[1]*Math.sin(th2)];
+  const ang=-(th2+th3),bx=f.fb2.b[0],by=f.fb2.b[1];
+  const B2=[dipP[0]+bx*Math.cos(ang)-by*Math.sin(ang),dipP[1]+bx*Math.sin(ang)+by*Math.cos(ang)];
+  placeBar(F.bar2,A2,B2,-F.zo2);
+}
+function placeBar(m,p,q,z){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);m.scale.x=d;m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,z);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);}
+function setThumb(flex,opp){
+  TH.root.quaternion.setFromAxisAngle(THUMB.oppAxis,opp*D2R);
+  TH.mc.rotation.z=-0.7*opp*D2R;
+  const th=flex*D2R;const r=fbSolve(THUMB.L[0],THUMB.fb.a,THUMB.fb.b,TH.c,th,-1);
+  const t2=r?r.t:0;TH.mcpG.rotation.z=-th;TH.ip.rotation.z=-t2;TH.th=[th,t2];TH.ok=!!r;
+  const A=[THUMB.Lmc+THUMB.fb.a[0],THUMB.fb.a[1]];
+  const ox=THUMB.Lmc+THUMB.L[0]*Math.cos(th),oy=-THUMB.L[0]*Math.sin(th);const ang=-(th+t2);const b=THUMB.fb.b;
+  placeBar(TH.bar,A,[ox+b[0]*Math.cos(ang)-b[1]*Math.sin(ang),oy+b[0]*Math.sin(ang)+b[1]*Math.cos(ang)],TH.zo);
+}
+const comp=()=>document.getElementById('ckComp').checked;
+function update(){
+  // arm joints
+  flexG.rotation.z=S.sflex*D2R;abdG.rotation.x=S.sabd*D2R;rotG.rotation.x=S.srot*D2R;
+  elbowG.rotation.y=-S.elbow*D2R;pronG.rotation.x=S.pron*D2R;
+  wristDevG.rotation.y=-S.wdev*D2R;wristFlexG.rotation.z=-S.wflex*D2R;
+  explodeList.forEach(([o,b])=>o.position.copy(b));
+  // fingers with wrist coupling (drift if not compensated)
+  actual={};
+  CABLE_ACT.forEach(c=>{const d=drift(c,S.wflex,S.wdev);const cmd=S[c.key];
+    actual[c.key]=comp()?cmd:clamp(cmd+d.drift*R2D,c.key==='topp'?0:0,c.key==='topp'?90:(c.key==='tflex'?70:95));});
+  FINGERS.forEach(f=>setFinger(FG[f.key],actual[f.key]*D2R));
+  setThumb(actual.tflex,actual.topp);
+  scene.updateMatrixWorld(true);
+  // wrist rods IK
+  WR.forEach(w=>{
+    const Hw=fore.worldToLocal(hand.localToWorld(w.H.clone()));
+    const HL=22,A0=20*D2R; // horn length, neutral horn angle (biased toward the hand: flexion needs more pull)
+    const tipAt=a=>V(-195+HL*Math.sin(a),-22.5,12*w.s+HL*w.s*Math.cos(a));
+    if(!w.L0){w.L0=tipAt(A0).distanceTo(w.H);}
+    let lo=-85*D2R,hi=85*D2R;const f=a=>tipAt(a).distanceTo(Hw)-w.L0;
+    let ok=f(lo)>=0&&f(hi)<=0;
+    for(let i=0;i<50;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m;}
+    w.alpha=(lo+hi)/2;w.ok=ok;w.err=Math.abs(f(w.alpha));
+    w.hornG.rotation.y=w.s>0?w.alpha:-w.alpha;
+    const T=tipAt(w.alpha);setBetween(w.rod,T,Hw);w.ball1.position.copy(T);w.ball2.position.copy(Hw);
+    const vis=explode<0.01;w.rod.visible=w.ball1.visible=w.ball2.visible=vis;
+  });
+  updateCables();
+  updateSpring();
+  if(explode>0){explodeList.forEach(([o,b,off])=>o.position.copy(b).addScaledVector(off,explode));scene.updateMatrixWorld(true);}
+  cup.visible=showCup&&explode<0.01;
+  updateTables();
+}
+function updateCables(){
+  const vis=explode<0.01;
+  cableObjs.forEach(o=>{
+    o.mesh.visible=vis;
+    const pts=o.P.map(p=>fore.localToWorld(p.clone()));
+    const hp=handSheathPts[o.c.key+o.s];
+    hp.forEach(p=>pts.push(hand.localToWorld(p.clone())));
+    const f=FG[o.c.key];
+    if(f){pts.push(f.root.localToWorld(V(-6,o.s*(RF+0.3),0)),f.root.localToWorld(V(-0.5,o.s*(RF+0.3),0)));}
+    else if(o.c.key==='tflex'){pts.push(TH.mc.localToWorld(V(THUMB.Lmc-7,o.s*(RF_T+0.3),0)),TH.mc.localToWorld(V(THUMB.Lmc-0.5,o.s*(RF_T+0.3),0)));}
+    else{const C=V(...THUMB.C);pts.push(hand.localToWorld(C.clone().add(V(-7,o.s*R_OPP,0))),hand.localToWorld(C.clone().add(V(-0.5,o.s*(R_OPP+0.3),0))));}
+    o.world=pts;
+    o.mesh.geometry.dispose();
+    o.mesh.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),220,0.55,6,false);
+  });
+}
+function updateSpring(){
+  const on=document.getElementById('ckSpring').checked;springMesh.visible=on&&explode<0.01;
+  if(!springMesh.visible)return;
+  const a=springAnchor.clone(),b=rotG.localToWorld(V(120,0,-48));
+  const d=new THREE.Vector3().subVectors(b,a);const L=d.length();d.normalize();
+  const u=new THREE.Vector3().crossVectors(d,Math.abs(d.y)<0.9?V(0,1,0):V(1,0,0)).normalize(),w=new THREE.Vector3().crossVectors(d,u);
+  const pts=[];const turns=26;
+  for(let i=0;i<=turns*12;i++){const t=i/(turns*12);const ang=t*turns*Math.PI*2;const r=(t<0.06||t>0.94)?0:6;
+    pts.push(a.clone().addScaledVector(d,L*t).addScaledVector(u,r*Math.cos(ang)).addScaledVector(w,r*Math.sin(ang)));}
+  springMesh.geometry.dispose();springMesh.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),turns*24,1.1,5,false);
+}
+
+// ---------------- checks ----------------
+function obbOf(o){
+  o.m.updateMatrixWorld();const e=o.m.matrixWorld.elements;
+  const ax=[V(e[0],e[1],e[2]),V(e[4],e[5],e[6]),V(e[8],e[9],e[10])];
+  const half=[o.half.x*ax[0].length(),o.half.y*ax[1].length(),o.half.z*ax[2].length()];
+  ax.forEach(a=>a.normalize());
+  return {c:V(e[12],e[13],e[14]),u:ax,e:half};
+}
+function obbOverlap(A,B,tol){
+  const R=[[0,0,0],[0,0,0],[0,0,0]],AR=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){R[i][j]=A.u[i].dot(B.u[j]);AR[i][j]=Math.abs(R[i][j])+1e-6;}
+  const tv=new THREE.Vector3().subVectors(B.c,A.c);const t=[tv.dot(A.u[0]),tv.dot(A.u[1]),tv.dot(A.u[2])];
+  let ra,rb;
+  for(let i=0;i<3;i++){ra=A.e[i];rb=B.e[0]*AR[i][0]+B.e[1]*AR[i][1]+B.e[2]*AR[i][2];if(Math.abs(t[i])>ra+rb-tol)return false;}
+  for(let i=0;i<3;i++){ra=A.e[0]*AR[0][i]+A.e[1]*AR[1][i]+A.e[2]*AR[2][i];rb=B.e[i];if(Math.abs(t[0]*R[0][i]+t[1]*R[1][i]+t[2]*R[2][i])>ra+rb-tol)return false;}
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const i1=(i+1)%3,i2=(i+2)%3,j1=(j+1)%3,j2=(j+2)%3;
+    ra=A.e[i1]*AR[i2][j]+A.e[i2]*AR[i1][j];rb=B.e[j1]*AR[i][j2]+B.e[j2]*AR[i][j1];
+    if(Math.abs(t[i2]*R[i1][j]-t[i1]*R[i2][j])>ra+rb-tol)return false;}
+  return true;
+}
+function pointInOBB(o,p,shrink){const d=new THREE.Vector3().subVectors(p,o.c);for(let i=0;i<3;i++)if(Math.abs(d.dot(o.u[i]))>o.e[i]-shrink)return false;return true;}
+let CHK={};
+function runChecks(){
+  // checks always on the assembled state (explode offsets removed temporarily)
+  const ex=explode;if(ex>0){explodeList.forEach(([o,b])=>o.position.copy(b));scene.updateMatrixWorld(true);}
+  try{return runChecks0();}finally{if(ex>0){explodeList.forEach(([o,b,off])=>o.position.copy(b).addScaledVector(off,ex));scene.updateMatrixWorld(true);}}
+}
+function runChecks0(){
+  const ob=OBB.map(obbOf);const hits=[];
+  for(let i=0;i<OBB.length;i++)for(let j=i+1;j<OBB.length;j++)if(obbOverlap(ob[i],ob[j],0.2))hits.push(OBB[i].name+' ↔ '+OBB[j].name);
+  // containment: forearm parts in forearm skin, upper-arm parts in upper-arm skin
+  let outside=0;const outNames=new Set();
+  OBB.forEach((o,k)=>{
+    const isFore=fore.getObjectById(o.m.id)&&o.m.parent!==null;
+    const env=o.env==='upper'?'upper':(isFore?'fore':null);if(!env)return;
+    const frame=env==='upper'?rotG:fore,keys=env==='upper'?UA_KEYS:FA_KEYS,n=env==='upper'?UA_N:FA_N;
+    const pts=[];const h=o.half;
+    if(o.cyl){for(let a=0;a<16;a++){const c=Math.cos(a/16*Math.PI*2)*h.x,s=Math.sin(a/16*Math.PI*2)*h.z;pts.push(V(c,h.y,s),V(c,-h.y,s));}}
+    else{for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1])pts.push(V(sx*h.x,sy*h.y,sz*h.z));}
+    pts.forEach(p=>{const w=o.m.localToWorld(p.clone());const l=frame.worldToLocal(w);
+      if(env==='upper'&&o.m.parent===elbowG){/* yoke parts rotate with elbow; check at current pose */}
+      if(!insideEnv(keys,n,l,2.5)){outside++;outNames.add(o.name);}});
+  });
+  // sheath points outside forearm skin
+  let shOut=0;cableObjs.forEach(o=>{o.sheath.getPoints(60).forEach(p=>{if(!insideEnv(FA_KEYS,FA_N,p,1.0))shOut++;});});
+  // cables through servo bodies/pulleys
+  let cHit=0;const tgt=OBB.map((o,i)=>({o,b:ob[i]})).filter(x=>/MG90S|풀리 |손목 서보|받침판|요골|척골/.test(x.o.name));
+  cableObjs.forEach(o=>{if(!o.world)return;const curve=new THREE.CatmullRomCurve3(o.world,false,'centripetal');curve.getPoints(300).forEach(p=>{tgt.forEach(t=>{if(pointInOBB(t.b,p,0.4))cHit++;});});});
+  // four-bar: compare world distance of coupler pins with design length
+  let fbErr=0,cplErr=0;
+  FINGERS.forEach(f=>{const F=FG[f.key];
+    const A=F.root.localToWorld(V(f.fb1.a[0],f.fb1.a[1],F.zo)),B=F.pip.localToWorld(V(f.fb1.b[0],f.fb1.b[1],F.zo));
+    const A2=F.mcp.localToWorld(V(f.L[0]+f.fb2.a[0],f.fb2.a[1],-F.zo2)),B2=F.dip.localToWorld(V(f.fb2.b[0],f.fb2.b[1],-F.zo2));
+    fbErr=Math.max(fbErr,Math.abs(A.distanceTo(B)-F.c1),Math.abs(A2.distanceTo(B2)-F.c2));
+  });
+  {const A=TH.mc.localToWorld(V(THUMB.Lmc+THUMB.fb.a[0],THUMB.fb.a[1],TH.zo)),B=TH.ip.localToWorld(V(THUMB.fb.b[0],THUMB.fb.b[1],TH.zo));fbErr=Math.max(fbErr,Math.abs(A.distanceTo(B)-TH.c));}
+  // coupling quality over full range (design target PIP=MCP, DIP=0.75 PIP)
+  FINGERS.forEach(f=>{const F=FG[f.key];for(let d=0;d<=90;d+=5){const r1=fbSolve(f.L[0],f.fb1.a,f.fb1.b,F.c1,d*D2R,-1);if(!r1){cplErr=99;continue;}
+    const r2=fbSolve(f.L[1],f.fb2.a,f.fb2.b,F.c2,r1.t,-1);if(!r2){cplErr=99;continue;}
+    cplErr=Math.max(cplErr,Math.abs(r1.t*R2D-d),Math.abs(r2.t*R2D-0.75*r1.t*R2D));}});
+  const rodOk=WR.every(w=>w.ok&&w.err<1e-3),rodErr=Math.max(...WR.map(w=>w.err));
+  const rodAng=WR.map(w=>(w.alpha*R2D).toFixed(0));
+  const pd=pinchDist();
+  CHK={hits,outside,outNames:[...outNames],shOut,cHit,fbErr,cplErr,rodOk,rodErr,rodAng,pd};
+  return CHK;
+}
+function pinchDist(){
+  const F=FG.index;const p1=F.dip.localToWorld(V(F.f.L[2]*0.72,-F.f.rS[2]*0.85,0));
+  const p2=TH.ip.localToWorld(V(THUMB.L[1]*0.72,-THUMB.rS[2]*0.85,0));return p1.distanceTo(p2);
+}
+function solvePinch(){
+  // grid search index flex + thumb (flex, opposition) so the thumb pad meets the index pad
+  let best=[1e9,0,0,0];
+  const ev=(fi,tf,to)=>{setFinger(FG.index,fi*D2R);setThumb(tf,to);hand.updateMatrixWorld(true);return pinchDist();};
+  for(let fi=30;fi<=75;fi+=5)for(let tf=0;tf<=70;tf+=5)for(let to=0;to<=90;to+=5){const d=ev(fi,tf,to);if(d<best[0])best=[d,fi,tf,to];}
+  for(let it=0;it<4;it++){const [d0,f0,t0,o0]=best;const st=2.5/(it+1);
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const fi=clamp(f0+a*st,0,95),tf=clamp(t0+b*st,0,70),to=clamp(o0+c*st,0,90);const d=ev(fi,tf,to);if(d<best[0])best=[d,fi,tf,to];}}
+  return best;
+}
+
+// ---------------- torque model ----------------
+const PAY=V(75,-30,0);
+const BODIES=[ // mass kg (추정), parent, local COM
+  {n:'손',m:0.40,g:hand,p:V(55,-2,3)},
+  {n:'아래팔(서보 9개 포함)',m:0.78,g:fore,p:V(-165,0,0)},
+  {n:'위팔(팔꿈치·회전 구동기)',m:1.35,g:rotG,p:V(150,0,3)},
+  {n:'벌림 브래킷',m:0.15,g:abdG,p:V(-30,-40,-8)},
+  {n:'벌림 구동기+브래킷',m:0.55,g:flexG,p:V(-75,0,-4)},
+];
+// actuator capacity (가정) [continuous, peak] Nm
+const CAP={
+  sflex:[15,45],sabd:[15,45],srot:[15,45],elbow:[11,32.9],pron:[2.6,8.8],wflex:[1.7,5.2],wdev:[1.9,5.6]};
+const JOINTS=[
+  {k:'sflex',n:'어깨 굽힘',g:flexG,ax:V(0,0,1)},{k:'sabd',n:'어깨 벌림',g:abdG,ax:V(1,0,0)},{k:'srot',n:'어깨 회전',g:rotG,ax:V(1,0,0)},
+  {k:'elbow',n:'팔꿈치',g:elbowG,ax:V(0,1,0)},{k:'pron',n:'아래팔 회전',g:pronG,ax:V(1,0,0)},
+  {k:'wflex',n:'손목 굽힘',g:wristFlexG,ax:V(0,0,1)},{k:'wdev',n:'손목 옆굽힘',g:wristDevG,ax:V(0,1,0)}];
+function isUnder(o,J){while(o){if(o===J)return true;o=o.parent;}return false;}
+const G=9.81;
+function jointTorques(withSpring,withLoad){
+  const bodies=BODIES.slice();if(withLoad)bodies.push({n:'물체',m:1.0,g:hand,p:PAY});
+  // spring constant: half of arm gravity moment (no payload, straight horizontal)
+  const kab=0.5*G*(0.40*0.623+0.78*0.403+1.35*0.150);
+  const u=rotG.localToWorld(V(1,0,0)).sub(rotG.getWorldPosition(V(0,0,0))).normalize();
+  const tauS=new THREE.Vector3().crossVectors(u,V(0,1,0)).multiplyScalar(kab);
+  return JOINTS.map(j=>{
+    const pv=j.g.getWorldPosition(V(0,0,0));const q=j.g.getWorldQuaternion(new THREE.Quaternion());const a=j.ax.clone().applyQuaternion(q);
+    let tau=new THREE.Vector3();
+    bodies.forEach(b=>{if(!isUnder(b.g,j.g))return;const r=b.g.localToWorld(b.p.clone()).sub(pv).multiplyScalar(0.001);tau.add(new THREE.Vector3().crossVectors(r,V(0,-b.m*G,0)));});
+    if(withSpring&&/^s/.test(j.k))tau.add(tauS);
+    return {j,t:Math.abs(tau.dot(a))};
+  });
+}
+function worstTorques(){
+  // straight arm horizontal, payload on: shoulder, elbow, wrist (hand horizontal)
+  const sh=G*(1.35*0.150+0.78*(0.300+0.268-0.165)+0.40*(0.568+0.055)+1.0*(0.568+0.075));
+  const el=G*(0.78*0.103+0.40*0.323+1.0*0.343);
+  const wr=G*(0.40*0.055+1.0*0.075);
+  const pr=G*(1.0*0.030+0.40*0.004)*1.0;
+  return {sflex:sh,sabd:sh,srot:el,elbow:el,pron:pr+0.3,wflex:wr,wdev:wr};
+}
+
+// ---------------- UI tables ----------------
+let lastChk=0;
+function fmt(v,d){return (v>=0?'':'')+v.toFixed(d===undefined?1:d);}
+function updateTables(){
+  // cable table
+  let h='<table><tr><th>구동</th><th>지령°</th><th>실제°</th><th>케이블mm</th><th>서보°</th><th>ΔL굴/신 mm</th><th>표류°</th><th>보정°</th></tr>';
+  CABLE_ACT.forEach(c=>{const d=drift(c,S.wflex,S.wdev);const cmd=S[c.key];const exc=c.r*actual[c.key]*D2R;
+    const servo=exc/RS*R2D;const cc=d.drift*R2D;
+    h+=`<tr><td>${c.name}</td><td>${cmd.toFixed(0)}</td><td>${actual[c.key].toFixed(0)}</td><td>${exc.toFixed(1)}</td><td>${(servo-(comp()?cc*c.r/RS:0)).toFixed(0)}</td><td>${fmt(d.dlf,1)}/${fmt(d.dle,1)}</td><td class="${Math.abs(cc)>5?'warn':''}">${fmt(cc,1)}</td><td>${comp()?fmt(-cc*c.r/RS,1):'끔'}</td></tr>`;});
+  h+='</table><div class="note">손목 가이드 x=±12 mm, 굴곡 케이블 y=−2.5, 신전 y=+2.5 (손목 축 근처). 표류 = 서보 고정 시 손목 때문에 손가락이 저절로 도는 각. 서보 풀리 r=6, 손가락 MCP 풀리 r=8 (엄지 7, 맞섬 9).</div>';
+  document.getElementById('cableTbl').innerHTML=h;
+  // torque table
+  const cur=jointTorques(document.getElementById('ckSpring').checked,document.getElementById('ckLoad').checked);
+  const W=worstTorques();
+  let t='<table><tr><th>관절</th><th>현재 정적</th><th>최악 정적</th><th>×2 여유</th><th>연속/피크</th><th>판정</th></tr>';
+  cur.forEach(({j,t:tc})=>{const w=W[j.k],cap=CAP[j.k];const need2=w*2;
+    let cls='ok',txt='OK';if(cap[1]<need2){cls='bad';txt='부족';}else if(cap[0]<w){cls='warn';txt='연속 부족';}
+    t+=`<tr><td>${j.n}</td><td>${tc.toFixed(2)}</td><td>${w.toFixed(2)}</td><td>${need2.toFixed(1)}</td><td>${cap[0]}/${cap[1]}</td><td class="${cls}">${txt}</td></tr>`;});
+  t+='</table><div class="note">N·m. 최악 = 팔 쭉 편 수평 + 1 kg (스프링 없음). 질량(추정): 손 0.40, 아래팔 0.78, 위팔 1.35, 어깨 브래킷 0.70 kg. 구동기 능력은 전부 가정 — 아래 "부품" 참고. 현재 정적은 슬라이더 자세에서의 중력 토크(스프링·물체 체크 반영).</div>';
+  document.getElementById('torqueTbl').innerHTML=t;
+  const now=performance.now();
+  clearTimeout(window._chkT);window._chkT=setTimeout(()=>{runChecks();renderChecks();},60);
+  if(now-lastChk>250||!CHK.hits){lastChk=now;runChecks();renderChecks();}
+}
+function sweepTable(){
+  let h='<table><tr><th>손목 전 범위</th><th>최대 표류°</th><th>늘어짐 mm</th><th>과장력 mm</th></tr>';
+  CABLE_ACT.forEach(c=>{let md=0,smin=0,smax=0;
+    for(let fl=-55;fl<=70;fl+=5)for(let dv=-20;dv<=30;dv+=5){const d=drift(c,fl,dv);md=Math.max(md,Math.abs(d.drift*R2D));smin=Math.min(smin,d.slack);smax=Math.max(smax,d.slack);}
+    h+=`<tr><td>${c.name}</td><td class="${md>10?'bad':md>5?'warn':''}">${md.toFixed(1)}</td><td>${(-smin).toFixed(2)}</td><td>${smax.toFixed(2)}</td></tr>`;});
+  // single-axis reference values
+  const c=CABLE_ACT[0];const a=drift(c,60,0),b=drift(c,0,30);
+  h+=`</table><div class="note">손목 굽힘 −55…70°, 옆굽힘 −20…30° 격자. 예) 검지: 손목 60° 굽힘 → 굴곡 ${fmt(a.dlf,1)} mm / 신전 ${fmt(a.dle,1)} mm, 표류 ${fmt(a.drift*R2D,1)}°; 옆굽힘 30° → 두 줄 모두 ${fmt(b.dlf,1)} mm (표류 0, 장력 변화만). 늘어짐/과장력은 풀-풀 고리 길이 합의 변화 → 스프링 텐셔너 필요.</div>`;
+  document.getElementById('sweepTbl').innerHTML=h;
+}
+function renderChecks(){
+  const c=CHK;const row=(ok,name,val)=>`<div><span class="${ok===true?'ok':ok===false?'bad':'warn'}">${ok===true?'통과':ok===false?'실패':'주의'}</span> ${name}: ${val}</div>`;
+  const mgTip=(0.216*RF/RS)/0.08;
+  let h='';
+  h+=row(c.hits.length===0,'OBB 충돌 수',c.hits.length+(c.hits.length?' ('+c.hits.slice(0,3).join(', ')+')':''));
+  h+=row(c.outside===0,'피부 밖 부품 꼭짓점',c.outside+(c.outside?' ('+c.outNames.slice(0,3).join(', ')+')':''));
+  h+=row(c.shOut===0,'피부 밖 시스 점',c.shOut);
+  h+=row(c.cHit===0,'케이블이 서보·뼈 관통',c.cHit);
+  h+=row(c.fbErr<1e-6,'4절 링크 길이 오차(최대)',c.fbErr.toExponential(1)+' mm');
+  h+=row(c.cplErr<3?true:null,'4절 연동 오차 (목표 PIP=MCP, DIP=0.75·PIP)',c.cplErr.toFixed(2)+'°');
+  h+=row(c.rodOk,'손목 로드 길이 오차 / 혼 각',c.rodErr.toExponential(1)+' mm / '+c.rodAng.join('°, ')+'°');
+  h+=row(c.pd<3?true:null,'집기: 엄지-검지 패드 거리',c.pd.toFixed(1)+' mm');
+  h+=row(false,'MG90S 손끝 힘 (목표 10 N)','정지토크 기준 약 '+mgTip.toFixed(1)+' N → 부족 (추정)');
+  document.getElementById('checks').innerHTML=h;
+  document.getElementById('chk').innerHTML='<b>점검</b> 충돌 '+c.hits.length+' · 피부밖 '+(c.outside+c.shOut)+' · 케이블관통 '+c.cHit+' · 4절 길이오차 '+c.fbErr.toExponential(0)+' mm · 연동오차 '+c.cplErr.toFixed(1)+'° · 로드 '+(c.rodOk?'OK':'범위밖')+' · 집기 '+c.pd.toFixed(1)+' mm';
+}
+document.getElementById('parts').innerHTML=`
+<b>서보·구동기 (총 13개)</b><br>
+· 손가락 6개 (검지·중지·약지·소지·엄지 굽힘·엄지 맞섬): MG90S급 23×12.2×29 mm, 아래팔 안 2줄×3개, 위(손등)쪽. 풀-풀 케이블.<br>
+· 손목 2개: DFRobot SER0062 (45 kg·cm@8.4 V, 40×20×38 mm 가정) 혼 22 mm(중립 20° 치우침, ±85°) → 푸시로드 2개 → 손 바닥쪽 고리(손목축에서 13 mm 아래, ±14 mm 옆, 축에서 7 mm 앞). 둘이 같이 당기면 굽힘, 반대로 움직이면 옆굽힘.<br>
+· 아래팔 회전 1개: SER0062급 + 기어 2:1 (팔꿈치 쪽 링기어). 아래팔 전체가 돌므로 케이블이 꼬이지 않음.<br>
+· 팔꿈치 1개: 8308급 BLDC(연속 ~1.0 / 피크 ~3.0 N·m 가정) + 3D 프린트 사이클로이드 10:1 + 벨트 1.46:1, 효율 0.75 가정. 위팔 안(이두근 자리).<br>
+· 어깨 3개: 같은 BLDC + 사이클로이드 20:1 (굽힘은 몸통 고정부, 벌림은 어깨 뒤, 회전은 위팔 위쪽). 영(0)길이 스프링 근사 중력보상 (팔 무게 모멘트 50%).<br>
+<b>손가락 힘</b>: MCP 0.8 N·m 필요(손끝 10 N × 80 mm, 추정). MG90S 정지토크 0.216 N·m(2.2 kg·cm@6 V, 가정) × 풀리비 8/6 → 0.29 N·m → 손끝 ~3.6 N. 10 N 하려면 비 3.7:1 → 서보 풀리 r≈2.2 mm, 90°에 서보 330° 회전 필요 → 180° 서보로 불가. 대안: 20~25 kg·cm 소형 버스 서보, 또는 감속기 + 리드스크류.<br>
+<b>손목 결합</b>: 케이블이 가이드 사이(24 mm)에서 맨줄로 손목을 지남. 손목 각을 알기 때문에 서보 보정으로 상쇄 가능 (체크박스). 장력 변화는 텐셔너로 흡수.<br>
+<b>가정</b>: 모든 치수·질량·토크는 추정, 서보 치수는 공칭값. 외부 3D 에셋 사용 안 함 (전부 코드로 생성).`;
+
+// ---------------- UI ----------------
+const slDiv=document.getElementById('sliders');const slEls={};
+SL.forEach(([k,n,a,b])=>{const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<label>${n}</label><input type="range" min="${a}" max="${b}" step="1" value="${S[k]}"><output>${S[k]}</output>`;
+  const inp=r.querySelector('input'),out=r.querySelector('output');
+  inp.addEventListener('input',()=>{S[k]=+inp.value;out.textContent=inp.value;update();});
+  slEls[k]={inp,out};slDiv.appendChild(r);});
+function syncSliders(){SL.forEach(([k])=>{slEls[k].inp.value=S[k];slEls[k].out.textContent=Math.round(S[k]);});}
+const HAND_PRE={
+  open:['펴기',{index:0,middle:0,ring:0,little:0,tflex:0,topp:0}],
+  fist:['주먹',{index:90,middle:92,ring:92,little:92,tflex:55,topp:40}],
+  pinch:['집기(엄지-검지)',{index:38,middle:25,ring:30,little:35}],
+  point:['가리키기',{index:0,middle:90,ring:92,little:92,tflex:50,topp:55}],
+  v:['브이',{index:0,middle:0,ring:92,little:92,tflex:50,topp:60}],
+  cup:['컵 잡기',{index:42,middle:46,ring:50,little:55,tflex:12,topp:40}],
+};
+const ARM_PRE={
+  down:['팔 내리기',{sflex:0,sabd:0,srot:0,elbow:0,pron:0,wflex:0,wdev:0}],
+  reach:['앞으로 뻗기',{sflex:90,sabd:0,srot:0,elbow:0,pron:-80,wflex:0,wdev:0}],
+  cuplift:['물컵 들기',{sflex:20,sabd:5,srot:0,elbow:95,pron:0,wflex:-10,wdev:0}],
+  wave:['손 흔들기',{sflex:15,sabd:75,srot:-75,elbow:100,pron:0,wflex:0,wdev:0}],
+};
+let curHand='open',curArm='';
+function applyHand(k){curHand=k;Object.assign(S,HAND_PRE[k][1]);
+  if(k==='pinch'){update();const b=solvePinch();S.index=Math.round(b[1]*2)/2;S.tflex=Math.round(b[2]*2)/2;S.topp=Math.round(b[3]*2)/2;}
+  syncSliders();update();markBtns();}
+function applyArm(k){curArm=k;Object.assign(S,ARM_PRE[k][1]);waving=(k==='wave');showCup=(k==='cuplift');
+  if(k==='cuplift'){Object.assign(S,HAND_PRE.cup[1]);curHand='cup';}
+  if(k==='wave'){Object.assign(S,HAND_PRE.open[1]);curHand='open';}
+  syncSliders();update();markBtns();}
+const hp=document.getElementById('handPre'),ap=document.getElementById('armPre');
+Object.entries(HAND_PRE).forEach(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>applyHand(k);hp.appendChild(b);});
+Object.entries(ARM_PRE).forEach(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>applyArm(k);ap.appendChild(b);});
+const MODES={skin:'사실(피부)',xray:'X-ray',exploded:'분해도'};
+const mb=document.getElementById('modeBtns');
+Object.entries(MODES).forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{setMode(k);markBtns();};mb.appendChild(b);});
+const VIEWS={front:'앞',side:'옆',top:'위',hand:'손 근접',grip:'엄지쪽',palm:'손바닥',arm:'팔 전체',shoulder:'어깨'};
+const vb=document.getElementById('viewBtns');
+Object.entries(VIEWS).forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{setView(k);markBtns();};vb.appendChild(b);});
+let curView='front';
+function markBtns(){
+  hp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curHand));
+  ap.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curArm));
+  mb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===mode));
+  vb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curView));
+}
+function setMode(m){mode=m;explode=m==='exploded'?1:0;
+  skinMeshes.forEach(s=>{s.visible=m!=='exploded';});
+  const x=m==='xray';
+  [M.skin,M.nail].forEach(mt=>{mt.transparent=x;mt.opacity=x?0.13:1;mt.depthWrite=!x;mt.needsUpdate=true;});
+  skinMeshes.forEach(s=>{s.castShadow=!x;});
+  M.ptfe.opacity=0.5;
+  document.getElementById('modeTxt').textContent='모드: '+MODES[m]+(m==='skin'?' — 피부를 반투명으로 보려면 X-ray':'');
+  update();
+}
+['ckComp','ckSpring','ckLoad'].forEach(id=>document.getElementById(id).addEventListener('change',update));
+document.getElementById('ckLabels').addEventListener('change',e=>{showLabels=e.target.checked;});
+document.getElementById('ckTheme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.checked?'dark':'light';applyTheme();});
+
+// ---------------- camera views ----------------
+function setView(v){curView=v;
+  scene.updateMatrixWorld(true);resize();
+  const dirIn=(g,x,y,z)=>{const q=g.getWorldQuaternion(new THREE.Quaternion());return V(x,y,z).normalize().applyQuaternion(q);};
+  let tgt,dir,up,ext;
+  const mid=()=>fore.localToWorld(V(-110,0,0)).add(hand.localToWorld(V(70,0,0))).multiplyScalar(0.5);
+  // fore frame: +X toward fingers, +Y back of hand, +Z thumb side
+  if(v==='front'){tgt=mid();dir=dirIn(fore,0.55,0.75,0.75);up=dirIn(fore,0,1,0);ext=470;}
+  else if(v==='side'){tgt=mid();dir=dirIn(fore,0,0.12,1);up=dirIn(fore,0,1,0);ext=500;}
+  else if(v==='top'){tgt=mid();dir=dirIn(fore,0,1,0.001);up=dirIn(fore,0,0,1);ext=500;}
+  else if(v==='hand'){tgt=hand.localToWorld(V(55,-5,5));dir=dirIn(hand,0.5,0.8,0.65);up=dirIn(hand,0,1,0);ext=250;}
+  else if(v==='grip'){tgt=hand.localToWorld(V(70,-20,10));dir=dirIn(hand,0.35,-0.25,1);up=dirIn(hand,0,1,0);ext=240;}
+  else if(v==='palm'){tgt=hand.localToWorld(V(55,0,5));dir=dirIn(hand,0.1,-1,0.25);up=dirIn(hand,0,0,1);ext=270;}
+  else if(v==='arm'){const a=V(0,0,0),b=hand.localToWorld(V(60,0,0));tgt=a.clone().add(b).multiplyScalar(0.5).add(V(0,-60,0));dir=V(0.62,0.3,-0.72);up=V(0,1,0);ext=1050;}
+  else if(v==='shoulder'){tgt=V(-20,-60,10);dir=V(0.5,0.35,-0.8);up=V(0,1,0);ext=420;}
+  const phv=(!document.body.classList.contains('nopanel')&&innerWidth<=720)?0.46*innerHeight:0;
+  const t=Math.tan(camera.fov*D2R/2)*((innerHeight-phv)/innerHeight),visA=Math.max(0.4,(innerWidth-panelW())/(innerHeight-phv));
+  const dist=Math.max(ext/2/t,ext/2/(t*visA))*1.05;
+  camera.position.copy(tgt).addScaledVector(dir.normalize(),dist);camera.up.copy(up.normalize());
+  controls.target.copy(tgt);camera.lookAt(tgt);controls.update();
+  key.target.position.copy(tgt);key.position.copy(tgt).add(V(700,900,-600));
+}
+
+// ---------------- hash ----------------
+function parseHash(){
+  const h={};location.hash.replace(/^#/,'').split('&').forEach(kv=>{if(!kv)return;const [k,v]=kv.split('=');h[decodeURIComponent(k)]=decodeURIComponent(v||'');});
+  if(h.panel==='0')document.body.classList.add('nopanel');
+  if(h.theme)document.documentElement.dataset.theme=h.theme;
+  if(h.arm&&ARM_PRE[h.arm])applyArm(h.arm);
+  if(h.preset&&HAND_PRE[h.preset])applyHand(h.preset);
+  SL.forEach(([k,,a,b])=>{if(h[k]!==undefined)S[k]=clamp(+h[k],a,b);});
+  if(h.comp==='0')document.getElementById('ckComp').checked=false;
+  if(h.spring==='0')document.getElementById('ckSpring').checked=false;
+  if(h.labels==='1'){showLabels=true;document.getElementById('ckLabels').checked=true;}
+  if(h.wave==='0')waving=false;
+  if(h.debug)scene.traverse(o=>{if(o.geometry&&o.geometry.attributes.position){const a=o.geometry.attributes.position.array;for(let i=0;i<a.length;i++)if(!isFinite(a[i])){console.log('NaN geo',o.type,o.geometry.type,o.parent&&o.parent.type,o.position.toArray().join(','));break;}}});
+  syncSliders();
+  setMode(MODES[h.mode]?h.mode:'skin');
+  applyTheme();
+  setView(VIEWS[h.view]?h.view:'front');
+  markBtns();
+}
+window.addEventListener('hashchange',parseHash);
+
+// ---------------- loop ----------------
+function panelW(){return (!document.body.classList.contains('nopanel')&&innerWidth>720)?366:0;}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);const pw=panelW();
+  const ph=(!document.body.classList.contains('nopanel')&&w<=720)?Math.round(Math.min(0.46*h,document.getElementById('panel').offsetHeight||0.46*h)):0;
+  if(pw){camera.aspect=(w+pw)/h;camera.setViewOffset(w+pw,h,pw,0,w,h);}
+  else if(ph){camera.aspect=w/(h+ph);camera.setViewOffset(w,h+ph,0,ph,w,h);}
+  else{camera.clearViewOffset();camera.aspect=w/h;}
+  camera.updateProjectionMatrix();}
+addEventListener('resize',resize);
+const clock=new THREE.Clock();
+function updateLabels(){
+  lblDivs.forEach(({l,d})=>{if(!showLabels||!l.obj.visible){d.style.display='none';return;}
+    const p=l.obj.localToWorld(l.p.clone()).project(camera);
+    if(p.z>1){d.style.display='none';return;}
+    d.style.display='block';d.style.left=((p.x+1)/2*innerWidth)+'px';d.style.top=((1-p.y)/2*innerHeight)+'px';});
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if(waving){const t=clock.getElapsedTime();S.wdev=5+22*Math.sin(t*5);S.elbow=100+8*Math.sin(t*5+1);update();}
+  controls.update();renderer.render(scene,camera);updateLabels();
+}
+resize();applyTheme();sweepTable();
+applyHand('open');
+parseHash();
+loop();
+</script>
+</body>
+</html>

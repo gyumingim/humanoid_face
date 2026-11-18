@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 전체 구조</title>
+<style>
+:root{
+  --bg:#f6f6f3; --panel:#ffffff; --ink:#1d1f22; --muted:#666b73; --line:#d9dad6; --accent:#2f6fd0;
+  --warn:#9a5b00; --warnbg:#fff3df; --ok:#1f7a3f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181b; --panel:#1f2226; --ink:#e7e8ea; --muted:#9aa0a8; --line:#33373d; --accent:#6ea0ff;
+    --warn:#f0b35a; --warnbg:#3a2c14; --ok:#6fd08f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181b; --panel:#1f2226; --ink:#e7e8ea; --muted:#9aa0a8; --line:#33373d; --accent:#6ea0ff;
+  --warn:#f0b35a; --warnbg:#3a2c14; --ok:#6fd08f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+header{padding:16px 16px 4px;max-width:1400px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sub{color:var(--muted);font-size:13px}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+.kpi b{display:block;font-size:20px}
+.kpi span{color:var(--muted);font-size:12px}
+main{max-width:1400px;margin:0 auto;padding:0 16px 40px}
+.view{display:grid;grid-template-columns:1fr 300px;gap:12px}
+@media (max-width:860px){.view{grid-template-columns:1fr}}
+#c3d{position:relative;height:640px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#c3d canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:rgba(20,20,20,.85);color:#fff;font-size:12px;padding:4px 7px;border-radius:4px;display:none;max-width:260px}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.ctl h3{font-size:13px;margin:8px 0 4px;color:var(--muted)}
+.ctl label{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:6px;font-size:12px;margin:2px 0}
+.ctl input[type=range]{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}
+button.on{border-color:var(--accent);color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.grp td{background:var(--bg);font-weight:600}
+.as{color:var(--warn);font-size:11px;background:var(--warnbg);border-radius:3px;padding:0 4px;white-space:nowrap}
+.cat{color:var(--ok);font-size:11px;white-space:nowrap}
+.note{color:var(--muted);font-size:12px;margin:6px 0}
+ul.q li{margin:4px 0}
+code{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>휴머노이드 전체 구조 (골격 배치)</h1>
+  <div class="sub">여성 165 cm 기준 · 피부/표정/발가락 없음 · 상자와 원통으로만 그린 배치도 · 2026-11-17 · 세부 형상은 사용자가 직접 설계</div>
+  <div class="summary" id="kpis"></div>
+  <div class="note"><span class="as">추정</span>/<span class="as">가정</span> 표시는 카탈로그 값이 아닌 숫자. <span class="cat">카탈로그</span> 는 판매처·데이터시트 값(팀 노트에서 옮김, 공식 데이터시트 재확인 필요한 것 있음).</div>
+</header>
+<main>
+  <div class="view">
+    <div id="c3d"><div id="tip"></div></div>
+    <div class="ctl">
+      <h3>자세</h3>
+      <div class="btns" id="presets"></div>
+      <h3>관절 (도)</h3>
+      <div id="sliders"></div>
+      <h3>보기</h3>
+      <div class="btns">
+        <button id="bAct" class="on">구동기 상자</button>
+        <button id="bShell" class="on">링크 반투명</button>
+        <button id="bAxis" class="on">관절 축</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="note">마우스: 끌기 = 돌리기, 휠 = 확대, 오른쪽 끌기 = 이동. 부품에 마우스를 올리면 이름이 보임.</div>
+    </div>
+  </div>
+
+  <h2>1. 관절 목록 (자유도 <span id="dofT"></span>)</h2>
+  <div class="tw"><table id="tJoint"></table></div>
+  <div class="note">토크 "정격/피크" 는 구동기 단품 값. 리니어 관절은 힘(N) × 모멘트 팔로 바꾼 관절 토크. "요구" 는 팀 노트의 계산(55 kg 하중) — 모두 추정.</div>
+
+  <h2>2. 링크 길이 (INTERFACES.md)</h2>
+  <div class="tw"><table id="tLink"></table></div>
+
+  <h2>3. 구동기 개수</h2>
+  <div class="tw"><table id="tCount"></table></div>
+
+  <h2>4. 전체 질량 예산 (목표 50 ± 3 kg)</h2>
+  <div class="tw"><table id="tMass"></table></div>
+
+  <h2>5. 배터리 사용 시간 (추정)</h2>
+  <div class="tw"><table id="tBatt"></table></div>
+
+  <h2>6. 배선 · 통신 버스</h2>
+  <div class="tw"><table id="tBus"></table></div>
+  <div class="note" id="busNote"></div>
+
+  <h2>7. 사용자에게 묻는 것 (열린 문제)</h2>
+  <ul class="q" id="qList"></ul>
+
+  <h2>8. 출처</h2>
+  <ul class="q" id="srcList"></ul>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// ===== 데이터 (숫자 출처: INTERFACES.md, hand3d_progress.md, leg3d_critique_v2.md, torso3d_progress.md) =====
+// 태그: [가정] [추정] [카탈로그]
+const TYPES = {
+  harm:{c:'#8a5cd6', n:'하모닉 감속 구동기 (EYOU)'},
+  qdd: {c:'#e07b24', n:'BLDC 일체형 구동기 (RobStride / CubeMars)'},
+  cyc: {c:'#d0443c', n:'BLDC + 사이클로이드'},
+  lin: {c:'#2f78c4', n:'리니어 (모터 + 볼나사)'},
+  srv: {c:'#2f9e55', n:'버스 서보 XC330'},
+  n20: {c:'#17a2a8', n:'N20 기어모터 + 나사봉'},
+  bat: {c:'#e5c22a', n:'배터리'},
+  cpu: {c:'#7d8590', n:'컴퓨터 · 전원'}
+};
+// [묶음, 관절, 축, 범위(°), 구동기, 종류, 정격/피크, 감속, 단품 질량 kg, 모터 수(이 관절 몫), 요구 토크, 쪽수(1=가운데, 2=좌우)]
+const J = [
+ ['목','목 회전 (yaw)','세로 y','±70 [가정]','RobStride 02 (가슴 위, 목 플랜지 아래)','qdd','6 / 17 N·m [카탈로그]','내장','0.405',1,'~2 N·m [추정]',1],
+ ['목','목 숙임 (pitch)','좌우 x','−30…+40 [가정]','RobStride 02 (머리 밑)','qdd','6 / 17 N·m [카탈로그]','내장','0.405',1,'~3 N·m (머리 2 kg × 70 mm + 가속) [추정]',1],
+ ['목','목 갸웃 (roll)','앞뒤 z','±20 [가정]','RobStride 02 (머리 밑) — 뺄지 질문 1','qdd','6 / 17 N·m [카탈로그]','내장','0.405',1,'~2 N·m [추정]',1],
+ ['허리','허리 비틀기','세로 y','±35 (깊이 숙이면 줄어듦)','BLDC 8108 + 사이클로이드 (골반 안, 크로스롤러)','cyc','미확인 [가정]','30:1 [가정]','~0.6 [가정]',1,'몸통 노트 45 / 72 N·m [추정]',1],
+ ['허리','허리 굽힘','좌우 x','−20…+50','리니어 2개 같이 (maxon EC-i 40 70 W + 유성 26:1 + 볼나사 SFU1204, 배 앞)','lin','개당 연속 1679 / 피크 2500 N, 팔 46.5 mm [추정]','26:1 [가정] + 나사','~0.45 [가정]',2,'정적 최악 922 N (리니어 1개) [추정]',1],
+ ['허리','허리 옆굽힘','앞뒤 z','±25 (굽힘 따라 줄어듦)','위 리니어 2개 차동','lin','팔 37 mm [추정]','—','(위와 같음)',0,'—',1],
+ ['어깨','어깨 굽힘','좌우 x','−40…+160 [가정]','EYOU RHU20L-70 하모닉 (몸통 안 예약 상자)','harm','정격·피크 미확인 (카탈로그 확인 필요)','70:1 하모닉 (이름 기준) [추정]','0.811 [카탈로그]',1,'정적 ~14 N·m (팔 수평 + 손에 1 kg) [추정]',2],
+ ['어깨','어깨 벌림','앞뒤 z','0…+150 [가정]','EYOU RHU20L-70 (몸통 안, Ø10 속축 + 베벨 1:1)','harm','미확인','70:1 [추정]','0.811 [카탈로그]',1,'~14 N·m [추정]',2],
+ ['어깨','위팔 회전','팔 길이축','±70','RobStride 02 급 (위팔 위) [가정]','qdd','6 / 17 N·m [카탈로그]','내장','0.405',1,'~3 N·m [추정]',2],
+ ['팔','팔꿈치','좌우 x','0…135','RobStride 02 + 벨트 1:1 (위팔 안)','qdd','6 / 17 N·m [카탈로그]','내장 + 1:1','0.405',1,'정적 5.4 N·m (연속 6 에 여유 적음) [추정]',2],
+ ['팔','아래팔 회전','팔 길이축','±80','XC330-M288-T + 기어 3:1 (아래팔 자뼈쪽)','srv','정지 1.10 N·m (6 V) [카탈로그] ×3','3:1','0.023 [카탈로그]',1,'~0.5 N·m [추정]',2],
+ ['팔','손목 굽힘','손바닥 쪽','−55…+70','N20 100:1 ×2 + M4 나사봉 캐리지 (손목 2축을 2개가 같이)','n20','모터 정지 0.157 N·m (외삽) → 관절 2.58 N·m [추정]','100:1','~0.010 [가정]',1,'0.95 N·m [추정]',2],
+ ['팔','손목 옆','엄지 쪽','−20…+30','위 N20 2개 차동','n20','관절 2.22 N·m [추정]','100:1','~0.010 [가정]',1,'~0.5 N·m [추정]',2],
+ ['손','검지','굽힘','0…90 [가정]','XC330 + 줄 (복귀 스프링)','srv','1.10 N·m [카탈로그]','풀리','0.023',1,'손끝 ~7 N [추정]',2],
+ ['손','중지','굽힘','0…90 [가정]','XC330 + 줄','srv','1.10 N·m [카탈로그]','풀리','0.023',1,'—',2],
+ ['손','약지+소지','굽힘 (차동 1개)','0…90 [가정]','XC330 + 줄 + 손바닥 차동 풀리','srv','1.10 N·m [카탈로그]','풀리','0.023',1,'—',2],
+ ['손','엄지 CMC A','맞섬','[가정]','XC330 + 드럼','srv','1.10 N·m [카탈로그]','드럼','0.023',1,'—',2],
+ ['손','엄지 CMC B','벌림','[가정]','XC330 + 드럼','srv','1.10 N·m [카탈로그]','드럼','0.023',1,'—',2],
+ ['손','엄지 MCP','굽힘','[가정]','XC330 + 줄','srv','1.10 N·m [카탈로그]','풀리','0.023',1,'—',2],
+ ['다리','고관절 굽힘','좌우 x','−20…+100 [가정]','CubeMars AK80-64 급 (골반 안, 고관절 축 위) — 검토 A안','qdd','48 / 120 N·m [카탈로그, 판매처]','64:1','0.85 [카탈로그]',1,'연속 22 / 피크 66 N·m (55 kg) [추정]',2],
+ ['다리','고관절 벌림','앞뒤 z','−15…+30 [가정]','리니어: TQ ILM50x14 ×2 + 볼나사 리드 6 (허벅지 바깥, 팔 40 mm)','lin','연속 1018 / 피크 2639 N → 41 / 106 N·m [추정]','나사','ILM 0.135 ×2 [카탈로그] + 나사·몸체 ~0.35 [가정]',2,'연속 27.5 / 피크 49.5 N·m [추정]',2],
+ ['다리','고관절 회전','넙다리 축','±35','RobStride 02 (허벅지 위, 고관절 아래 175~221)','qdd','6 / 17 N·m [카탈로그]','내장','0.405',1,'걷기 피크 ~11 N·m [추정]',2],
+ ['다리','무릎','좌우 x','0…106 (발목 0° 때; 발목 −20° 면 92)','RobStride 04 (허벅지 속, 무릎 위 130) + 4절 링크','qdd','40 / 120 N·m [카탈로그]','내장 + 4절 0.54~1.5','1.42 [카탈로그]',1,'앉았다 일어서기 피크 ~80 N·m [추정]',2],
+ ['다리','발목 굽힘','좌우 x','−40…+25 [가정]','리니어 2개 같이 (각 ILM50x14 ×2 + 볼나사, 종아리 뒤)','lin','개당 연속 1018 / 피크 2639 N, 팔 22~43 mm [추정]','나사','ILM 0.135 ×4 [카탈로그] + ~0.7 [가정]',4,'걷기 피크 ~98 N·m [추정]',2],
+ ['다리','발목 번짐','앞뒤 z','±20 [가정]','위 리니어 2개 차동','lin','팔 최소 6.6 mm [추정]','—','(위와 같음)',0,'~17 N·m [추정]',2]
+];
+const LINKS = [
+ ['바닥 → 고관절 중심','840','고관절 중점 = 몸통 원점'],
+ ['고관절 좌우 x','±85',''],
+ ['허벅지 (고관절 → 무릎)','390','INTERFACES 다리 v2'],
+ ['정강이 (무릎 → 발목)','385',''],
+ ['발목 중심 높이','65',''],
+ ['발 판 길이','240','발가락 없음, 평판'],
+ ['고관절 → 허리 비틀기 축','105','몸통 v2 크로스롤러 높이'],
+ ['고관절 → 허리 짐벌','192 (뒤로 20)','몸통 v2'],
+ ['고관절 → 어깨 중심','y +466, x ±165',''],
+ ['위팔 / 아래팔 / 손','290 / 235 / 175',''],
+ ['고관절 → 목 플랜지','598 (Ø60)',''],
+ ['목 플랜지 → 머리 숙임 축','~45 [가정]',''],
+ ['머리 상자 (폭·높이·깊이)','150 × 210 × 185 [가정]','얼굴 없음, 정수리 ≈ 1650'],
+ ['팔·다리 플랜지','Ø80, 볼트원 Ø68 M4 ×6','']
+];
+const MASS = [
+ ['다리 ×2','22.0','2 × 11.0 [추정]','다리 v2 부품표 10.9 + 드라이버·배선 → 11.5~12.5 (검토). 고관절 A안 (RS04 2개 → AK80 + 리니어) 로 ~0.5~1 kg 줄 것 [추정]. 새 부품표 없음.'],
+ ['팔 ×2 (몸통 밖)','5.2','2 × 2.59','팔 v5 부품표 (손 0.22, 아래팔 0.58, 위팔 0.98, 어깨 0.81)'],
+ ['팔 구동기 (몸통 안) ×2','3.5','2 × 1.75','하모닉 2 × 0.811 [카탈로그] + 벨트·판 0.13'],
+ ['몸통 (골반·허리·가슴·허리 구동기 3·배터리·컴퓨터·송풍기)','15.9','몸통 v2','피부·폼 포함 여부 확인 필요 → 피부 없애면 줄어듦 [추정]'],
+ ['머리 + 목 (얼굴 기구 없음)','3.0','[가정]','껍데기·카메라 1.3 + 목 RS02 3개 1.2 + 틀 0.5'],
+ ['배선·드라이버 여유','1.0','[가정]','CAN 케이블, 비상정지, 강압기']
+];
+const BATT = {
+ spec:'10S2P 21700 ×20 (P50B 급 [가정]), 36 V 공칭 (30~42 V), 10 Ah, 360 Wh — 몸통 v2, 가슴 가운데 세로 기둥',
+ usable:0.85,
+ rows:[
+  ['가만히 서 있기','130','컴퓨터 40 + 관절 유지 70 + 송풍기·센서 20 [추정]'],
+  ['팔 작업 (서서)','200','[추정]'],
+  ['걷기','400','비슷한 크기 휴머노이드 공개값 범위 300~500 W 에서 고름 [추정]']
+ ]
+};
+const BUS = [
+ ['CAN-FD 1','왼다리','AK80-64, RS02, RS04, ILM 드라이버 ×6 (벌림 2, 발목 4)','9','1 Mbps 이상, 500 Hz 제어 [가정]'],
+ ['CAN-FD 2','오른다리','같음','9',''],
+ ['CAN-FD 3','왼팔','EYOU ×2 (CAN 지원 여부 확인 필요), RS02 ×2, 아래팔 중계 보드 1','5',''],
+ ['CAN-FD 4','오른팔','같음','5',''],
+ ['CAN-FD 5','몸통·목','허리 비틀기 드라이버, 리니어 드라이버 ×2 (maxon, EPOS4 급 [가정]), 목 RS02 ×3','6',''],
+ ['TTL (Dynamixel 2.0) ×2','각 아래팔','XC330 ×7 데이지 체인 (3선). 중계 보드가 CAN ↔ TTL 변환 + N20 2개 H브리지·엔코더','7 + N20 2','중계 보드 STM32G4 급 [가정], 6 V 강압기']
+];
+const BUSNOTE = '전원: 배터리 → BMS → 퓨즈 → 비상정지 접촉기 → 분배판 → 버스마다 퓨즈. 컴퓨터는 강압기(12~19 V). 팔꿈치·아래팔 회전을 지나는 선은 36 V·GND·CAN H/L 4가닥 뿐 (XC330 7개 선은 아래팔 안에서 끝남). 플랜지 배선 구멍은 INTERFACES 대로 중심 벗어난 Ø14 ×2. IMU: 골반 1 + 머리 1 [가정]. 버스 수·노드 수는 [추정].';
+const QS = [
+ '목 자유도: 3 (회전·숙임·갸웃) 로 그렸음. 2 (갸웃 빼기) 면 −0.4 kg. 그리고 RS02 (Ø78) 는 목 플랜지 Ø60 안에 안 들어감 → 목 구동기를 가슴 위·머리 밑에 두는 배치로 괜찮은가?',
+ '전압: 배터리 10S (36 V). AK80-64·RobStride 는 48 V 기준이라 최고 속도가 ~25 % 줄어듦 [추정]. 고관절 굽힘은 48 V 에서도 속도 여유가 거의 없었음 (다리 검토). 12S~13S 로 올릴까? (배터리 기둥이 길어짐)',
+ '어깨 하모닉 EYOU RHU20L-70: 정격·피크 토크와 통신 방식(CAN?) 카탈로그 미확인. 데이터시트가 있나?',
+ '손: 지금은 구동 6개 (검지·중지·약지+소지·엄지 3). 세부는 직접 하신다고 했으니 자리만 잡음 — 그리퍼 수준(1~2개)으로 줄일 생각이 있나?',
+ '다리 질량: 고관절 A안 반영 부품표가 아직 없음 (22 kg 은 추정). 직접 설계 때 다리 한 쪽 11 kg 이하를 목표로 하면 되나?',
+ '피부를 없앴으니 겉은 단단한 덮개(3D 프린트 껍데기)인가, 골격 그대로인가? 몸통 15.9 kg 에 피부·폼이 들어 있으면 그만큼 빠짐.',
+ '무릎 한계 106° (발목 −20° 면 92°): 깊은 쪼그려 앉기는 안 됨. 괜찮은가? (페이지의 쪼그림 자세는 이 한계로 멈춤)',
+ '고관절 벌림·발목 리니어 = 프레임리스 모터라 드라이버가 다리마다 6개. 드라이버 자리(허벅지/종아리 안)를 정해야 함.',
+ '컴퓨터: 몸통 v2 는 56×32×52 mm 소형 보드 [가정]. 어떤 보드를 쓸지 정해지면 전력·발열 표를 다시 계산.'
+];
+const SRC = [
+ 'ROBOTIS e-Manual XC330-M288-T: <a href="https://emanual.robotis.com/docs/en/dxl/x/xc330-m288/">emanual.robotis.com/docs/en/dxl/x/xc330-m288/</a> (정지 토크·크기·23 g, 팔 노트에서 확인)',
+ 'RobStride 02 / 04: 판매처 표기 (openelab.io, pakronics.com.au) — 팀 노트 인용, 공식 데이터시트 재확인 필요',
+ 'CubeMars AK80-64: <a href="https://www.cubemars.com/">cubemars.com</a> 판매처 값 (48 / 120 N·m, Ø98×61.9, 0.85 kg). 출력 속도 60 rpm 은 Kv×전압으로 낸 추정',
+ 'TQ RoboDrive ILM50x14: TQ 데이터시트 정격 0.54 N·m, 135 g (다리 검토 인용)',
+ 'EYOU RHU20L-70: 질량 0.811 kg 은 판매처 1곳 표기 (팔 노트). 토크 미확인',
+ 'Pololu N20 HPCB 6 V 100:1: Pololu 비교표 (0.157 N·m 는 외삽)',
+ 'maxon EC-i 40 70 W, 볼나사 SFU1204 (Anaheim 카탈로그): 몸통 노트 인용',
+ '프로젝트 노트: INTERFACES.md, hand3d_progress.md (팔 v4·v5), leg3d_critique_v2.md (고관절 A안), torso3d_progress.md (몸통 v2)'
+];
+
+// ===== 표 =====
+const tagf = s => String(s)
+  .replace(/\[(가정|추정)\]/g, '<span class="as">$1</span>')
+  .replace(/\[(카탈로그[^\]]*)\]/g, '<span class="cat">$1</span>');
+const row = (cells, cls) => `<tr${cls ? ` class="${cls}"` : ''}>` + cells.map(c => c[1] ? `<td class="n">${tagf(c[0])}</td>` : `<td>${tagf(c[0])}</td>`).join('') + '</tr>';
+const head = h => '<tr>' + h.map(x => `<th>${x}</th>`).join('') + '</tr>';
+
+let dof = 0, motors = 0, last = '';
+let tj = head(['관절','축','범위 (°)','구동기 (위치)','정격 / 피크','감속','단품 kg','모터 수','요구 (추정)','개수']);
+const dofBy = {};
+J.forEach(j => {
+  if (j[0] !== last){ tj += `<tr class="grp"><td colspan="10">${j[0]}</td></tr>`; last = j[0]; }
+  dof += j[11]; motors += j[9]*j[11]; dofBy[j[0]] = (dofBy[j[0]] || 0) + j[11];
+  const sw = `<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${TYPES[j[5]].c};margin-right:5px"></i>`;
+  tj += row([[j[1]],[j[2]],[j[3]],[sw + j[4]],[j[6]],[j[7]],[j[8]],[String(j[9]),1],[j[10]],[j[11] === 2 ? '좌우 ×2' : '1']]);
+});
+document.getElementById('tJoint').innerHTML = tj;
+document.getElementById('dofT').textContent = dof;
+
+document.getElementById('tLink').innerHTML = head(['항목','값 (mm)','메모']) + LINKS.map(l => row([[l[0]],[l[1],1],[l[2]]])).join('');
+
+// 구동기 개수 (종류별)
+const cnt = {};
+J.forEach(j => { if (j[9]) cnt[j[5]] = (cnt[j[5]] || 0) + j[9]*j[11]; });
+const CNTNAME = {harm:'EYOU RHU20L-70 (어깨)', qdd:'RobStride 02 ×9 · RobStride 04 ×2 · AK80-64 ×2', cyc:'허리 비틀기 BLDC 8108', lin:'리니어 모터 (ILM50x14 ×12, maxon ×2)', srv:'XC330-M288-T', n20:'N20 100:1'};
+let tc = head(['종류','모델','개수']);
+for (const k in cnt) tc += row([[`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${TYPES[k].c};margin-right:5px"></i>` + TYPES[k].n],[CNTNAME[k]],[String(cnt[k]),1]]);
+tc += row([['<b>합</b>'],['자유도 ' + dof + ' (목 ' + dofBy['목'] + ', 허리 ' + dofBy['허리'] + ', 팔 ' + (dofBy['어깨'] + dofBy['팔'] + dofBy['손']) + ', 다리 ' + dofBy['다리'] + ')'],['<b>' + motors + '</b>',1]]);
+document.getElementById('tCount').innerHTML = tc;
+
+let msum = 0;
+let tm = head(['모듈','kg','계산','근거']);
+MASS.forEach(m => { msum += +m[1]; tm += row([[m[0]],[m[1],1],[m[2]],[m[3]]]); });
+const inT = Math.abs(msum - 50) <= 3;
+tm += row([['<b>합</b>'],['<b>' + msum.toFixed(1) + '</b>',1],[inT ? '목표 47~53 안 [추정]' : '목표 밖'],['다리 범위 10.5~12.5 kg/쪽을 넣으면 전체 49.6~53.6 [추정]']]);
+document.getElementById('tMass').innerHTML = tm;
+
+const usable = 360*BATT.usable;
+let tb = `<tr><td colspan="4">${tagf(BATT.spec)} · 쓸 수 있는 에너지 ${usable.toFixed(0)} Wh (BMS 차단 여유 ${Math.round((1-BATT.usable)*100)} % 뺌) <span class="as">가정</span></td></tr>`;
+tb += head(['상황','평균 전력 W','시간','근거']);
+BATT.rows.forEach(r => tb += row([[r[0]],[r[1] + ' [추정]',1],[(usable/+r[1]).toFixed(1) + ' h',1],[r[2]]]));
+document.getElementById('tBatt').innerHTML = tb;
+
+document.getElementById('tBus').innerHTML = head(['버스','구역','노드','노드 수','메모']) + BUS.map(b => row([[b[0]],[b[1]],[b[2]],[b[3],1],[b[4]]])).join('');
+document.getElementById('busNote').innerHTML = tagf(BUSNOTE);
+document.getElementById('qList').innerHTML = QS.map(q => `<li>${tagf(q)}</li>`).join('');
+document.getElementById('srcList').innerHTML = SRC.map(q => `<li>${q}</li>`).join('');
+
+document.getElementById('kpis').innerHTML = [
+  [dof, '자유도 (구동 관절)'], [motors, '모터 개수'], [msum.toFixed(1) + ' kg', '질량 합 (추정, 목표 50±3)'],
+  ['360 Wh', '배터리 10S2P'], [(usable/400).toFixed(1) + '~' + (usable/130).toFixed(1) + ' h', '걷기~서기 (추정)'], ['5 + 2', 'CAN-FD 버스 + TTL 버스']
+].map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+window.__ready = {dof, motors, mass: msum};
+try {
+
+// ===== 3D 골격 (단위 mm, 몸통 좌표: 원점 = 고관절 중점, x 오른쪽 +, y 위, z 앞) =====
+const S = 0.001, D = Math.PI/180;
+const box3 = document.getElementById('c3d');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+box3.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.88, 0);
+camera.position.set(1.9, 1.35, 2.6);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.85));
+const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(2, 4, 3); scene.add(dl);
+const grid = new THREE.GridHelper(3, 30, 0x999999, 0xcccccc); scene.add(grid);
+
+function setBg(){
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  scene.background = new THREE.Color(dark || '#f6f6f3');
+}
+setBg();
+
+const linkMat = new THREE.MeshStandardMaterial({color:0xaeb4bd, transparent:true, opacity:0.45, roughness:0.8, depthWrite:false});
+const MAT = {}, AXMAT = {};
+for (const k in TYPES){
+  MAT[k] = new THREE.MeshStandardMaterial({color:TYPES[k].c, roughness:0.55});
+  AXMAT[k] = new THREE.MeshBasicMaterial({color:TYPES[k].c});
+}
+const LINKM = [], ACTM = [], AXM = [], PICK = [];
+
+function G(parent, x, y, z){
+  const g = new THREE.Group(); g.userData.o = [x, y, z];
+  const p = parent.userData.o;
+  g.position.set((x-p[0])*S, (y-p[1])*S, (z-p[2])*S);
+  parent.add(g); return g;
+}
+function put(g, m, x, y, z){
+  const o = g.userData.o; m.position.set((x-o[0])*S, (y-o[1])*S, (z-o[2])*S); g.add(m); return m;
+}
+function cylGeo(r, h){ return new THREE.CylinderGeometry(r*S, r*S, h*S, 24); }
+function orient(m, ax){ if (ax === 'x') m.rotation.z = Math.PI/2; if (ax === 'z') m.rotation.x = Math.PI/2; }
+function named(m, name, list){ m.userData.name = name; list.push(m); PICK.push(m); return m; }
+function lbox(g, w, h, d, x, y, z, name){
+  return named(put(g, new THREE.Mesh(new THREE.BoxGeometry(w*S, h*S, d*S), linkMat), x, y, z), name, LINKM);
+}
+function link(g, a, b, r, name, mat, list){
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+  const m = new THREE.Mesh(cylGeo(r, A.distanceTo(B)), mat || linkMat);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), B.clone().sub(A).normalize());
+  const c = A.clone().add(B).multiplyScalar(0.5);
+  return named(put(g, m, c.x, c.y, c.z), name, list || LINKM);
+}
+function act(g, type, shape, x, y, z, name){
+  let m;
+  if (shape.cyl){ m = new THREE.Mesh(cylGeo(shape.cyl[0], shape.cyl[1]), MAT[type]); orient(m, shape.cyl[2]); }
+  else m = new THREE.Mesh(new THREE.BoxGeometry(shape.box[0]*S, shape.box[1]*S, shape.box[2]*S), MAT[type]);
+  return named(put(g, m, x, y, z), name + ' — ' + TYPES[type].n, ACTM);
+}
+function actLink(g, type, a, b, r, name){ return link(g, a, b, r, name + ' — ' + TYPES[type].n, MAT[type], ACTM); }
+function axisMk(g, ax, type, name, len){
+  const o = g.userData.o, L = len || 120;
+  const s = new THREE.Mesh(new THREE.SphereGeometry(10*S, 14, 10), AXMAT[type]);
+  put(g, s, o[0], o[1], o[2]); named(s, '관절: ' + name, AXM);
+  const c = new THREE.Mesh(cylGeo(2.5, L), AXMAT[type]); orient(c, ax);
+  put(g, c, o[0], o[1], o[2]); AXM.push(c);
+}
+
+const root = new THREE.Group(); root.userData.o = [0, 0, 0]; scene.add(root);
+const R = {arm:[], leg:[]};
+
+// --- 골반·허리 ---
+lbox(root, 300, 120, 180, 0, 40, -20, '골반 틀');
+for (const s of [-1, 1]) act(root, 'qdd', {cyl:[49, 62, 'x']}, s*47, 0, 0, '고관절 굽힘 AK80-64 급 (골반 안, A안)');
+act(root, 'cyc', {cyl:[40, 50, 'y']}, 0, 70, -30, '허리 비틀기 BLDC 8108 + 사이클로이드 30:1 [가정]');
+const tw = G(root, 0, 105, -30); axisMk(tw, 'y', 'cyc', '허리 비틀기');
+link(tw, [0,105,-30], [0,192,-20], 16, '허리 기둥');
+const wsF = G(tw, 0, 192, -20); axisMk(wsF, 'x', 'lin', '허리 굽힘 (리니어 2개)', 140);
+const wsS = G(wsF, 0, 192, -20); axisMk(wsS, 'z', 'lin', '허리 옆굽힘 (리니어 차동)', 140);
+for (const s of [-1, 1]){
+  actLink(tw, 'lin', [s*50, 150, 34], [s*50, 300, 56], 12, '허리 리니어 (maxon EC-i 40 + 볼나사 SFU1204)');
+  act(tw, 'lin', {cyl:[21, 111, 'y']}, s*82, 170, 10, '허리 리니어 구동 묶음 Ø42×111');
+}
+// --- 가슴 ---
+lbox(wsS, 260, 330, 170, 0, 395, -10, '가슴 틀');
+link(wsS, [0,192,-20], [0,598,-10], 14, '척추');
+link(wsS, [-165,466,0], [165,466,0], 10, '어깨 가로대');
+act(wsS, 'bat', {box:[47, 216, 70]}, 0, 354, -35, '배터리 10S2P 21700 ×20, 360 Wh');
+act(wsS, 'cpu', {box:[56, 46, 52]}, 0, 491, -30, '컴퓨터 + 송풍기 [가정]');
+act(wsS, 'cpu', {box:[90, 22, 40]}, 0, 225, 30, '전원 분배·비상정지·CAN 허브 [가정]');
+for (const s of [-1, 1]){
+  act(wsS, 'harm', {cyl:[35, 68, 'x']}, s*87, 466, 0, '어깨 굽힘 EYOU RHU20L-70 (몸통 안)');
+  act(wsS, 'harm', {cyl:[35, 68, 'x']}, s*87, 388, 0, '어깨 벌림 EYOU RHU20L-70 (몸통 안, 속축+베벨)');
+}
+// --- 목·머리 ---
+act(wsS, 'qdd', {cyl:[39, 45, 'y']}, 0, 562, -10, '목 회전 RobStride 02');
+const nY = G(wsS, 0, 598, -10); axisMk(nY, 'y', 'qdd', '목 회전');
+link(nY, [0,598,-10], [0,643,-10], 14, '목 기둥');
+act(nY, 'qdd', {cyl:[39, 45, 'x']}, -48, 643, -10, '목 숙임 RobStride 02');
+const nP = G(nY, 0, 643, -10); axisMk(nP, 'x', 'qdd', '목 숙임');
+act(nP, 'qdd', {cyl:[39, 45, 'z']}, 0, 650, -62, '목 갸웃 RobStride 02 (뺄 수 있음)');
+const nR = G(nP, 0, 643, -10); axisMk(nR, 'z', 'qdd', '목 갸웃');
+lbox(nR, 150, 210, 185, 0, 705, 15, '머리 상자 (얼굴 없음)');
+for (const s of [-1, 1]) act(nR, 'cpu', {box:[24, 16, 14]}, s*32, 725, 104, '카메라 [가정]');
+
+// --- 팔 (s = -1 왼쪽, +1 오른쪽) ---
+for (const s of [-1, 1]){
+  const X = s*165, a = {};
+  a.f = G(wsS, X, 466, 0); axisMk(a.f, 'x', 'harm', '어깨 굽힘');
+  a.a = G(a.f, X, 466, 0); axisMk(a.a, 'z', 'harm', '어깨 벌림');
+  a.r = G(a.a, X, 466, 0); axisMk(a.r, 'y', 'qdd', '위팔 회전');
+  link(a.r, [X,466,0], [X,176,0], 22, '위팔 290');
+  act(a.r, 'qdd', {cyl:[39, 45, 'y']}, X, 410, 0, '위팔 회전 RobStride 02 급 [가정]');
+  act(a.r, 'qdd', {cyl:[39, 45, 'x']}, X, 300, -6, '팔꿈치 RobStride 02 + 벨트 1:1');
+  a.e = G(a.r, X, 176, 0); axisMk(a.e, 'x', 'qdd', '팔꿈치');
+  a.p = G(a.e, X, 176, 0); axisMk(a.p, 'y', 'srv', '아래팔 회전');
+  link(a.p, [X,176,0], [X,-59,0], 19, '아래팔 235');
+  const yd = d => 176 - d;
+  act(a.p, 'srv', {box:[26, 34, 20]}, X - s*14, yd(69), -6, '아래팔 회전 XC330 + 기어 3:1');
+  for (const z of [-22, 0, 22]) act(a.p, 'srv', {box:[20, 34, 20]}, X + s*14, yd(101), z, 'XC330 (검지/중지/약지+소지)');
+  for (const z of [-12, 12]) act(a.p, 'srv', {box:[20, 34, 20]}, X - s*16, yd(137), z, 'XC330 (엄지 CMC A / 엄지 MCP)');
+  act(a.p, 'srv', {box:[20, 34, 20]}, X + s*14, yd(173), 0, 'XC330 (엄지 CMC B)');
+  for (const z of [-20, 20]) act(a.p, 'n20', {box:[12, 30, 10]}, X - s*14, yd(173), z, '손목 N20 100:1 + M4 나사봉');
+  a.wf = G(a.p, X, -59, 0); axisMk(a.wf, 'z', 'n20', '손목 굽힘', 80);
+  a.wd = G(a.wf, X, -59, 0); axisMk(a.wd, 'x', 'n20', '손목 옆', 80);
+  lbox(a.wd, 22, 92, 75, X, -59-50, 0, '손바닥 (평판)');
+  a.fg = [];
+  [[27, 44, 30], [9, 48, 32], [-9, 45, 30], [-27, 36, 26]].forEach(([z, l1, l2], i) => {
+    const f1 = G(a.wd, X, -150, z); lbox(f1, 13, l1, 14, X, -150-l1/2, z, '손가락 ' + (i+1));
+    const f2 = G(f1, X, -150-l1, z); lbox(f2, 12, l2, 13, X, -150-l1-l2/2, z, '손가락 ' + (i+1) + ' 끝');
+    a.fg.push(f1, f2);
+  });
+  const tb = G(a.wd, X - s*6, -82, 40); tb.rotation.x = -0.55;
+  const th = G(tb, X - s*6, -82, 40); lbox(th, 16, 62, 16, X - s*6, -82-31, 40, '엄지');
+  a.th = th;
+  R.arm.push(a);
+}
+
+// --- 다리 ---
+for (const s of [-1, 1]){
+  const X = s*85, l = {};
+  l.f = G(root, X, 0, 0); axisMk(l.f, 'x', 'qdd', '고관절 굽힘');
+  l.a = G(l.f, X, 0, 0); axisMk(l.a, 'z', 'lin', '고관절 벌림 (리니어)');
+  link(l.a, [X,0,0], [X,-198,0], 26, '허벅지 위');
+  actLink(l.a, 'lin', [X + s*42, -40, 0], [X + s*42, -170, 0], 26, '고관절 벌림 리니어 (ILM50x14 ×2 + 볼나사)');
+  act(l.a, 'qdd', {cyl:[39, 46, 'y']}, X, -198, 0, '고관절 회전 RobStride 02 (허벅지 위)');
+  l.y = G(l.a, X, -198, 0); axisMk(l.y, 'y', 'qdd', '고관절 회전');
+  link(l.y, [X,-198,0], [X,-390,0], 26, '허벅지 아래');
+  act(l.y, 'qdd', {box:[56, 120, 120]}, X, -265, -10, '무릎 RobStride 04 (+ 4절 링크)');
+  l.k = G(l.y, X, -390, 0); axisMk(l.k, 'x', 'qdd', '무릎');
+  link(l.k, [X,-390,0], [X,-775,0], 22, '정강이 385');
+  for (const dx of [-22, 22]) actLink(l.k, 'lin', [X + dx, -460, -42], [X + dx, -650, -42], 26, '발목 리니어 (ILM50x14 ×2 + 볼나사)');
+  l.p = G(l.k, X, -775, 0); axisMk(l.p, 'x', 'lin', '발목 굽힘 (리니어 2개)', 100);
+  l.r = G(l.p, X, -775, 0); axisMk(l.r, 'z', 'lin', '발목 번짐 (리니어 차동)', 100);
+  l.foot = lbox(l.r, 90, 20, 240, X, -830, 60, '발 판 240 (발가락 없음)');
+  R.leg.push(l);
+}
+
+R.leg.forEach((l, i) => { const X = (i ? 1 : -1)*85; link(l.r, [X,-775,0], [X,-820,0], 18, '발목 받침'); });
+
+// ===== 자세 =====
+// 좌우 값은 [왼, 오른]. 단위 도.
+const ZERO = () => ({ny:0, np:0, nr:0, tw:0, wf:0, ws:0,
+  sf:[0,0], sa:[8,8], sr:[0,0], el:[10,10], pr:[0,0], xf:[0,0], xd:[0,0], fg:[15,15],
+  hf:[0,0], ha:[0,0], hy:[0,0], kn:[0,0], ap:[0,0], ar:[0,0]});
+const PRESETS = {
+  stand: ['서기', {}],
+  armsfwd: ['팔 앞으로', {sf:[90,90], sa:[0,0], el:[0,0], fg:[40,40], np:15}],
+  squat: ['쪼그림 (무릎 한계 106°)', {hf:[85,85], kn:[106,106], ap:[21,21], wf:30, sf:[70,70], sa:[0,0], el:[20,20], np:-15}],
+  walk: ['걷기 한 걸음', {hf:[25,-15], kn:[5,25], ap:[0,15], sf:[-20,25], el:[15,30], tw:-6}],
+  reach: ['허리 숙여 집기', {wf:45, tw:20, sf:[60,30], sa:[0,10], el:[20,40], xf:[20,0], fg:[50,20], np:20, hf:[25,25], kn:[20,20], ap:[5,5]}]
+};
+let P = ZERO();
+const SIDE = ['sf','sa','sr','el','pr','xf','xd','fg','hf','ha','hy','kn','ap','ar'];
+
+function applyPose(){
+  nY.rotation.y = P.ny*D; nP.rotation.x = P.np*D; nR.rotation.z = P.nr*D;
+  tw.rotation.y = P.tw*D; wsF.rotation.x = P.wf*D; wsS.rotation.z = P.ws*D;
+  R.arm.forEach((a, i) => {
+    const s = i ? 1 : -1;
+    a.f.rotation.x = -P.sf[i]*D; a.a.rotation.z = s*P.sa[i]*D; a.r.rotation.y = s*P.sr[i]*D;
+    a.e.rotation.x = -P.el[i]*D; a.p.rotation.y = s*P.pr[i]*D;
+    a.wf.rotation.z = -s*P.xf[i]*D; a.wd.rotation.x = P.xd[i]*D;
+    a.fg.forEach(g => g.rotation.z = -s*P.fg[i]*D);
+    a.th.rotation.z = -s*0.5*P.fg[i]*D;
+  });
+  R.leg.forEach((l, i) => {
+    const s = i ? 1 : -1;
+    l.f.rotation.x = -P.hf[i]*D; l.a.rotation.z = s*P.ha[i]*D; l.y.rotation.y = s*P.hy[i]*D;
+    l.k.rotation.x = P.kn[i]*D; l.p.rotation.x = -P.ap[i]*D; l.r.rotation.z = s*P.ar[i]*D;
+  });
+  // 발 판 가장 낮은 점을 바닥에, 두 발목 가운데를 z=0 에
+  root.position.set(0, 0, 0); root.updateMatrixWorld(true);
+  let minY = 1e9, zs = 0;
+  const v = new THREE.Vector3();
+  R.leg.forEach(l => {
+    l.foot.geometry.computeBoundingBox(); const bb = l.foot.geometry.boundingBox;
+    for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]){
+      v.set(x, y, z); l.foot.localToWorld(v); minY = Math.min(minY, v.y);
+    }
+    v.set(0, 0, 0); l.r.localToWorld(v); zs += v.z;
+  });
+  root.position.set(0, -minY, -zs/2);
+}
+
+// ===== UI =====
+const SL = [
+  ['목 회전','ny',-70,70], ['목 숙임','np',-30,40], ['허리 굽힘','wf',-20,50], ['허리 비틀기','tw',-35,35], ['허리 옆굽힘','ws',-25,25],
+  ['어깨 굽힘','sf',-40,160], ['어깨 벌림','sa',0,150], ['위팔 회전','sr',-70,70], ['팔꿈치','el',0,135], ['아래팔 회전','pr',-80,80],
+  ['손목 굽힘','xf',-55,70], ['손가락','fg',0,90],
+  ['고관절 굽힘','hf',-20,100], ['고관절 벌림','ha',-15,30], ['고관절 회전','hy',-35,35], ['무릎','kn',0,106], ['발목 굽힘','ap',-40,25], ['발목 번짐','ar',-20,20]
+];
+const slEl = document.getElementById('sliders');
+SL.forEach(([n, k, lo, hi]) => {
+  const lab = document.createElement('label');
+  lab.innerHTML = `<span>${n}${SIDE.includes(k) ? ' (양쪽)' : ''}</span><input type="range" min="${lo}" max="${hi}" step="1" data-k="${k}"><output></output>`;
+  slEl.appendChild(lab);
+  lab.querySelector('input').addEventListener('input', e => {
+    const val = +e.target.value; P[k] = SIDE.includes(k) ? [val, val] : val;
+    lab.querySelector('output').textContent = val; applyPose();
+  });
+});
+function syncSliders(){
+  slEl.querySelectorAll('input').forEach(inp => {
+    const k = inp.dataset.k, val = SIDE.includes(k) ? P[k][0] : P[k];
+    inp.value = val; inp.nextElementSibling.textContent = val;
+  });
+}
+const prEl = document.getElementById('presets');
+function setPreset(id){
+  P = Object.assign(ZERO(), PRESETS[id][1]); syncSliders(); applyPose();
+  prEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.p === id));
+}
+Object.keys(PRESETS).forEach(id => {
+  const b = document.createElement('button'); b.textContent = PRESETS[id][0]; b.dataset.p = id;
+  b.onclick = () => setPreset(id); prEl.appendChild(b);
+});
+function toggle(btnId, fn){
+  const b = document.getElementById(btnId);
+  b.onclick = () => { b.classList.toggle('on'); fn(b.classList.contains('on')); };
+}
+toggle('bAct', on => ACTM.forEach(m => m.visible = on));
+toggle('bShell', on => { linkMat.opacity = on ? 0.45 : 1; linkMat.transparent = on; linkMat.depthWrite = !on; linkMat.needsUpdate = true; });
+toggle('bAxis', on => AXM.forEach(m => m.visible = on));
+document.getElementById('legend').innerHTML = Object.values(TYPES).map(t => `<span><i style="background:${t.c}"></i>${t.n}</span>`).join('') +
+  '<span><i style="background:#aeb4bd"></i>링크 (뼈대)</span>';
+
+// 마우스 이름표
+const ray = new THREE.Raycaster(), mp = new THREE.Vector2(), tip = document.getElementById('tip');
+renderer.domElement.addEventListener('pointermove', e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  mp.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
+  ray.setFromCamera(mp, camera);
+  const hit = ray.intersectObjects(PICK.filter(m => m.visible), false).find(h => h.object.userData.name);
+  if (hit){ tip.style.display = 'block'; tip.textContent = hit.object.userData.name; tip.style.left = (e.clientX - r.left + 12) + 'px'; tip.style.top = (e.clientY - r.top + 12) + 'px'; }
+  else tip.style.display = 'none';
+});
+
+function resize(){
+  const w = box3.clientWidth, h = box3.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+const VIEWS = {q34:[1.9,1.35,2.6], front:[0,1.0,3.4], side:[3.4,1.0,0], back:[-1.2,1.3,-3.0]};
+// 주소 해시: #pose=squat&view=side&act=0
+const H = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s => s.split('=')));
+if (H.view && VIEWS[H.view]) camera.position.set(...VIEWS[H.view]);
+resize(); setPreset(PRESETS[H.pose] ? H.pose : 'stand');
+if (H.shell === '0') document.getElementById('bShell').click();
+(function loop(){ controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+} catch (e) { document.getElementById("c3d").insertAdjacentHTML("beforeend", "<p style=\"padding:12px\">3D 를 못 띄움: " + e.message + "</p>"); }
+</script>
+</body>
+</html>
