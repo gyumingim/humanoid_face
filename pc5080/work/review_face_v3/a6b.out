@@ -1,0 +1,66 @@
+selftest lid MC volume cm3 195.0
+selftest mandible MC volume cm3 224.4
+--- sheath: centreline pts (0.5 mm) inside printed STL; and tube wall (r=1.25, 8 dirs) inside
+ total centreline pts in solid 1084 (=542 mm)  wall pts in solid 5306
+  browIn_L-1: centre 2+0 pts (1 mm), wall 41/872
+  browOut_L+1: centre 0+0 pts (0 mm), wall 6/480
+  browOut_L-1: centre 56+0 pts (28 mm), wall 252/704
+  lidU_L+1: centre 90+0 pts (45 mm), wall 348/704
+  lidU_L-1: centre 61+0 pts (30 mm), wall 231/728
+  lidL_L+1: centre 0+0 pts (0 mm), wall 2/832
+  browIn_R+1: centre 0+0 pts (0 mm), wall 1/296
+  browIn_R-1: centre 35+0 pts (18 mm), wall 223/1080
+  browOut_R+1: centre 0+0 pts (0 mm), wall 1/520
+  browOut_R-1: centre 0+0 pts (0 mm), wall 86/888
+  lidU_R+1: centre 10+0 pts (5 mm), wall 55/1040
+  lidU_R-1: centre 23+0 pts (12 mm), wall 112/1112
+  lidL_R+1: centre 19+0 pts (10 mm), wall 99/1272
+  gazeX+1: centre 91+0 pts (46 mm), wall 272/1176
+  gazeX-1: centre 2+0 pts (1 mm), wall 94/1232
+  gazeX+1: centre 41+0 pts (20 mm), wall 170/1136
+  gazeX-1: centre 33+0 pts (16 mm), wall 158/1272
+  gazeY+1: centre 38+0 pts (19 mm), wall 156/1480
+  gazeY-1: centre 33+0 pts (16 mm), wall 126/1312
+  gazeY+1: centre 32+0 pts (16 mm), wall 127/1568
+  gazeY-1: centre 8+0 pts (4 mm), wall 59/1312
+  malar_L+1: centre 78+0 pts (39 mm), wall 291/736
+  naso_L+1: centre 56+0 pts (28 mm), wall 342/1088
+  naso_L-1: centre 61+0 pts (30 mm), wall 311/1152
+  modA_L+1: centre 36+0 pts (18 mm), wall 116/1104
+  modA_L-1: centre 0+0 pts (0 mm), wall 86/440
+  modB_L+1: centre 36+0 pts (18 mm), wall 133/1448
+  modB_L-1: centre 0+0 pts (0 mm), wall 82/1408
+  malar_R+1: centre 23+0 pts (12 mm), wall 105/904
+  naso_R+1: centre 82+0 pts (41 mm), wall 313/1240
+  naso_R-1: centre 36+0 pts (18 mm), wall 214/1016
+  modA_R+1: centre 0+0 pts (0 mm), wall 123/1112
+  modA_R-1: centre 42+1 pts (22 mm), wall 155/496
+  modB_R+1: centre 0+0 pts (0 mm), wall 25/1592
+  modB_R-1: centre 0+0 pts (0 mm), wall 108/1288
+  lipU+1: centre 0+0 pts (0 mm), wall 54/608
+  lipL+1: centre 59+0 pts (30 mm), wall 229/432
+--- jaw rod vs printed STL
+  L servo   0.0 jaw -0.0: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  L servo -13.5 jaw  7.2: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  L servo -27.0 jaw 16.3: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  L servo -39.1 jaw 26.6: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  R servo   0.0 jaw -0.0: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  R servo -13.5 jaw  6.5: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  R servo -27.0 jaw 14.6: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+  R servo -39.1 jaw 23.5: rod pts in cranium STL 0/150, in mandible STL(rotated) 0/150
+--- servo boxes 9^3 inside STL (checked box) and real MG90S height 32.5 (추정) top slab
+  servo done
+  eye L sphere r=12.0: pts inside cranium STL 0/2000
+  eye L sphere r=13.0: pts inside cranium STL 0/2000
+  eye L sphere r=14.5: pts inside cranium STL 0/2000
+  eye L sphere r=15.8: pts inside cranium STL 284/2000
+  eye R sphere r=12.0: pts inside cranium STL 0/2000
+  eye R sphere r=13.0: pts inside cranium STL 0/2000
+  eye R sphere r=14.5: pts inside cranium STL 0/2000
+  eye R sphere r=15.8: pts inside cranium STL 318/2000
+  mandible STL verts rotated 0 deg inside cranium STL: 655/8000
+  mandible STL verts rotated 9 deg inside cranium STL: 655/8000
+  mandible STL verts rotated 18 deg inside cranium STL: 641/8000
+  mandible STL verts rotated 27 deg inside cranium STL: 619/8000
+--- mounts (Ø6 cylinder) intersecting sheaths / other servo boxes: 0
+  

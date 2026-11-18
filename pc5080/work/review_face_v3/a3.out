@@ -1,0 +1,156 @@
+i act sign frame npts len(asset) len(mine) bend(asset) minR(mine,3mm chord) raw-polyline-minR boneRuns/chan eyeMin oral srvHit mandHit skinDepthMin
+ 0 browIn_L   +1 cran n 20 dp1.9 L 36/36 bend 1.8 / 1.6 runs 1/1 eye 41.4 oral 0 srv [] mand 0 skinDepthMin 0.3
+ 1 browIn_L   -1 cran n 56 dp2.0 L 109/109 bend 2.3 / 2.0 runs 2/2 eye 16.7 oral 0 srv [] mand 0 skinDepthMin 0.6
+ 2 browOut_L  +1 cran n 31 dp2.0 L 59/59 bend 1.9 / 1.7 runs 1/1 eye 51.2 oral 0 srv [] mand 0 skinDepthMin 0.9
+ 3 browOut_L  -1 cran n102 dp0.9 L 87/87 bend 6.3 / 6.3 runs 1/1 eye 16.6 oral 0 srv [] mand 0 skinDepthMin 3.4
+ 4 lidU_L     +1 cran n 94 dp0.9 L 88/88 bend 26.8 / 27.1 runs 1/1 eye 16.2 oral 0 srv [] mand 0 skinDepthMin 6.0
+ 5 lidU_L     -1 cran n 47 dp2.0 L 91/91 bend 1.6 / 1.5 runs 2/2 eye 15.1 oral 0 srv [] mand 0 skinDepthMin 6.4
+ 6 lidL_L     +1 cran n 53 dp2.0 L 104/104 bend 16.1 / 14.5 runs 1/1 eye 17.1 oral 0 srv [] mand 0 skinDepthMin 99.0
+ 7 browIn_R   +1 cran n 20 dp1.9 L 37/37 bend 4.5 / 4.6 runs 1/1 eye 58.6 oral 0 srv [] mand 0 skinDepthMin 0.6
+ 8 browIn_R   -1 cran n 70 dp2.0 L 135/135 bend 1.5 / 1.3 runs 3/3 eye 15.2 oral 0 srv [] mand 0 skinDepthMin 0.4
+ 9 browOut_R  +1 cran n 34 dp2.0 L 65/65 bend 2.3 / 2.2 runs 1/1 eye 56.7 oral 0 srv [] mand 0 skinDepthMin 0.9
+10 browOut_R  -1 cran n 57 dp2.0 L 111/111 bend 4.3 / 4.2 runs 2/2 eye 16.9 oral 0 srv [] mand 0 skinDepthMin 3.4
+11 lidU_R     +1 cran n 66 dp2.0 L 130/130 bend 3.6 / 3.1 runs 2/2 eye 16.2 oral 0 srv [] mand 0 skinDepthMin 99.0
+12 lidU_R     -1 cran n 71 dp2.0 L 139/139 bend 5.9 / 5.7 runs 2/2 eye 16.0 oral 0 srv [] mand 0 skinDepthMin 5.8
+13 lidL_R     +1 cran n 81 dp2.0 L 158/158 bend 1.7 / 1.5 runs 3/3 eye 15.3 oral 0 srv [] mand 0 skinDepthMin 99.0
+14 gazeX      +1 cran n 75 dp2.0 L 146/147 bend 7.6 / 7.4 runs 2/2 eye 15.0 oral 0 srv [] mand 0 skinDepthMin 99.0
+15 gazeX      -1 cran n 78 dp2.0 L 153/154 bend 2.4 / 2.1 runs 3/3 eye 18.3 oral 0 srv [] mand 0 skinDepthMin 99.0
+16 gazeX      +1 cran n146 dp1.0 L 142/142 bend 29.0 / 29.4 runs 3/3 eye 18.3 oral 0 srv [] mand 0 skinDepthMin 99.0
+17 gazeX      -1 cran n 81 dp2.0 L 158/158 bend 1.7 / 1.5 runs 4/4 eye 15.0 oral 0 srv [] mand 0 skinDepthMin 99.0
+18 gazeY      +1 cran n 94 dp2.0 L 185/185 bend 1.8 / 1.6 runs 1/1 eye 15.7 oral 0 srv [] mand 0 skinDepthMin 6.7
+19 gazeY      -1 cran n 83 dp2.0 L 164/164 bend 6.0 / 5.8 runs 2/2 eye 17.3 oral 0 srv [] mand 0 skinDepthMin 99.0
+20 gazeY      +1 cran n100 dp2.0 L 196/196 bend 2.0 / 1.8 runs 2/2 eye 15.6 oral 0 srv [] mand 0 skinDepthMin 5.5
+21 gazeY      -1 cran n 83 dp2.0 L 163/163 bend 9.2 / 9.0 runs 2/2 eye 17.3 oral 0 srv [] mand 0 skinDepthMin 99.0
+22 malar_L    +1 cran n 47 dp2.0 L 91/91 bend 7.6 / 7.9 runs 1/1 eye 15.4 oral 0 srv [] mand 0 skinDepthMin 6.3
+23 naso_L     +1 cran n 69 dp2.0 L 136/136 bend 5.1 / 5.1 runs 3/3 eye 36.1 oral 0 srv [] mand 0 skinDepthMin 6.4
+24 naso_L     -1 cran n 73 dp2.0 L 144/144 bend 6.7 / 6.7 runs 3/3 eye 37.4 oral 0 srv [] mand 0 skinDepthMin 6.1
+25 modA_L     +1 cran n 70 dp2.0 L 137/137 bend 7.6 / 6.8 runs 1/1 eye 47.1 oral 0 srv [] mand 0 skinDepthMin 7.8
+26 modA_L     -1 mand n 58 dp1.0 L 140/140 bend 12.6 / 12.7 runs 3/4 eye 45.7 oral 4 srv [] mand 0 skinDepthMin 99.0
+27 modB_L     +1 cran n 92 dp2.0 L 180/180 bend 3.6 / 3.7 runs 1/1 eye 49.2 oral 0 srv [] mand 0 skinDepthMin 6.3
+28 modB_L     -1 cran n 90 dp2.0 L 176/176 bend 2.0 / 1.9 runs 2/2 eye 41.0 oral 0 srv [] mand 0 skinDepthMin 1.1
+29 malar_R    +1 cran n 58 dp2.0 L 113/113 bend 2.6 / 2.6 runs 2/2 eye 15.4 oral 0 srv [] mand 0 skinDepthMin 5.5
+30 naso_R     +1 cran n 79 dp2.0 L 155/155 bend 4.4 / 4.3 runs 2/2 eye 35.9 oral 0 srv [] mand 0 skinDepthMin 6.3
+31 naso_R     -1 cran n 65 dp2.0 L 126/126 bend 9.1 / 8.7 runs 4/4 eye 37.4 oral 0 srv [] mand 0 skinDepthMin 6.1
+32 modA_R     +1 cran n 71 dp2.0 L 139/139 bend 4.8 / 4.3 runs 2/2 eye 42.8 oral 0 srv [] mand 0 skinDepthMin 1.8
+33 modA_R     -1 mand n 32 dp2.0 L 148/148 bend 10.5 / 10.0 runs 3/3 eye 46.1 oral 4 srv [] mand 0 skinDepthMin 5.3
+34 modB_R     +1 cran n101 dp2.0 L 199/199 bend 2.5 / 2.2 runs 3/3 eye 44.3 oral 0 srv [] mand 0 skinDepthMin 0.9
+35 modB_R     -1 cran n 82 dp2.0 L 161/161 bend 3.4 / 2.9 runs 4/3 eye 40.4 oral 0 srv [] mand 0 skinDepthMin 1.8
+36 lipU       +1 cran n 39 dp2.0 L 75/75 bend 5.5 / 5.1 runs 2/2 eye 15.3 oral 0 srv [] mand 0 skinDepthMin 1.4
+37 lipL       +1 mand n 58 dp0.9 L 174/174 bend 11.2 / 11.1 runs 2/2 eye 45.3 oral 29 srv [] mand 0 skinDepthMin 2.6
+TOTAL ok 38 minR>=12: 4 cross 80 chan 80
+--- sheath pairs with centre distance < 2.5 mm
+  browIn_L-1 x browIn_R-1: min 1.92 mm, overlap length ~4 mm
+  browIn_L-1 x browOut_R-1: min 1.63 mm, overlap length ~6 mm
+  browIn_L-1 x lidL_R+1: min 0.71 mm, overlap length ~6 mm
+  browOut_L-1 x lidU_L+1: min 1.22 mm, overlap length ~7 mm
+  browOut_L-1 x lidU_L-1: min 1.24 mm, overlap length ~7 mm
+  browOut_L-1 x gazeY+1: min 0.51 mm, overlap length ~8 mm
+  browOut_L-1 x malar_L+1: min 1.39 mm, overlap length ~18 mm
+  lidU_L+1 x lidU_L-1: min 0.26 mm, overlap length ~52 mm
+  lidU_L+1 x gazeY+1: min 0.59 mm, overlap length ~16 mm
+  lidU_L+1 x malar_L+1: min 0.46 mm, overlap length ~18 mm
+  lidU_L-1 x gazeY+1: min 0.58 mm, overlap length ~19 mm
+  lidU_L-1 x malar_L+1: min 0.14 mm, overlap length ~22 mm
+  lidL_L+1 x modA_L+1: min 0.13 mm, overlap length ~5 mm
+  lidL_L+1 x modB_L+1: min 0.12 mm, overlap length ~7 mm
+  lidL_L+1 x lipU+1: min 0.31 mm, overlap length ~6 mm
+  browIn_R-1 x browOut_R+1: min 0.84 mm, overlap length ~5 mm
+  browIn_R-1 x gazeY+1: min 1.89 mm, overlap length ~14 mm
+  browIn_R-1 x malar_R+1: min 2.15 mm, overlap length ~10 mm
+  browOut_R-1 x malar_R+1: min 2.41 mm, overlap length ~0 mm
+  lidU_R+1 x lidL_R+1: min 1.82 mm, overlap length ~14 mm
+  lidU_R+1 x gazeX-1: min 1.18 mm, overlap length ~14 mm
+  lidU_R+1 x gazeY-1: min 1.42 mm, overlap length ~38 mm
+  lidU_R+1 x naso_R+1: min 0.66 mm, overlap length ~8 mm
+  lidU_R+1 x naso_R-1: min 0.48 mm, overlap length ~10 mm
+  lidU_R+1 x modA_R+1: min 2.33 mm, overlap length ~6 mm
+  lidU_R-1 x gazeY+1: min 0.99 mm, overlap length ~17 mm
+  lidU_R-1 x malar_R+1: min 0.68 mm, overlap length ~19 mm
+  lidL_R+1 x gazeX+1: min 1.50 mm, overlap length ~17 mm
+  lidL_R+1 x gazeY+1: min 2.22 mm, overlap length ~2 mm
+  lidL_R+1 x gazeY-1: min 1.89 mm, overlap length ~18 mm
+  lidL_R+1 x malar_R+1: min 0.13 mm, overlap length ~5 mm
+  lidL_R+1 x naso_R-1: min 0.81 mm, overlap length ~7 mm
+  lidL_R+1 x modB_R-1: min 0.40 mm, overlap length ~9 mm
+  gazeX+1 x gazeX-1: min 1.10 mm, overlap length ~18 mm
+  gazeX+1 x gazeX+1: min 0.39 mm, overlap length ~13 mm
+  gazeX+1 x gazeY-1: min 0.03 mm, overlap length ~21 mm
+  gazeX+1 x naso_L-1: min 0.17 mm, overlap length ~6 mm
+  gazeX+1 x modA_L+1: min 1.12 mm, overlap length ~14 mm
+  gazeX+1 x modA_L-1: min 2.42 mm, overlap length ~2 mm
+  gazeX+1 x modB_L+1: min 1.95 mm, overlap length ~10 mm
+  gazeX-1 x gazeX-1: min 1.69 mm, overlap length ~5 mm
+  gazeX-1 x gazeY+1: min 2.41 mm, overlap length ~1 mm
+  gazeX-1 x gazeY-1: min 1.18 mm, overlap length ~30 mm
+  gazeX-1 x naso_L-1: min 1.04 mm, overlap length ~8 mm
+  gazeX-1 x modA_L+1: min 1.24 mm, overlap length ~12 mm
+  gazeX-1 x modB_L+1: min 2.13 mm, overlap length ~14 mm
+  gazeX-1 x lipU+1: min 2.41 mm, overlap length ~1 mm
+  gazeX+1 x gazeX-1: min 1.18 mm, overlap length ~14 mm
+  gazeX+1 x modA_R-1: min 0.61 mm, overlap length ~10 mm
+  gazeX-1 x gazeY+1: min 2.12 mm, overlap length ~3 mm
+  gazeX-1 x gazeY-1: min 1.90 mm, overlap length ~14 mm
+  gazeX-1 x naso_R-1: min 2.40 mm, overlap length ~2 mm
+  gazeX-1 x modA_R-1: min 1.66 mm, overlap length ~10 mm
+  gazeY+1 x malar_L+1: min 0.59 mm, overlap length ~39 mm
+  gazeY-1 x gazeY-1: min 0.24 mm, overlap length ~12 mm
+  gazeY-1 x naso_L-1: min 0.23 mm, overlap length ~8 mm
+  gazeY-1 x modA_L+1: min 1.99 mm, overlap length ~7 mm
+  gazeY-1 x modB_L+1: min 1.99 mm, overlap length ~14 mm
+  gazeY+1 x malar_R+1: min 0.09 mm, overlap length ~50 mm
+  gazeY-1 x naso_R+1: min 2.44 mm, overlap length ~2 mm
+  gazeY-1 x naso_R-1: min 0.50 mm, overlap length ~8 mm
+  gazeY-1 x modA_R+1: min 1.52 mm, overlap length ~20 mm
+  gazeY-1 x modB_R-1: min 1.10 mm, overlap length ~14 mm
+  naso_L+1 x modA_L+1: min 0.36 mm, overlap length ~26 mm
+  naso_L+1 x modB_L+1: min 0.28 mm, overlap length ~23 mm
+  naso_L-1 x modA_L+1: min 0.37 mm, overlap length ~7 mm
+  naso_L-1 x modA_L-1: min 0.18 mm, overlap length ~5 mm
+  naso_L-1 x modB_L+1: min 1.16 mm, overlap length ~7 mm
+  naso_L-1 x lipL+1: min 0.17 mm, overlap length ~5 mm
+  modA_L+1 x modB_L+1: min 0.38 mm, overlap length ~39 mm
+  modA_L-1 x modB_L-1: min 1.79 mm, overlap length ~4 mm
+  modA_L-1 x lipL+1: min 0.00 mm, overlap length ~46 mm
+  modB_L-1 x lipU+1: min 0.37 mm, overlap length ~3 mm
+  modB_L-1 x lipL+1: min 1.79 mm, overlap length ~4 mm
+  naso_R+1 x naso_R-1: min 1.31 mm, overlap length ~8 mm
+  naso_R+1 x modA_R+1: min 0.63 mm, overlap length ~37 mm
+  naso_R+1 x modB_R+1: min 0.06 mm, overlap length ~23 mm
+  naso_R-1 x modA_R+1: min 1.18 mm, overlap length ~6 mm
+  naso_R-1 x modA_R-1: min 0.23 mm, overlap length ~5 mm
+  naso_R-1 x modB_R-1: min 2.46 mm, overlap length ~7 mm
+  modA_R+1 x modB_R+1: min 0.10 mm, overlap length ~34 mm
+  modA_R-1 x modB_R-1: min 1.54 mm, overlap length ~4 mm
+pairs 82
+--- horn sweep (33 angles) vs servo box(+0.5)/bone/sheath(1.25+1)
+  browOut_L ['sheath:malar_L']
+  browIn_R ['browOut_R']
+  browOut_R ['sheath:gazeY']
+  gazeX ['sheath:gazeY']
+  modA_L ['modB_L', 'sheath:lidL_L', 'sheath:modB_L']
+  malar_R ['sheath:gazeY']
+  modA_R ['lidL_R', 'modB_R', 'sheath:modB_R']
+  jaw_R ['sheath:naso_R']
+--- jaw rod
+L horn 16 deg 45 L0 73.08330715357893 runs 7 lever Q-pivot (yz) 38.17395951290388
+  servo   -0.0 deg -> jaw  -0.2 | rod pts in cranium bone 22/150 mandible 0 servo [] sheath []
+  servo   -5.0 deg -> jaw   2.5 | rod pts in cranium bone 25/150 mandible 0 servo [] sheath []
+  servo  -10.0 deg -> jaw   5.0 | rod pts in cranium bone 27/150 mandible 0 servo [] sheath []
+  servo  -15.0 deg -> jaw   8.0 | rod pts in cranium bone 27/150 mandible 0 servo [] sheath []
+  servo  -20.0 deg -> jaw  11.2 | rod pts in cranium bone 27/150 mandible 0 servo [] sheath []
+  servo  -25.0 deg -> jaw  14.8 | rod pts in cranium bone 27/150 mandible 0 servo [] sheath []
+  servo  -30.0 deg -> jaw  18.5 | rod pts in cranium bone 25/150 mandible 0 servo [] sheath []
+  servo  -35.0 deg -> jaw  22.8 | rod pts in cranium bone 26/150 mandible 0 servo [] sheath []
+  servo  -40.0 deg -> jaw  27.5 | rod pts in cranium bone 27/150 mandible 0 servo [] sheath [np.str_('gazeX')]
+  servo  -45.0 deg -> jaw  32.8 | rod pts in cranium bone 29/150 mandible 0 servo [] sheath [np.str_('gazeX')]
+R horn 16 deg 45 L0 74.32744592787537 runs 7 lever Q-pivot (yz) 39.765171980111546
+  servo   -0.0 deg -> jaw  -0.2 | rod pts in cranium bone 20/150 mandible 0 servo [] sheath []
+  servo   -5.0 deg -> jaw   2.2 | rod pts in cranium bone 20/150 mandible 0 servo [] sheath []
+  servo  -10.0 deg -> jaw   4.8 | rod pts in cranium bone 19/150 mandible 0 servo [] sheath []
+  servo  -15.0 deg -> jaw   7.2 | rod pts in cranium bone 22/150 mandible 0 servo [] sheath []
+  servo  -20.0 deg -> jaw  10.2 | rod pts in cranium bone 21/150 mandible 0 servo [] sheath []
+  servo  -25.0 deg -> jaw  13.2 | rod pts in cranium bone 24/150 mandible 0 servo [] sheath []
+  servo  -30.0 deg -> jaw  16.5 | rod pts in cranium bone 27/150 mandible 0 servo [] sheath []
+  servo  -35.0 deg -> jaw  20.2 | rod pts in cranium bone 25/150 mandible 0 servo [] sheath []
+  servo  -40.0 deg -> jaw  24.2 | rod pts in cranium bone 25/150 mandible 0 servo [] sheath [np.str_('modA_R'), np.str_('modB_R')]
+  servo  -45.0 deg -> jaw  28.5 | rod pts in cranium bone 29/150 mandible 0 servo [] sheath [np.str_('modA_R'), np.str_('modB_R'), np.str_('naso_R')]

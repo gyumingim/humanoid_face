@@ -1,0 +1,11 @@
+sheath length inside pre-channel voxels 1496 mm; inside final STL 542 mm (36%)
+in-STL centreline pts: distance to nearest STL surface vertex: median 2.15 p90 4.26 max 6.69 ; pts deeper than 1.25 mm: 869 (434 mm)
+in-STL pts farther than channel radius 1.7 from every modelled channel axis: 1065 of 1083
+mandible  0 deg: verts inside cranium STL 645/8000; depth median 2.08 p90 4.17 max 5.89; deeper than 1.0 mm: 603; centroid of deep pts [-3.  4. 19.]
+      mandible verts within 0.3 mm of cranium surface: 12/8000, within 1.0: 455
+mandible  9 deg: verts inside cranium STL 648/8000; depth median 2.77 p90 4.63 max 6.80; deeper than 1.0 mm: 611; centroid of deep pts [-3.  6. 17.]
+      mandible verts within 0.3 mm of cranium surface: 9/8000, within 1.0: 146
+mandible 18 deg: verts inside cranium STL 642/8000; depth median 2.57 p90 5.77 max 7.70; deeper than 1.0 mm: 609; centroid of deep pts [-2.  7. 16.]
+      mandible verts within 0.3 mm of cranium surface: 9/8000, within 1.0: 147
+mandible 27 deg: verts inside cranium STL 639/8000; depth median 2.52 p90 6.37 max 8.94; deeper than 1.0 mm: 580; centroid of deep pts [-1.  9. 15.]
+      mandible verts within 0.3 mm of cranium surface: 19/8000, within 1.0: 281

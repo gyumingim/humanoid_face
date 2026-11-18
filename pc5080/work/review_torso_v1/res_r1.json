@@ -1,0 +1,36 @@
+{
+ "counts": {
+  "mech": 272,
+  "obb": 89,
+  "caps": 52,
+  "ghost": 4,
+  "registered": 89
+ },
+ "rand": {
+  "tally": {
+   "N": 150,
+   "anyFail": 0,
+   "cross": 0,
+   "cap": 0,
+   "skin": 0,
+   "mesh": 0,
+   "harn": 0,
+   "lin": 0,
+   "sh": 0,
+   "strainLt03": 2,
+   "strainLt06": 45,
+   "stretchGt16": 89
+  },
+  "names": [],
+  "ex": []
+ },
+ "corners": {
+  "ct": {
+   "N": 64,
+   "anyFail": 0,
+   "strainLt03": 32
+  },
+  "names": []
+ },
+ "ms": 11312
+}

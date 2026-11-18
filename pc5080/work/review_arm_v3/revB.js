@@ -1,0 +1,23 @@
+(function(){const o={};const T0=performance.now();
+try{const save=Object.assign({},S);const lim=Object.fromEntries(SL.map(([k,,a,b])=>[k,[a,b]]));const pose=p=>{Object.assign(S,save,p);setJoints();scene.updateMatrixWorld(true);};
+ const ARMK=['wflex','wdev','pron','elbow','sflex','sabd','srot'],HANDK=['index','middle','ring','little','tA','tB','tflex'];
+ const run=(keys,N,seed,extra)=>{const R=rnd(seed);let bad=0;const pairs={};let maxd=0;const ex=[];for(let i=0;i<N;i++){const p=Object.assign({},extra||{});keys.forEach(k=>p[k]=lerp(lim[k][0],lim[k][1],R()));pose(p);const r=rigidPairs(8);if(r.count){bad++;if(ex.length<2)ex.push(p);}r.list.forEach(q=>{pairs[q.n]=(pairs[q.n]||0)+1;maxd=Math.max(maxd,q.d);});}
+   return {bad,N,maxd:+maxd.toFixed(1),pairs:Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,12),ex};};
+ o.armOnly=run(ARMK,400,777);
+ o.handOnly=run(HANDK,300,4242);
+ o.all=run(ARMK.concat(HANDK),300,99);
+ {const R=rnd(31);let bad=0;const N=200;const pairs={};for(let i=0;i<N;i++){const c=R()*95;const p={index:c,middle:c,ring:c,little:c,tA:lerp(0,80,R()),tB:lerp(-20,50,R()),tflex:lerp(0,65,R())};pose(p);const r=rigidPairs(5);if(r.count)bad++;r.list.forEach(q=>pairs[q.n]=(pairs[q.n]||0)+1);}o.grasp={bad,N,pairs:Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,8)};}
+ o.fingersOnly=run(['index','middle','ring','little'],200,5,{tA:0,tB:0,tflex:0});
+ {let bad=0;const pairs={};for(const k of['index','middle','ring','little'])for(let d=0;d<=95;d+=5){pose({index:0,middle:0,ring:0,little:0,tA:0,tB:0,tflex:0,[k]:d});const r=rigidPairs(5);if(r.count)bad++;r.list.forEach(q=>pairs[k+':'+q.n]=(pairs[k+':'+q.n]||0)+1);}o.singleFinger={bad,N:80,pairs:Object.entries(pairs).slice(0,10)};}
+ {let bad=0;const pairs={};for(let d=0;d<=95;d+=5){pose({index:d,middle:d,ring:d,little:d,tA:0,tB:0,tflex:0});const r=rigidPairs(5);if(r.count)bad++;r.list.forEach(q=>pairs[d+':'+q.n+' '+q.d.toFixed(1)]=1);}o.equalCurl={bad,N:20,pairs:Object.keys(pairs).slice(0,14)};}
+ const vcache=new Map();const verts=it=>{let v=vcache.get(it);if(!v){const pa=it.m.geometry.attributes.position;v=[];const st=Math.max(1,Math.floor(pa.count/150));for(let i=0;i<pa.count;i+=st)v.push(new THREE.Vector3().fromBufferAttribute(pa,i));vcache.set(it,v);}return v;};
+ const rp2=()=>{const it=COL.items;it.forEach(x=>{x.m.updateMatrixWorld();x.wb=x.bb.clone().applyMatrix4(x.m.matrixWorld);x.inv=null;});let count=0;const out=[];const _w=new THREE.Vector3();
+   for(let i=0;i<it.length;i++){const a=it[i];for(let j=i+1;j<it.length;j++){const b=it[j];if(a.body===b.body)continue;if(a.role==='pin'||b.role==='pin'){const p=a.role==='pin'?a:b,q=p===a?b:a;if(adjacent(p,q)||p.linkOf===q.m)continue;}
+     if(!a.wb.intersectsBox(b.wb))continue;let dep=0;const test=(x,y)=>{if(!y.inv)y.inv=new THREE.Matrix4().copy(y.m.matrixWorld).invert();for(const l of verts(x)){_w.copy(l).applyMatrix4(x.m.matrixWorld);if(!y.wb.containsPoint(_w))continue;_w.applyMatrix4(y.inv);const d=primInside(y.pr,_w);if(d>dep)dep=d;}};test(a,b);test(b,a);if(dep>0.3){count++;out.push(a.name+'↔'+b.name+' '+dep.toFixed(1));}}}return {count,out};};
+ {const R=rnd(777);let bad=0,bad1=0,dis=0;const pairs={};for(let i=0;i<150;i++){const p={};ARMK.forEach(k=>p[k]=lerp(lim[k][0],lim[k][1],R()));pose(p);const r=rp2();const r1=rigidPairs(5);if(r.count)bad++;if(r1.count)bad1++;if(!!r.count!==!!r1.count)dis++;r.out.forEach(q=>{const n=q.replace(/ [\d.]+$/,'');pairs[n]=(pairs[n]||0)+1;});}o.indep={bad,bad1,dis,N:150,pairs:Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,12)};}
+ {pose(ZERO);const it=COL.items;let skipped=0,tot=0;for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){tot++;const a=it[i],b=it[j];const same=a.body===b.body;let sk=false;if(a.role==='pin'||b.role==='pin'){const p=a.role==='pin'?a:b,q=p===a?b:a;if(same||adjacent(p,q)||p.linkOf===q.m)sk=true;}else if(same&&a.role!=='part'&&b.role!=='part')sk=true;if(sk)skipped++;}o.pairStats={tot,skipped};}
+ {const R=rnd(2024);let fail=0;const mx={th:0,ff:0,fp:0,to:0,el:0,elc:0};const N=60;for(let i=0;i<N;i++){const p={};SL.forEach(([k])=>p[k]=lerp(lim[k][0],lim[k][1],R()));pose(p);deformSkin();const s=skinSkin();mx.th=Math.max(mx.th,s.thumbFinger);mx.ff=Math.max(mx.ff,s.fingerFinger);mx.fp=Math.max(mx.fp,s.fingerPalm);mx.to=Math.max(mx.to,s.torso);mx.el=Math.max(mx.el,s.elbow);mx.elc=Math.max(mx.elc,s.elbowComp);if(s.thumbFinger>3||s.fingerFinger>3||s.fingerPalm>8||s.torso>3||s.elbow>8)fail++;}o.skinRand={fail,N,mx};}
+ pose(ARM_PRE.down[1]);deformSkin();o.ssDown=skinSkin();pose({});deformSkin();
+}catch(e){o.err=e.message+' '+e.stack;}
+o.ms=performance.now()-T0;
+const pre=document.createElement('pre');pre.textContent='REVIEW_BEGIN'+JSON.stringify(o)+'REVIEW_END';document.body.appendChild(pre);})();

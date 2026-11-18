@@ -1,0 +1,4 @@
+[40980:32364:1117/131113.401:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[40980:13828:1117/131114.750:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[40980:13828:1117/131114.750:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[40980:32364:1117/131115.941:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:236] Error observing HKLM: 액세스가 거부되었습니다. (0x5)

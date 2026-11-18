@@ -1,0 +1,5 @@
+[38168:5936:1117/125019.545:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[38168:42704:1117/125020.285:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[38168:42704:1117/125020.285:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[38168:5936:1117/125020.511:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:236] Error observing HKLM: 액세스가 거부되었습니다. (0x5)
+[38168:5936:1117/125031.225:INFO:CONSOLE:1055] "Uncaught ReferenceError: LEGA is not defined", source: file:///C:/Users/a3162/AppData/Local/Temp/claude/b2ff6dea35ed22b8/d19a3644-b8cf-4437-88a2-6adef0658c21/scratchpad/torso_v3/torso_v3.html (1055)

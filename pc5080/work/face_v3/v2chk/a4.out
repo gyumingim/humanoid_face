@@ -1,0 +1,51 @@
+upper teeth bbox [-30.8 -35.7  50.2] [ 30.8  -6.5 105.4]
+lower teeth bbox [-28.8 -60.   51.7] [ 28.8 -30.  103.3]
+neutral upper-lower teeth min dist 0.21728461291782353 n<0.3 10
+neutral   edge stretch max 1.00 p99.9 1.00 min 1.00 flips 0 | teeth(front) outside skin 7/401 maxd 3.0 | upper incisor edge y -35.7 upper-lip inner y -33.5 lower-lip inner y -34.3 lower incisor top y -34.4 | skin verts inside eyeball 346 depth 2.3
+smile     edge stretch max 6.74 p99.9 2.90 min 0.24 flips 132 | teeth(front) outside skin 11/364 maxd 4.4 | upper incisor edge y -35.7 upper-lip inner y -33.6 lower-lip inner y -37.1 lower incisor top y -37.1 | skin verts inside eyeball 346 depth 2.3
+frown     edge stretch max 2.51 p99.9 1.37 min 0.58 flips 4 | teeth(front) outside skin 7/401 maxd 3.0 | upper incisor edge y -35.7 upper-lip inner y -33.5 lower-lip inner y -34.3 lower incisor top y -34.4 | skin verts inside eyeball 358 depth 2.3
+surprise  edge stretch max 35.15 p99.9 6.59 min 0.03 flips 54 | teeth(front) outside skin 7/199 maxd 3.1 | upper incisor edge y -35.7 upper-lip inner y -35.3 lower-lip inner y -61.1 lower incisor top y -59.7 | skin verts inside eyeball 350 depth 2.3
+pucker    edge stretch max 3.99 p99.9 2.34 min 0.09 flips 58 | teeth(front) outside skin 7/390 maxd 3.0 | upper incisor edge y -35.7 upper-lip inner y -33.2 lower-lip inner y -35.5 lower incisor top y -35.5 | skin verts inside eyeball 346 depth 2.3
+blink     edge stretch max 3.31 p99.9 2.67 min 0.13 flips 24 | teeth(front) outside skin 7/401 maxd 3.0 | upper incisor edge y -35.7 upper-lip inner y -33.5 lower-lip inner y -34.3 lower incisor top y -34.4 | skin verts inside eyeball 314 depth 3.0
+jawmax    edge stretch max 35.60 p99.9 6.64 min 0.03 flips 46 | teeth(front) outside skin 7/199 maxd 3.1 | upper incisor edge y -35.7 upper-lip inner y -35.4 lower-lip inner y -61.1 lower incisor top y -59.7 | skin verts inside eyeball 346 depth 2.3
+allpos    edge stretch max 35.16 p99.9 7.04 min 0.03 flips 422 | teeth(front) outside skin 7/199 maxd 3.1 | upper incisor edge y -35.7 upper-lip inner y -34.7 lower-lip inner y -61.3 lower incisor top y -59.7 | skin verts inside eyeball 267 depth 3.1
+allneg    edge stretch max 7.65 p99.9 2.61 min 0.25 flips 64 | teeth(front) outside skin 6/401 maxd 3.0 | upper incisor edge y -35.7 upper-lip inner y -33.0 lower-lip inner y -34.5 lower incisor top y -34.4 | skin verts inside eyeball 336 depth 2.3
+neutral skin-cranium dist: min 0.99 n<1.5mm 6 n<2.5 24
+smile skin-cranium dist: min 1.03 n<1.5mm 6 n<2.5 23
+frown skin-cranium dist: min 0.99 n<1.5mm 6 n<2.5 24
+pucker skin-cranium dist: min 1.05 n<1.5mm 6 n<2.5 24
+blink skin-cranium dist: min 0.99 n<1.5mm 6 n<2.5 24
+allpos skin-cranium dist: min 0.55 n<1.5mm 7 n<2.5 33
+allneg skin-cranium dist: min 0.99 n<1.5mm 6 n<2.5 24
+neutral thin (<2.5) region bbox [-10.8 -30.2  94.3] [ 11.   35.5 106.1]
+lid frontal merged watertight False bodies 1 vol -
+lid parietal_L merged watertight False bodies 2 vol -
+lid parietal_R merged watertight False bodies 1 vol -
+lid occipital merged watertight False bodies 1 vol -
+face frontal merged watertight False bodies 2 vol -
+face ethmoid merged watertight True bodies 24 vol 14.7
+face zygomatic_L merged watertight True bodies 1 vol 3.9
+face zygomatic_R merged watertight True bodies 1 vol 4.3
+face maxilla_L merged watertight True bodies 1 vol 22.5
+face maxilla_R merged watertight True bodies 1 vol 21.7
+face nasal_L merged watertight True bodies 1 vol 0.4
+face nasal_R merged watertight True bodies 1 vol 0.2
+face lacrimal_L merged watertight True bodies 1 vol 0.8
+face lacrimal_R merged watertight True bodies 1 vol 0.7
+face palatine_L merged watertight True bodies 1 vol 4.3
+face palatine_R merged watertight True bodies 1 vol 4.2
+face concha_L merged watertight True bodies 1 vol 0.9
+face concha_R merged watertight True bodies 1 vol 0.9
+face vomer merged watertight True bodies 1 vol 2.2
+base parietal_L merged watertight False bodies 1 vol -
+base parietal_R merged watertight False bodies 1 vol -
+base occipital merged watertight False bodies 1 vol -
+base temporal_L merged watertight True bodies 1 vol 28.7
+base temporal_R merged watertight True bodies 1 vol 28.0
+base sphenoid merged watertight True bodies 1 vol 39.9
+mandible mandible merged watertight True bodies 1 vol 98.4
+crossbar vs socket min 0.3 bbox [-32.8 -58.6   7.8] [ 32.8  -5.3 105.7]
+crossbar vs gums/tongue min 1.3 bbox [-33.4 -56.3   9.7] [ 33.4  -8.  105.2]
+crossbar vs teeth min 18.5 bbox [-30.8 -60.   50.2] [ 30.8  -6.5 105.4]
+crossbar winding [0.9 0.9 0.9 0.9 0.9 0.9 0.9]
+wJaw chin 0.8130105 lower lip 0.891328 upper lip 0.052752964 corner 0.4436537 under chin [0.5 0.1 0.2 0.2 0.4 0.2 0.3 0.4 0.1 0.1]

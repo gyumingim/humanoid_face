@@ -1,0 +1,17 @@
+smile stretch>2.5 118 bbox [-23.  -37.6  96.9] [ 23.  -32.7 105.5] len0 med 0.57 len med 1.51 maxlen 5.7
+    neck 0 mouth 118 eye 0
+smile compress<0.3 8 bbox [-38.  -34.9  92.2] [ 38.  -20.8  98.5] len0 med 3.58 len med 1.0 maxlen 1.0
+    neck 0 mouth 2 eye 0
+surprise stretch>2.5 222 bbox [ -28.4 -121.9   32.4] [ 28.4 -34.  100.3] len0 med 0.38 len med 1.71 maxlen 2.9
+    neck 2 mouth 220 eye 0
+surprise compress<0.3 3 bbox [  -6.7 -119.7   42.6] [   6.7 -119.3   43.4] len0 med 6.04 len med 1.43 maxlen 1.4
+    neck 3 mouth 0 eye 0
+pucker stretch>2.5 12 bbox [-20.9 -35.2  98.2] [ 20.9 -34.7  99. ] len0 med 0.31 len med 0.81 maxlen 0.9
+    neck 0 mouth 12 eye 0
+pucker compress<0.3 20 bbox [-20.8 -35.3  97.7] [ 20.8 -34.5 102.2] len0 med 0.81 len med 0.19 maxlen 0.4
+    neck 0 mouth 20 eye 0
+blink stretch>2.5 52 bbox [-37.3  39.6  92.3] [37.3 45.1 94.7] len0 med 1.01 len med 2.8 maxlen 3.1
+    neck 0 mouth 0 eye 52
+blink compress<0.3 4 bbox [-20.2  34.7  89.1] [20.2 35.2 89.2] len0 med 0.54 len med 0.11 maxlen 0.1
+    neck 0 mouth 0 eye 4
+iris disc radius 7.5 (ri 5.9+1.6), visible iris r = 0.79*7.5 = 5.925000000000001

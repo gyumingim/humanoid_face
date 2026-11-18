@@ -1,0 +1,10 @@
+[38788:34680:1117/093246.441:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[38788:16316:1117/093246.491:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[38788:16316:1117/093246.491:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[38788:34680:1117/093246.566:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:236] Error observing HKLM: 액세스가 거부되었습니다. (0x5)
+[38788:24412:1117/093246.567:WARNING:net\disk_cache\blockfile\backend_impl.cc:1874] Destroying invalid entry.
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[38788:25740:1117/093316.490:INFO:chrome\browser\extensions\extension_garbage_collector.cc:212] Garbage collection for extensions on file thread is complete.
+[38788:34680:1117/094658.783:INFO:CONSOLE:0] "[.WebGL-0x5b3c0042d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:8765/leg3d.html#debug=1&audit=1&n=1 (0)
+[38788:34680:1117/094658.783:INFO:CONSOLE:0] "[.WebGL-0x5b3c0042d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:8765/leg3d.html#debug=1&audit=1&n=1 (0)
+[38788:34680:1117/094658.797:INFO:CONSOLE:0] "[.WebGL-0x5b3c0042d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:8765/leg3d.html#debug=1&audit=1&n=1 (0)

@@ -1,0 +1,2 @@
+ed('06_dyn.js',[("placeD(D.gear,at(-6,1),at(49,1));placeD(D.motor,at(49,1),at(85,1));placeD(D.brake,at(85,1),at(105,1));","placeD(D.gear,at(-6,1),at(49,1));placeD(D.motor,at(49,1),at(85,1));placeD(D.brake,at(-6,1),at(-26,1));")])
+ed('05_chest.js',[("||(Math.abs(p.x)>28&&Math.abs(p.x)<84&&p.y>286&&p.y<440&&p.z>34); // + window for the linear screw path","||(Math.abs(p.x)>28&&Math.abs(p.x)<84&&p.y>286&&p.y<440&&p.z>34)||(Math.abs(p.x)>40&&p.y<300&&p.z>-20); // + window for the linear screw path + costal margin over the linear pods")])

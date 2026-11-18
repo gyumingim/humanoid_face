@@ -1,0 +1,6 @@
+[39980:6584:1117/092249.202:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[39980:39416:1117/092249.247:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[39980:39416:1117/092249.250:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[39980:6584:1117/092249.340:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:236] Error observing HKLM: 액세스가 거부되었습니다. (0x5)
+[39980:37780:1117/092249.343:WARNING:net\disk_cache\blockfile\backend_impl.cc:1874] Destroying invalid entry.
+[39980:6584:1117/092256.219:INFO:CONSOLE:0] "[.WebGL-0x743c0043a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///C:/Users/a3162/AppData/Local/Temp/claude/b2ff6dea35ed22b8/d19a3644-b8cf-4437-88a2-6adef0658c21/scratchpad/torso_v2/torso_v2.html#panel=0&dump=1&dbg=1&twist=35&flex=50&side=25 (0)

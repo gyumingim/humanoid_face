@@ -1,3 +1,15 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# 큰 파일은 GitHub Release zip 으로 (pc5080_big_*.zip)
+pc5080/shots/
+pc5080/build/
+pc5080/dl/
+/pc5080/work/face_v3/v2chk/dom.html
+/pc5080/work/face_v4/state3.pkl
+/pc5080/work/review_face_v2/dom.html
+/pc5080/work/review_face_v3/thick_base.npz
+/pc5080/work/review_face_v3/thick_face.npz
+/pc5080/work/review_face_v3/thick_lid.npz
+/pc5080/work/review_face_v3/thick_mandible.npz

@@ -1,0 +1,2 @@
+(function(){const o={};try{Object.assign(S,ZERO);setJoints();scene.updateMatrixWorld(true);o.sh=SHE.map(x=>{solveSheath(x,200);const [A,B]=endWorld(x);return [x.name,x.L0.toFixed(1),x.len.toFixed(1),A.p.distanceTo(B.p).toFixed(1),x.minR.toFixed(1)];});}catch(e){o.err=e.message+e.stack;}
+const pre=document.createElement('pre');pre.textContent='DBG2_BEGIN'+JSON.stringify(o)+'DBG2_END';document.body.appendChild(pre);})();

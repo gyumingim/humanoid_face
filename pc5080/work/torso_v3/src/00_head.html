@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 몸통 초안</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:rgba(255,255,255,.95); --text:#1c2128; --muted:#5b6470; --line:#d5d9df;
+  --accent:#d0642c; --ok:#1d8a4e; --bad:#c0392b; --warn:#b7791f; --scene:#aab3bd; --floor:#959ea8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181c; --panel:rgba(28,32,38,.95); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+    --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181c; --panel:rgba(28,32,38,.95); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+  --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{position:fixed;top:8px;right:8px;bottom:8px;width:400px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:5}
+#panel h1{font-size:15px;margin:0 0 4px}
+.note{color:var(--muted);font-size:12px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:96px 1fr 40px;gap:6px;align-items:center;margin:3px 0}
+.row input[type=range]{width:100%}
+.row output{text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+button{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:2px 3px;text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+#info{position:fixed;left:8px;top:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;max-width:360px}
+#info b{color:var(--accent)}
+#chk{position:fixed;left:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;font-size:12px;max-width:460px}
+.lbl{position:fixed;z-index:3;font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-120%)}
+label.ck{display:flex;gap:6px;align-items:center;margin:2px 0}
+ul{margin:4px 0;padding-left:18px}
+@media (max-width:720px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:46vh;border-radius:10px 10px 0 0}
+  #info{max-width:calc(100% - 16px);font-size:12px}
+  #chk{display:none}
+}
+body.nopanel #panel{display:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"><b>몸통 초안 v2</b> — 여성 165 cm 가정, INTERFACES.md 접속 기준. 치수·질량·토크는 추정. 단위 mm.<br><span class="note" id="modeTxt"></span></div>
+<div id="chk"></div>
+<div id="panel">
+  <h1>로봇 몸통 초안 v2 (여성형, 가정)</h1>
+  <div class="note">목 밑~골반(고관절)까지. 허리 = 골반 안 비틀기 1 + 요추 짐벌 관절 1개(2축)를 미는 배 앞 리니어 2 (볼스크류 SFU1204 + 무여자 브레이크). 구동기 3 = 관절 자유도 3 (구속 없음) + 숨쉬기 서보 1(장식). 어깨 굽힘·벌림 구동기와 중력보상 스프링은 몸통 안 예약 상자(hand3d 값), 고관절 회전 구동기는 골반 안 예약 자리(가정).</div>
+  <details open><summary>보기</summary>
+    <div class="btns" id="modeBtns"></div>
+    <div class="btns" id="viewBtns"></div>
+    <label class="ck"><input type="checkbox" id="ckSuit" checked> 속옷형 셸 (몸에 붙는 천)</label>
+    <label class="ck"><input type="checkbox" id="ckRef" checked> 팔·다리·머리 참고 외형 (단순형, 다른 초안 치수)</label>
+    <label class="ck"><input type="checkbox" id="ckRes" checked> 예약 상자 (어깨·고관절 구동기 자리)</label>
+    <label class="ck"><input type="checkbox" id="ckBreath"> 숨쉬기 움직임 (4.5 초 주기)</label>
+    <label class="ck"><input type="checkbox" id="ckLabels"> 라벨</label>
+    <label class="ck"><input type="checkbox" id="ckTheme"> 어두운 테마 강제</label>
+  </details>
+  <details open><summary>프리셋</summary>
+    <div class="btns" id="prePose"></div>
+    <div class="btns"><button id="btnAudit">점검 자세 전부 실행</button><button id="btnRand">무작위 500 자세</button></div>
+  </details>
+  <details open><summary>구동 슬라이더</summary><div id="sliders"></div></details>
+  <details open><summary>점검 (검사 범위 포함)</summary><div id="checks"></div><div id="auditOut"></div><div id="randOut"></div><div id="cornerOut"></div></details>
+  <details open><summary>합격 기준 (검토 Top 10)</summary><div id="accTbl"></div></details>
+  <details><summary>허리 토크 · 리니어 힘 (정적+가속+피부 저항)</summary><div id="torqueTbl"></div></details>
+  <details><summary>리니어 부품표 · 모멘트 팔 · 전원 꺼짐 유지</summary><div id="linTbl"></div></details>
+  <details><summary>질량 예산 (몸통 부품 + 몸 전체)</summary><div id="massTbl"></div></details>
+  <details><summary>응력 (그림 단면, 추정)</summary><div id="stressTbl"></div></details>
+  <details><summary>배터리 · 열 · 냉각</summary><div id="heatTbl"></div></details>
+  <details><summary>접속 기준 대조 (INTERFACES.md)</summary><div id="ifTbl"></div></details>
+  <details><summary>몸 치수 · 피부 접힘 설계</summary><div id="dimTbl"></div></details>
+  <details><summary>부품 · 구동기 · 가정 · 출처</summary><div id="parts" class="note"></div></details>
+</div>
+<script>
+'use strict';

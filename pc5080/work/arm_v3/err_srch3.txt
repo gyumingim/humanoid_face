@@ -1,0 +1,4 @@
+[26940:37388:1116/185704.322:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[26940:37388:1116/185704.323:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[26940:46052:1116/190056.470:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (99.7807s) location=TabIcon@chrome\browser\ui\views\tabs\tab\tab_icon.cc:92
+[26940:47688:1116/190118.759:ERROR:components\system_cpu\cpu_probe_win.cc:112] PdhAddEnglishCounter failed for '\Hyper-V Hypervisor Logical Processor(_Total)\% Total Run Time': 대기 작동이 시간 초과되었습니다. (0x80070102)

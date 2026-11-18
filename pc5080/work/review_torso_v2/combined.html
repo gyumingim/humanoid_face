@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8"><title>combined review scene</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}iframe{position:absolute;left:0;top:0;width:500px;height:400px;border:0;z-index:0}
+#c{position:absolute;left:0;top:0;z-index:5}#lab{position:absolute;left:0;top:0;z-index:6;font:13px sans-serif;color:#222;width:100%}
+#lab span{position:absolute;top:4px;background:rgba(255,255,255,.8);padding:1px 5px}</style>
+<script src="../three128.js"></script></head><body>
+<iframe src="torso_ex.html#panel=0"></iframe><iframe src="arm_ex.html"></iframe><iframe src="leg_ex.html"></iframe>
+<canvas id="c"></canvas><div id="lab"></div>
+<script>
+const H={};location.hash.replace(/^#/,'').split('&').forEach(kv=>{const [k,v]=kv.split('=');if(k)H[k]=v||'';});
+const W=innerWidth,HT=innerHeight;const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,HT,false);canvas.style.width=W+'px';canvas.style.height=HT+'px';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeef0f2);
+scene.add(new THREE.AmbientLight(0xffffff,0.55));const dl=new THREE.DirectionalLight(0xffffff,0.75);scene.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,0.25);scene.add(dl2);
+const G={skin:new THREE.Group(),mech:new THREE.Group(),res:new THREE.Group(),ref:new THREE.Group()};Object.values(G).forEach(g=>scene.add(g));
+const REC=[];const got={};const INFO={};
+// transforms into the torso frame (x right, y up, z front; origin = midpoint of hip centres)
+const TF={torso:[p=>p],
+  arm:[(p)=>[165-p[2],466+p[1],p[0]],(p)=>[-165+p[2],466+p[1],p[0]]],   // page arm = right arm (x fwd, y up, z medial); left = mirror
+  leg:[(p)=>[-85-p[2],p[1],p[0]],(p)=>[85+p[2],p[1],p[0]]]};             // page leg: x fwd, y up, z outward
+const SIDE={torso:[''],arm:['R','L'],leg:['L','R']};
+addEventListener('message',ev=>{const d=ev.data;if(!d||!d.rvmod||got[d.rvmod])return;got[d.rvmod]=1;INFO[d.rvmod]=d.info;
+  d.meshes.forEach(m=>{TF[d.rvmod].forEach((f,si)=>{const n=m.pos.length/3;const pos=new Float32Array(n*3);for(let i=0;i<n;i++){const q=f([m.pos[3*i],m.pos[3*i+1],m.pos[3*i+2]]);pos[3*i]=q[0];pos[3*i+1]=q[1];pos[3*i+2]=q[2];}
+    REC.push(Object.assign({},m,{mod:d.rvmod,side:SIDE[d.rvmod][si],pos}));});});
+  if(got.torso&&got.arm&&got.leg)setTimeout(build,50);});
+function build(){
+  REC.forEach(r=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.pos,3));if(r.idx)g.setIndex(new THREE.BufferAttribute(r.idx,1));
+    if(r.col)g.setAttribute('color',new THREE.BufferAttribute(r.col,3));g.computeVertexNormals();
+    let mat,grp;
+    if(r.kind==='skin'||r.kind==='ref'){mat=new THREE.MeshStandardMaterial({color:r.col?0xffffff:(r.kind==='ref'?0xd9b8a6:r.color),vertexColors:!!r.col,roughness:0.75,side:THREE.DoubleSide});grp=r.kind==='ref'?G.ref:G.skin;}
+    else if(r.kind==='res'||r.kind==='ghost'){mat=new THREE.MeshBasicMaterial({color:r.kind==='res'?0xff8800:0x3388ff,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});grp=G.res;}
+    else{const c=r.mod==='torso'?(r.deco?0xd8d2c0:r.color):r.mod==='arm'?0x2f6fd0:0x2a9d55;mat=new THREE.MeshStandardMaterial({color:(r.mod==='torso'&&!r.deco)?r.color:c,roughness:0.6,metalness:0.1,side:THREE.DoubleSide});grp=G.mech;}
+    r.mesh=new THREE.Mesh(g,mat);grp.add(r.mesh);});
+  const out={info:INFO,nrec:REC.length};
+  if(H.an==='1'){try{analyse(out);}catch(e){out.err=String(e&&e.stack||e);}}
+  render();
+  const pre=document.createElement('pre');pre.style.display='none';pre.textContent='RVBEGIN'+JSON.stringify(out)+'RVEND';document.body.appendChild(pre);
+}
+const LAY={
+ full:[['front','skin',0,-15,0,1760],['side','skin',0,-15,0,1760],['front','xray',0,-15,0,1760],['side','xray',0,-15,0,1760]],
+ back:[['back','skin',0,-15,0,1760],['q34','skin',0,-15,0,1760],['back','xray',0,-15,0,1760],['q34','xray',0,-15,0,1760]],
+ shoulder:[['front','skin',0,400,0,560],['front','xray',0,400,0,560]],
+ shoulder2:[['side','xray',0,420,0,420],['top','xray',0,440,0,520],['back','skin',0,400,0,560]],
+ hip:[['front','skin',0,-20,0,520],['front','xray',0,-20,0,520]],
+ hip2:[['side','skin',0,-20,-20,520],['side','xray',0,-20,-20,520],['back','skin',0,-20,0,520],['back','xray',0,-20,0,520]]};
+function render(){const L=LAY[H.layout||'full'];const n=L.length,pw=Math.floor(W/n);renderer.setScissorTest(true);const lab=document.getElementById('lab');lab.innerHTML='';
+  L.forEach(([view,mode,cx,cy,cz,hh],i)=>{const asp=pw/HT;const cam=new THREE.OrthographicCamera(-hh*asp/2,hh*asp/2,hh/2,-hh/2,1,8000);
+    const dir={front:[0,0,1],back:[0,0,-1],side:[1,0,0],q34:[0.6,0.15,0.8],top:[0,1,0.001]}[view];const d=new THREE.Vector3(...dir).normalize();
+    cam.position.set(cx+d.x*3000,cy+d.y*3000,cz+d.z*3000);if(view==='top')cam.up.set(0,0,-1);cam.lookAt(cx,cy,cz);
+    dl.position.copy(cam.position).add(new THREE.Vector3(-800,1200,0));dl2.position.copy(cam.position).add(new THREE.Vector3(900,-300,0));
+    const x=mode==='xray';G.mech.visible=x;G.res.visible=x&&H.res!=='0';
+    REC.forEach(r=>{if(r.kind==='skin'||r.kind==='ref'){r.mesh.material.transparent=x;r.mesh.material.opacity=x?0.16:1;r.mesh.material.depthWrite=!x;r.mesh.material.needsUpdate=true;}});
+    renderer.setViewport(i*pw,0,pw,HT);renderer.setScissor(i*pw,0,pw,HT);renderer.render(scene,cam);
+    const s=document.createElement('span');s.style.left=(i*pw+6)+'px';s.textContent=({front:'앞',back:'뒤',side:'옆 (오른쪽에서)',q34:'3/4',top:'위'}[view])+' · '+(x?'X-ray (몸통 원색 / 팔 파랑 / 다리 초록 / 예약 주황)':'피부');lab.appendChild(s);});}
+// ---------------- analysis ----------------
+function tris(r){const p=r.pos,ix=r.idx;const n=ix?ix.length:p.length/3;const T=new Float64Array(n*3);for(let i=0;i<n;i++){const k=ix?ix[i]:i;T[3*i]=p[3*k];T[3*i+1]=p[3*k+1];T[3*i+2]=p[3*k+2];}return T;}
+function par(T,px,py,pz,ax){const a=(ax+1)%3,b=(ax+2)%3;const p=[px,py,pz];const pa=p[a]+1.37e-4,pb=p[b]+2.11e-4,pc=p[ax];let c=0;
+  for(let i=0;i<T.length;i+=9){const a0=T[i+a],b0=T[i+b],a1=T[i+3+a],b1=T[i+3+b],a2=T[i+6+a],b2=T[i+6+b];const d=(b1-b2)*(a0-a2)+(a2-a1)*(b0-b2);if(Math.abs(d)<1e-12)continue;
+    const l0=((b1-b2)*(pa-a2)+(a2-a1)*(pb-b2))/d,l1=((b2-b0)*(pa-a2)+(a0-a2)*(pb-b2))/d,l2=1-l0-l1;if(l0<0||l1<0||l2<0)continue;if(l0*T[i+ax]+l1*T[i+3+ax]+l2*T[i+6+ax]>pc)c++;}return c&1;}
+const _tri=new THREE.Triangle(),_cp=new THREE.Vector3(),_p=new THREE.Vector3();
+function distT(T,p){let d=1e18;for(let i=0;i<T.length;i+=9){_tri.a.set(T[i],T[i+1],T[i+2]);_tri.b.set(T[i+3],T[i+4],T[i+5]);_tri.c.set(T[i+6],T[i+7],T[i+8]);_tri.closestPointToPoint(p,_cp);const q=_cp.distanceToSquared(p);if(q<d)d=q;}return Math.sqrt(d);}
+function bbox(pos){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<pos.length;i+=3)for(let c=0;c<3;c++){if(pos[i+c]<lo[c])lo[c]=pos[i+c];if(pos[i+c]>hi[c])hi[c]=pos[i+c];}return {lo,hi};}
+function probes(r){ // vertices + triangle centroids
+  const P=Array.from(r.pos);const T=r.T||(r.T=tris(r));for(let i=0;i<T.length;i+=9)P.push((T[i]+T[i+3]+T[i+6])/3,(T[i+1]+T[i+4]+T[i+7])/3,(T[i+2]+T[i+5]+T[i+8])/3);return P;}
+function Solid(list){ // union of triangle soups: parity along +x per soup (yz grid), distance by 3D hash
+  const CY=8,CD=30;const soups=list.map(T=>{const grid=new Map();for(let i=0;i<T.length;i+=9){const y0=Math.floor(Math.min(T[i+1],T[i+4],T[i+7])/CY),y1=Math.floor(Math.max(T[i+1],T[i+4],T[i+7])/CY),z0=Math.floor(Math.min(T[i+2],T[i+5],T[i+8])/CY),z1=Math.floor(Math.max(T[i+2],T[i+5],T[i+8])/CY);
+    for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++){const k=y*8192+z;let a=grid.get(k);if(!a){a=[];grid.set(k,a);}a.push(i);}}return {T,grid};});
+  const h3=new Map();soups.forEach((s,si)=>{const T=s.T;for(let i=0;i<T.length;i+=9){const lo=[0,1,2].map(c=>Math.floor(Math.min(T[i+c],T[i+3+c],T[i+6+c])/CD)),hi=[0,1,2].map(c=>Math.floor(Math.max(T[i+c],T[i+3+c],T[i+6+c])/CD));
+    for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const k=(x+500)*1e6+(y+500)*1e3+(z+500);let a=h3.get(k);if(!a){a=[];h3.set(k,a);}a.push(si,i);}}});
+  function inside(p){const py=p.y+1.37e-3,pz=p.z+2.11e-3;const k=Math.floor(py/CY)*8192+Math.floor(pz/CY);
+    for(const s of soups){const a=s.grid.get(k);if(!a)continue;const T=s.T;let c=0,c2=0;
+      for(const i of a){const a0=T[i+1],b0=T[i+2],a1=T[i+4],b1=T[i+5],a2=T[i+7],b2=T[i+8];const d=(b1-b2)*(a0-a2)+(a2-a1)*(b0-b2);if(Math.abs(d)<1e-12)continue;
+        const l0=((b1-b2)*(py-a2)+(a2-a1)*(pz-b2))/d,l1=((b2-b0)*(py-a2)+(a0-a2)*(pz-b2))/d,l2=1-l0-l1;if(l0<0||l1<0||l2<0)continue;const x=l0*T[i]+l1*T[i+3]+l2*T[i+6];if(x>p.x)c++;else c2++;}
+      if((c&1)&&(c2&1))return true;}
+    return false;}
+  function dist(p){const cx=Math.floor(p.x/CD),cy=Math.floor(p.y/CD),cz=Math.floor(p.z/CD);let d=(2*CD)*(2*CD);
+    for(let x=cx-2;x<=cx+2;x++)for(let y=cy-2;y<=cy+2;y++)for(let z=cz-2;z<=cz+2;z++){const a=h3.get((x+500)*1e6+(y+500)*1e3+(z+500));if(!a)continue;
+      for(let j=0;j<a.length;j+=2){const T=soups[a[j]].T,i=a[j+1];_tri.a.set(T[i],T[i+1],T[i+2]);_tri.b.set(T[i+3],T[i+4],T[i+5]);_tri.c.set(T[i+6],T[i+7],T[i+8]);_tri.closestPointToPoint(p,_cp);const q=_cp.distanceToSquared(p);if(q<d)d=q;}}
+    return Math.sqrt(d);}
+  return {inside,dist};}
+const r1=v=>Math.round(v*10)/10;
+function analyse(out){
+  REC.forEach(r=>{r.bb=bbox(r.pos);});
+  const tSkin=REC.find(r=>r.mod==='torso'&&r.kind==='skin');
+  const tMech=REC.filter(r=>r.mod==='torso'&&r.kind==='mech'),tRes=REC.filter(r=>r.mod==='torso'&&r.kind==='res');
+  const armM=REC.filter(r=>r.mod==='arm'&&r.kind==='mech'&&r.side==='R'),legM=REC.filter(r=>r.mod==='leg'&&r.kind==='mech'&&r.side==='R');
+  const armS=REC.filter(r=>r.mod==='arm'&&r.kind==='skin'&&r.side==='R'),legS=REC.filter(r=>r.mod==='leg'&&r.kind==='skin'&&r.side==='R');
+  out.count={torsoMech:tMech.length,torsoRes:tRes.length,armMech:armM.length,armSkin:armS.length,legMech:legM.length,legSkin:legS.length};
+  // A. arm parts that live inside the torso: bounding box (right side, torso frame)
+  const ain=armM.filter(r=>r.inTorso);const bb={lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]};ain.forEach(r=>{for(let c=0;c<3;c++){bb.lo[c]=Math.min(bb.lo[c],r.bb.lo[c]);bb.hi[c]=Math.max(bb.hi[c],r.bb.hi[c]);}});
+  out.armInTorso={n:ain.length,lo:bb.lo.map(r1),hi:bb.hi.map(r1),parts:ain.map(r=>r.name+' x '+r1(r.bb.lo[0])+'~'+r1(r.bb.hi[0])+' y '+r1(r.bb.lo[1])+'~'+r1(r.bb.hi[1])+' z '+r1(r.bb.lo[2])+'~'+r1(r.bb.hi[2]))};
+  // all arm mech that reaches inside x<129 (torso flange face) but is not in the page's torso group
+  out.armInsideFlange=armM.filter(r=>!r.inTorso&&r.bb.lo[0]<129).map(r=>r.name+' x '+r1(r.bb.lo[0])+'~'+r1(r.bb.hi[0])+' y '+r1(r.bb.lo[1])+'~'+r1(r.bb.hi[1])+' z '+r1(r.bb.lo[2])+'~'+r1(r.bb.hi[2]));
+  // B/C. mech vs mech across modules (mesh parity, vertices + centroids)
+  function cross(As,Bs,min){const hits=[];As.forEach(A=>{let PA=null;Bs.forEach(B=>{for(let c=0;c<3;c++)if(A.bb.lo[c]>B.bb.hi[c]||B.bb.lo[c]>A.bb.hi[c])return;
+      if(!PA)PA=probes(A);const TB=B.T||(B.T=tris(B));let d=0,n=0;
+      for(let i=0;i<PA.length;i+=3){const x=PA[i],y=PA[i+1],z=PA[i+2];if(x<B.bb.lo[0]||x>B.bb.hi[0]||y<B.bb.lo[1]||y>B.bb.hi[1]||z<B.bb.lo[2]||z>B.bb.hi[2])continue;
+        if(par(TB,x,y,z,0)&&par(TB,x,y,z,1)&&par(TB,x,y,z,2)){n++;_p.set(x,y,z);const q=distT(TB,_p);if(q>d)d=q;}}
+      const PB=probes(B);const TA=A.T||(A.T=tris(A));
+      for(let i=0;i<PB.length;i+=3){const x=PB[i],y=PB[i+1],z=PB[i+2];if(x<A.bb.lo[0]||x>A.bb.hi[0]||y<A.bb.lo[1]||y>A.bb.hi[1]||z<A.bb.lo[2]||z>A.bb.hi[2])continue;
+        if(par(TA,x,y,z,0)&&par(TA,x,y,z,1)&&par(TA,x,y,z,2)){n++;_p.set(x,y,z);const q=distT(TA,_p);if(q>d)d=q;}}
+      if(d>=min)hits.push([A.name||'(이름 없음)',B.name,r1(d),n]);});});return hits.sort((a,b)=>b[2]-a[2]);}
+  const tReal=tMech.filter(r=>!r.harn);
+  out.armVsTorsoMech=cross(armM,tReal,1).slice(0,40);
+  out.armVsTorsoRes=cross(armM.filter(r=>!r.inTorso),tRes,1).slice(0,20);
+  out.legVsTorsoMech=cross(legM,tMech,1).slice(0,40);
+  out.legVsTorsoRes=cross(legM,tRes,1).slice(0,20);
+  // leg R vs leg L at stand, arm vs leg
+  const legL=REC.filter(r=>r.mod==='leg'&&r.kind==='mech'&&r.side==='L');
+  out.legRvsL=cross(legM.filter(r=>r.bb.lo[0]<10),legL.filter(r=>r.bb.hi[0]>-10),1).slice(0,10);
+  // D/E. mech outside the union of skins
+  const SK=Solid([tris(tSkin)].concat(legS.map(tris)).concat(armS.map(tris)));
+  function outside(Ms,filt){const res=[];Ms.forEach(r=>{let n=0,o=0,mx=0;const p=r.pos;for(let i=0;i<p.length;i+=3){if(filt&&!filt(p[i],p[i+1],p[i+2]))continue;n++;_p.set(p[i],p[i+1],p[i+2]);if(!SK.inside(_p)){const d=SK.dist(_p);if(d>=1){o++;if(d>mx)mx=d;}}}
+      if(o)res.push([r.name||'(이름 없음)',o+'/'+n,r1(mx)]);});return res.sort((a,b)=>b[2]-a[2]);}
+  out.legOutHip=outside(legM,(x,y,z)=>y>-200).slice(0,30);
+  out.legOutAll=outside(legM,(x,y,z)=>y<=-200).slice(0,15);
+  out.armOutShoulder=outside(armM,(x,y,z)=>y>330).slice(0,30);
+  out.torsoOut=outside(tMech,null).slice(0,10);
+  // F. extents
+  const ext=(rs)=>{const b={lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]};rs.forEach(r=>{for(let c=0;c<3;c++){b.lo[c]=Math.min(b.lo[c],r.bb.lo[c]);b.hi[c]=Math.max(b.hi[c],r.bb.hi[c]);}});return {lo:b.lo.map(r1),hi:b.hi.map(r1)};};
+  out.ext={torsoSkin:ext([tSkin]),legSkinR:ext(legS),armSkinR:ext(armS),ref:ext(REC.filter(r=>r.kind==='ref')),all:ext(REC.filter(r=>r.kind==='skin'||r.kind==='ref'))};
+  // G. junction steps: extents of each skin in thin y slabs
+  function slab(rs,y,h){let xmax=-1e9,xmin=1e9,zmax=-1e9,zmin=1e9;rs.forEach(r=>{const p=r.pos;for(let i=0;i<p.length;i+=3){if(Math.abs(p[i+1]-y)>h||p[i]<0)continue;if(p[i]>xmax)xmax=p[i];if(p[i]<xmin)xmin=p[i];if(p[i+2]>zmax)zmax=p[i+2];if(p[i+2]<zmin)zmin=p[i+2];}});return xmax<-1e8?null:[xmin,xmax,zmin,zmax].map(r1);}
+  out.hipSlab=[-120,-97,-80,-60,-40,-20,0,20].map(y=>({y,torso:slab([tSkin],y,4),leg:slab(legS,y,4)}));
+  out.shoulderSlab=[520,500,480,466,440,420,400,370].map(y=>({y,torso:slab([tSkin],y,4),arm:slab(armS,y,4)}));
+  // leg skin vertices outside the torso skin in the pelvis zone (y > -97): how far the leg skin stands proud of the torso skin
+  const TS=Solid([tris(tSkin)]);let proud=0,pn=0,pmax=0,pat=null;legS.forEach(r=>{const p=r.pos;for(let i=0;i<p.length;i+=3){if(p[i+1]<-90)continue;pn++;_p.set(p[i],p[i+1],p[i+2]);if(!TS.inside(_p)){const d=TS.dist(_p);if(d>=2){proud++;if(d>pmax){pmax=d;pat=[p[i],p[i+1],p[i+2]].map(r1);}}}}});
+  out.legSkinProud={n:pn,proud,max:r1(pmax),at:pat};
+  let aproud=0,an=0,amax=0,aat=null;armS.forEach(r=>{const p=r.pos;for(let i=0;i<p.length;i+=3){if(p[i+1]<430)continue;an++;_p.set(p[i],p[i+1],p[i+2]);if(!TS.inside(_p)){const d=TS.dist(_p);if(d>=2){aproud++;if(d>amax){amax=d;aat=[p[i],p[i+1],p[i+2]].map(r1);}}}}});
+  out.armSkinProud={n:an,proud:aproud,max:r1(amax),at:aat};
+}
+</script></body></html>

@@ -1,0 +1,5 @@
+[47352:37620:1116/185703.409:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[47352:37620:1116/185703.409:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[47352:43416:1116/185932.142:ERROR:components\system_cpu\cpu_probe_win.cc:112] PdhAddEnglishCounter failed for '\Hyper-V Hypervisor Logical Processor(_Total)\% Total Run Time': 대기 작동이 시간 초과되었습니다. (0x80070102)
+[47352:43416:1116/190032.172:ERROR:components\system_cpu\cpu_probe_win.cc:112] PdhAddEnglishCounter failed for '\Hyper-V Hypervisor Logical Processor(_Total)\% Total Run Time': 대기 작동이 시간 초과되었습니다. (0x80070102)

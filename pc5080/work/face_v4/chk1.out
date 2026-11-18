@@ -1,0 +1,29 @@
+== 1 mandible ∩ cranium (manifold boolean volume)
+   0 deg overlap 4.88 cm3
+   5 deg overlap 4.88 cm3
+   9 deg overlap 4.88 cm3
+  18 deg overlap 4.87 cm3
+  27 deg overlap 4.84 cm3
+== 2 sheath centreline inside STL (trimesh.contains)
+  centreline in solid 542 mm, cables 26
+== 3 sheath-sheath: different servos centre distance
+  pairs <2.5: 73  <1.25: 45  overlap>=10mm (<1.25): 10
+== 4 modA antagonist coupling (pull of the other cable at ±deg)
+  modA_L cable sign +1 servo +55 deg: pull +17.46 mm
+  modA_L cable sign +1 servo -55 deg: pull +3.79 mm
+  modA_L cable sign -1 servo +55 deg: pull +3.79 mm
+  modA_L cable sign -1 servo -55 deg: pull +17.46 mm
+  modA_R cable sign +1 servo +55 deg: pull +17.46 mm
+  modA_R cable sign +1 servo -55 deg: pull +3.79 mm
+  modA_R cable sign -1 servo +55 deg: pull +3.79 mm
+  modA_R cable sign -1 servo -55 deg: pull +17.46 mm
+== 5 smile corner at coefficient <=1 (ICT blendshapes direct)
+  mouthSmile L+R coef 1: corner up 10.59 back 8.85;  1.25x: up 13.23
+  + cheekSquint/Raiser coef 1: corner up 12.25
+== 6 local thickness (voxel 0.4 mm, opening with r=1.2 / 0.6 ball, surface-voxel fraction)
+  lid: surface voxels thinner than 2.4 mm: 0.17%
+  lid: surface voxels thinner than 1.2 mm: 0.47%
+  lid: bodies (voxel) 1, mesh bodies 1
+  face: surface voxels thinner than 2.4 mm: 2.74%
+  face: surface voxels thinner than 1.2 mm: 1.74%
+  face: bodies (voxel) 1, mesh bodies 1

@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 다리 초안</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:rgba(255,255,255,.95); --text:#1c2128; --muted:#5b6470; --line:#d5d9df;
+  --accent:#d0642c; --ok:#1d8a4e; --bad:#c0392b; --warn:#b7791f; --scene:#aab3bd; --floor:#959ea8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181c; --panel:rgba(28,32,38,.95); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+    --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181c; --panel:rgba(28,32,38,.95); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+  --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{position:fixed;top:8px;right:8px;bottom:8px;width:372px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:5}
+#panel h1{font-size:15px;margin:0 0 4px}
+.note{color:var(--muted);font-size:12px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:118px 1fr 40px;gap:6px;align-items:center;margin:3px 0}
+.row input[type=range]{width:100%}
+.row output{text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+button{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:2px 3px;text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+#info{position:fixed;left:8px;top:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;max-width:380px}
+#info b{color:var(--accent)}
+#chk{position:fixed;left:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;font-size:12px;max-width:460px}
+.lbl{position:fixed;z-index:3;font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-120%)}
+label.ck{display:flex;gap:6px;align-items:center;margin:2px 0}
+@media (max-width:720px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:46vh;border-radius:10px 10px 0 0}
+  #info{max-width:calc(100% - 16px);font-size:12px}
+  #chk{display:none}
+}
+body.nopanel #panel{display:none}
+body.nopanel #chk{display:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"><b>초안 v2</b> — 여성 165 cm 기준 오른다리 (엉덩관절~발가락), 하중은 55 kg (메인 결정). 단위 mm. 치수·질량·사양은 추정/가정 (출처 표기한 것만 판매처 값).<br><span class="note" id="modeTxt"></span></div>
+<div id="chk"></div>
+<div id="panel">
+  <h1>로봇 다리 초안 v2</h1>
+  <div class="note">구동기 9개 = 독립 구동 자유도 9. 고관절: 벌림(엉덩이 속, RS04) → 굽힘(큰돌기 자리, RS04) → 회전(허벅지 위 속, RS02). 무릎: 허벅지 속 RS04 + 4절 링크. 발목: 종아리 속 리니어 2개(프레임리스 모터+볼나사) → 발꿈치. 발가락: 정강이 앞바깥 서보 3개 → 발목 링 가운데를 지나는 보우덴 5줄 → 손가락처럼 4절.</div>
+  <details open><summary>보기</summary>
+    <div class="btns" id="modeBtns"></div>
+    <div class="btns" id="viewBtns"></div>
+    <div class="row" id="secRow"><label>단면 위치 z</label><input type="range" id="secZ" min="-80" max="80" step="1" value="0"><output id="secOut">0</output></div>
+    <label class="ck"><input type="checkbox" id="ckLabels"> 라벨</label>
+    <label class="ck"><input type="checkbox" id="ckOther" checked> 왼다리 표시 (거울, 같은 자세 — 충돌 검사는 서 있는 왼다리)</label>
+    <label class="ck"><input type="checkbox" id="ckTorso" checked> 몸통 부품 (골반 속, 반투명)</label>
+    <label class="ck"><input type="checkbox" id="ckTheme"> 어두운 테마 강제</label>
+  </details>
+  <details open><summary>자세 프리셋</summary>
+    <div class="btns" id="pre"></div>
+    <div class="btns"><button id="btnAudit">전체 자세 점검 (프리셋·격자·무작위)</button></div>
+  </details>
+  <details open><summary>관절 슬라이더 (°)</summary><div id="sliders"></div></details>
+  <details open><summary>점검 (무엇을 보는지 포함)</summary><div id="checks"></div><div id="auditOut"></div></details>
+  <details><summary>합격 기준 표 (검토 5장)</summary><div id="accTbl"></div></details>
+  <details><summary>구동기 (실제품 사양·출처)</summary><div id="actTbl"></div></details>
+  <details><summary>관절 토크 (상황별 필요 vs 구동기)</summary><div id="torqueTbl"></div></details>
+  <details><summary>발목 리니어 (전 범위 모멘트 팔)</summary><div id="ankleTbl"></div></details>
+  <details><summary>무릎 4절 링크</summary><div id="kneeTbl"></div></details>
+  <details><summary>발목 통과 케이블 (그린 경로 측정)</summary><div id="cableTbl"></div></details>
+  <details><summary>발가락 힘 · 4절 · 근막 스프링</summary><div id="toeTbl"></div></details>
+  <details><summary>응력 (그림 단면 = 표 단면)</summary><div id="stressTbl"></div></details>
+  <details><summary>질량 (부품표 합)</summary><div id="massTbl"></div></details>
+  <details><summary>외형 치수 (사람 기준 비교)</summary><div id="dimTbl"></div></details>
+  <details><summary>몸통 접속 · 가정</summary><div id="parts" class="note"></div></details>
+</div>
+<script>
+'use strict';
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const V=(x,y,z)=>new THREE.Vector3(x||0,y||0,z||0);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sq=v=>v*v;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const gy=(y,c,s)=>Math.exp(-sq((y-c)/s));
+const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
+const gA=(th,t0,s)=>Math.exp(-sq(angD(th,t0)/s));
+const smin=(a,b,k)=>{const h=clamp(0.5+0.5*(b-a)/k,0,1);return lerp(b,a,h)-k*h*(1-h);};
+const smax=(a,b,k)=>-smin(-a,-b,k);
+function herm(xs,ys,x){const n=xs.length;if(x<=xs[0])return ys[0];if(x>=xs[n-1])return ys[n-1];let i=0;while(x>xs[i+1])i++;
+  const h=xs[i+1]-xs[i],t=(x-xs[i])/h;const m=k=>k<=0?(ys[1]-ys[0])/(xs[1]-xs[0]):k>=n-1?(ys[n-1]-ys[n-2])/(xs[n-1]-xs[n-2]):(ys[k+1]-ys[k-1])/(xs[k+1]-xs[k-1]);
+  const t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h*m(i)+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h*m(i+1);}
+function tab(K,x){return herm(K.map(k=>k[0]),K.map(k=>k[1]),x);}
+const ERR=[];window.addEventListener('error',e=>ERR.push(String(e.message)+' @'+e.lineno));
+
+// ================= renderer / scene =================
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.75;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,10,12000);
+const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;}
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+scene.add(new THREE.HemisphereLight(0xf4f6ff,0x3a3530,0.25));
+const key=new THREE.DirectionalLight(0xfff1e0,1.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-800,right:800,top:800,bottom:-800,near:100,far:5000});
+key.shadow.bias=-0.0004;key.shadow.normalBias=0.8;scene.add(key);scene.add(key.target);
+const fill=new THREE.DirectionalLight(0xdde8ff,0.35);fill.position.set(900,400,1200);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,0.6);rim.position.set(-900,900,-900);scene.add(rim);
+const floorMat=new THREE.MeshStandardMaterial({color:0x959ea8,roughness:0.95});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),floorMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+function applyTheme(){scene.background=new THREE.Color(cssVar('--scene'));floorMat.color.set(cssVar('--floor'));}
+
+// ================= materials =================
+const SEC=new THREE.Plane(V(0,0,-1),0);
+const M={
+  pla:new THREE.MeshPhysicalMaterial({color:0xe9e4d8,roughness:0.5,clearcoat:0.15}),
+  alu:new THREE.MeshStandardMaterial({color:0xb9c0c8,metalness:0.9,roughness:0.35}),
+  alu2:new THREE.MeshStandardMaterial({color:0x8f99a6,metalness:0.85,roughness:0.4}),
+  carbon:new THREE.MeshPhysicalMaterial({color:0x2a2c30,roughness:0.35,clearcoat:0.6}),
+  steel:new THREE.MeshStandardMaterial({color:0x9aa3ad,metalness:1,roughness:0.3}),
+  metal:new THREE.MeshStandardMaterial({color:0xc9ced6,metalness:1,roughness:0.25}),
+  dark:new THREE.MeshStandardMaterial({color:0x2c2f34,metalness:0.55,roughness:0.4}),
+  rs:new THREE.MeshStandardMaterial({color:0x3a3f47,metalness:0.6,roughness:0.38}),
+  motor:new THREE.MeshStandardMaterial({color:0x3b5f8f,metalness:0.6,roughness:0.35}),
+  servo:new THREE.MeshPhysicalMaterial({color:0x2453a6,roughness:0.35,clearcoat:0.4}),
+  sheath:new THREE.MeshPhysicalMaterial({color:0xeef1f3,roughness:0.35,transparent:true,opacity:0.8,depthWrite:false}),
+  flexor:new THREE.MeshStandardMaterial({color:0xd8402f,roughness:0.5}),
+  extensor:new THREE.MeshStandardMaterial({color:0x2f6fd8,roughness:0.5}),
+  spreadC:new THREE.MeshStandardMaterial({color:0x2fa86a,roughness:0.5}),
+  fascia:new THREE.MeshStandardMaterial({color:0xd9c27a,roughness:0.6}),
+  hole:new THREE.MeshBasicMaterial({color:0x1a1a1a}),
+  ghost:new THREE.MeshStandardMaterial({color:0x8fb3d9,transparent:true,opacity:0.28,depthWrite:false,roughness:0.6}),
+  ghostOld:new THREE.MeshBasicMaterial({color:0xff5533,wireframe:true}),
+  bone:new THREE.MeshPhysicalMaterial({color:0xeadfc4,roughness:0.6,transparent:true,opacity:0.42,depthWrite:false,clippingPlanes:[SEC]}),
+  skin:new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:0.55,clearcoat:0.06,clearcoatRoughness:0.7,envMapIntensity:0.4}),
+  skinBack:new THREE.MeshBasicMaterial({color:0x8a3b2b,side:THREE.BackSide}),
+  nail:new THREE.MeshPhysicalMaterial({color:0xc48878,roughness:0.35,clearcoat:0.4,envMapIntensity:0.25}),
+  chair:new THREE.MeshStandardMaterial({color:0x6b5a48,roughness:0.7}),
+};
+const DENS={pla:1.25,alu:2.8,alu2:2.8,carbon:1.55,steel:7.85,metal:7.85,dark:2.8,rs:2.8,motor:2.8,servo:1.5,fascia:1.2};
+function matKey(m){for(const k in M)if(M[k]===m)return k;return '?';}
+
+// ================= mesh helpers + collision registry (every mechanical mesh is a registered part) =================
+// part: {m, kind:'box'|'cyl'|'ell', h (box half) | r,hl,ax (cyl) , rin (tube bore), name, grp, mass(catalog) , dyn}
+const skinMeshes=[],mechMeshes=[],boneMeshes=[],ghostMeshes=[];
+const PARTS=[];const ALLOW=new Set();const HOLES=[];
+const pairKey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function allow(a,b){ALLOW.add(pairKey(a,b));}
+function mesh(geo,mat,parent,pos){const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;if(pos)m.position.copy(pos);
+  if(mat===M.bone)boneMeshes.push(m);else if(mat===M.ghost||mat===M.ghostOld){ghostMeshes.push(m);m.castShadow=false;}else mechMeshes.push(m);if(parent)parent.add(m);return m;}
+let _unn=0;
+function regPart(m,kind,d,name,o){o=o||{};const p=Object.assign({m,kind,name:name||('부품'+(++_unn)),grp:o.grp||null,mass:o.mass,rin:o.rin||0,dyn:!!o.dyn,ghost:m.material===M.ghost,src:o.src||null,cat:o.cat||null},d);
+  PARTS.push(p);m.userData.part=p;return p;}
+function box(w,h,d,mat,parent,pos,name,o){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,parent,pos);if(mat!==M.bone&&mat!==M.ghostOld)regPart(m,'box',{h:V(w/2,h/2,d/2)},name,o);return m;}
+function bx(x0,x1,y0,y1,z0,z1,mat,parent,name,o){return box(x1-x0,y1-y0,z1-z0,mat,parent,V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),name,o);}
+function cyl(r,h,mat,parent,pos,axis,name,o,seg){const g=new THREE.CylinderGeometry(r,r,h,seg||40);
+  if(axis==='x')g.rotateZ(-Math.PI/2);else if(axis==='z')g.rotateX(Math.PI/2);const m=mesh(g,mat,parent,pos);
+  if(mat!==M.bone&&mat!==M.ghostOld)regPart(m,'cyl',{r,hl:h/2,ax:axis||'y'},name,o);return m;}
+function rod(p,q,r,mat,parent,name,o){const g=new THREE.CylinderGeometry(r,r,1,18);const m=mesh(g,mat,parent);placeRod(m,p,q);
+  if(mat!==M.bone)regPart(m,'cyl',{r,hl:0.5,ax:'y'},name,o);return m;}
+function placeRod(m,p,q){const d=new THREE.Vector3().subVectors(q,p),L=Math.max(d.length(),1e-3);m.position.copy(p).addScaledVector(d,0.5);
+  m.quaternion.setFromUnitVectors(V(0,1,0),d.multiplyScalar(1/L));m.scale.set(1,L,1);m.userData.L=L;}
+function ell(r,mat,parent,pos,name,o,sx,sy,sz){const m=mesh(new THREE.SphereGeometry(1,20,14),mat,parent,pos);m.scale.set(r*(sx||1),r*(sy||1),r*(sz||1));
+  if(mat!==M.bone)regPart(m,'ell',{},name,o);return m;}
+function hole(parent,pos,half){const m=new THREE.Mesh(new THREE.BoxGeometry(half.x*2,half.y*2,half.z*2),M.hole);m.position.copy(pos);m.visible=false;parent.add(m);HOLES.push({m,half});return m;}
+const labels=[];function label(txt,obj,p){labels.push({txt,obj,p:p||V(0,0,0)});}
+// ================= four-bar (toes) =================
+function fbSolve(Lc,a,b,c,th1,br){
+  const ox=Lc*Math.cos(th1),oy=-Lc*Math.sin(th1);
+  const dx=a[0]-ox,dy=a[1]-oy,d=Math.hypot(dx,dy),rb=Math.hypot(b[0],b[1]);
+  if(d>c+rb||d<Math.abs(c-rb))return null;
+  const aa=(rb*rb-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(rb*rb-aa*aa,0));
+  const ux=dx/d,uy=dy/d,px=ox+aa*ux,py=oy+aa*uy;
+  const Bx=px+br*h*(-uy),By=py+br*h*ux;
+  let t=-(Math.atan2(By-oy,Bx-ox)-Math.atan2(b[1],b[0]))-th1;
+  t=Math.atan2(Math.sin(t),Math.cos(t));return {t,B:[Bx,By],O:[ox,oy]};
+}
+const fbInit=(L,a,b)=>Math.hypot(L+b[0]-a[0],b[1]-a[1]);
+function transAngle(r,a){const ux=r.B[0]-a[0],uy=r.B[1]-a[1],vx=r.B[0]-r.O[0],vy=r.B[1]-r.O[1];
+  let g=Math.acos(clamp((ux*vx+uy*vy)/Math.hypot(ux,uy)/Math.hypot(vx,vy),-1,1))*R2D;return g>90?180-g:g;}
+function bPos(L,th,th2,b){const ox=L*Math.cos(th),oy=-L*Math.sin(th),ang=-(th+th2);return [ox+b[0]*Math.cos(ang)-b[1]*Math.sin(ang),oy+b[0]*Math.sin(ang)+b[1]*Math.cos(ang)];}
+
+// ================= dimensions (mm) — INTERFACES.md (여성 165 cm) =================
+// leg-local frame: origin = right hip centre, X forward, Y up, Z lateral (away from the body midline). Body midline = Z −85.
+// torso3d frame (x right, y up, z forward, origin = mid-hip): torso(x,y,z) = (Zleg+85, Yleg, Xleg)
+const HIP_Y=840, LT=390, LS=385, ANK_H=HIP_Y-LT-LS, FOOT_FLOOR=-ANK_H, MIDZ=-85;
+const BW=55, G=9.81;                 // load case: 55 kg female humanoid (메인 결정 11-17, INTERFACES). v2 첫 판은 65 kg 로 계산했음
+const FX=0.913, FZ=0.93, FY=0.87, TS=0.913, TR=0.9;   // v1 foot → female 240 mm foot (lengths FX, widths FZ, heights FY), toe lengths TS, toe radii TR
+// toes (v1 data scaled). fb = four-bar from v1 grid search (scratchpad leg/toefb.py), scaled by TS (similar linkage → same coupling)
+const TOES0=[
+ {key:'t1',name:'엄지발가락',L:[30,25],rS:[12,10.8],mtp:[138,-59,-30],yaw0:-3,railZ:4.6,linkZ:1.3,pr:5.4,pin:1.0,lk:[1.6,2.6],fb:[{a:[0,-4.75],b:[-3.5,4.75],k:0.8}],spread:0.8},
+ {key:'t2',name:'둘째',L:[24,11,9],rS:[8.0,7.4,7.0],mtp:[134,-62,-8],yaw0:0,railZ:2.7,linkZ:1.0,pr:4.2,pin:0.75,lk:[1.0,1.8],fb:[{a:[-0.25,-3.95],b:[-2.5,3.05],k:1.0},{a:[-1.0,-2.85],b:[-3.0,2.65],k:0.6}],spread:0},
+ {key:'t3',name:'셋째',L:[21,10,8],rS:[7.6,7.0,6.6],mtp:[126,-63,8],yaw0:-3,railZ:2.6,linkZ:1.0,pr:4.2,pin:0.75,lk:[1.0,1.8],fb:[{a:[0.25,-3.75],b:[-2.25,3.0],k:1.0},{a:[-1.25,-2.9],b:[-3.0,2.35],k:0.6}],spread:-0.35},
+ {key:'t4',name:'넷째',L:[19,9,7.5],rS:[7.2,6.6,6.2],mtp:[116,-64,22],yaw0:-6,railZ:2.5,linkZ:1.0,pr:4.0,pin:0.75,lk:[1.0,1.8],fb:[{a:[-0.25,-3.3],b:[-2.25,2.45],k:1.0},{a:[-1.0,-2.95],b:[-3.0,2.3],k:0.6}],spread:-0.7},
+ {key:'t5',name:'새끼',L:[16,7,7],rS:[6.8,6.2,5.8],mtp:[102,-63,35],yaw0:-10,railZ:2.3,linkZ:0.9,pr:3.8,pin:0.75,lk:[1.0,1.8],fb:[{a:[0.5,-3.5],b:[-2.5,2.5],k:1.0},{a:[-0.75,-2.5],b:[-2.75,1.5],k:0.6}],spread:-1.0},
+];
+const TOES=TOES0.map(t=>{const n=JSON.parse(JSON.stringify(t));n.L=t.L.map(v=>v*TS);n.rS=t.rS.map(v=>v*TR);n.railZ=t.railZ*TR*0.82;n.linkZ=t.linkZ*TR*0.85;
+  n.fb=t.fb.map(f=>({a:f.a.map(v=>v*TS),b:f.b.map(v=>v*TS),k:f.k}));n.mtp=[t.mtp[0]*FX,FOOT_FLOOR+(t.mtp[1]+75)*TR,t.mtp[2]*FZ];return n;});
+TOES.forEach(t=>{t.ry=t.rS.map(r=>r*(t.key==='t1'?0.8:0.85));t.Lsum=t.L.reduce((a,b)=>a+b,0);t.h=t.mtp[1]-FOOT_FLOOR;
+  const ryTip=t.ry[t.ry.length-1]*0.92;t.decl=Math.asin(clamp((t.h-ryTip-0.3)/t.Lsum,0,0.5));});
+
+// ================= actuators: real products (판매처 값, 공식 데이터시트 확인 필요) =================
+const ACT={
+ RS04:{n:'RobStride 04',Tc:40,Tp:120,w0:200*Math.PI/30,mass:1.42,D:120,Lz:56,src:'openelab.io·rcdrone.top 판매처: 정격 40 / 피크 120 N·m, 무부하 200 rpm, 120×120×56 mm, 1.42 kg. 정격 40 은 345×345 mm 방열판 조건(220×200 이면 35)'},
+ RS02:{n:'RobStride 02',Tc:6,Tp:17,w0:410*Math.PI/30,mass:0.405,D:78.5,Lz:45.5,src:'openelab.io·pakronics 판매처: 6 / 17 N·m, 무부하 410 rpm, 78.5×78.5×45.5 mm (다른 표기 높이 65 — 확인 필요), 0.405 kg'},
+ ILM:{n:'TQ RoboDrive ILM50x14 프레임리스',Tc:0.54,Tp:1.75,rpm:3849,mass:0.135,src:'tq-group.com 제품 페이지·데이터시트: 정격 0.54 N·m, 피크 1.75 N·m, 3849 rpm @48 V (219 W), 135 g, 중공 30. 외경 50 은 이름에서 추정'},
+ STS:{n:'Feetech STS3250 버스 서보',Tst:4.9,mass:0.079,src:'openelab.io 판매처: 정지 50 kg·cm @12 V. 크기 45×25×35·79 g·속도는 가정 (STS3215 케이스와 같다고 봄)'},
+};
+const SCREW={lead:6,eta:0.9,d:12};   // ball screw Ø12 lead 6, efficiency 0.9 (가정)
+const LIN_SPEC={nm:2,body:66,r:28,Ls:100,Fc:2*Math.PI*SCREW.eta*2*ACT.ILM.Tc/(SCREW.lead/1000),Fp:2*Math.PI*SCREW.eta*2*ACT.ILM.Tp/(SCREW.lead/1000),
+  v:ACT.ILM.rpm/60*SCREW.lead,mass:0.55,name:'ILM50x14 ×2 (한 축) + 볼나사 Ø12 리드 6, 역방향(너트가 회전자 속, 나사가 직진)'};
+const THERM=0.7;   // 몸 속(실리콘+폼) 연속 정격 낮춤 계수 — 가정 (열 길: 알루미늄 하우징→뼈대→공기 통로)
+const SERVO={stall:ACT.STS.Tst,cont:0.5,rs:10};
+const BOWDEN={c:0.15,Rmin:25,mu:[0.1,0.15]};   // c = 케이블-시스 간극 모델 mm/rad (가정), Rmin 가정(출처 못 찾음: Ø3.2 시스 ≈ 8×외경)
+
+// ================= state =================
+const S={hipFlex:0,hipAbd:0,hipRot:0,knee:0,ankle:0,inv:0,hallux:0,toes:0,spread:0};
+const SL=[['hipFlex','고관절 굽힘',-20,115],['hipAbd','고관절 벌림(+)/모음(−)',-20,32],['hipRot','고관절 안쪽돌림',-35,35],['knee','무릎 굽힘',0,128],
+ ['ankle','발목 발등(+)/발바닥(−)',-40,25],['inv','발 안쪽번짐(+)',-15,15],['hallux','엄지발가락 굽힘(+)/폄(−)',-55,40],['toes','발가락2–5 굽힘/폄',-55,40],['spread','발가락 벌림',0,15]];
+let mode='skin';
+
+// ================= scene graph =================
+const world=new THREE.Group();scene.add(world);
+const legRoot=new THREE.Group();legRoot.position.set(0,HIP_Y,0);world.add(legRoot);
+const pelvis=new THREE.Group();legRoot.add(pelvis);
+const rollG=new THREE.Group();pelvis.add(rollG);          // abduction about X (pelvis-fixed actuator in the buttock)
+const thighU=new THREE.Group();rollG.add(thighU);         // flexion about Z (lateral actuator = trochanter)
+const thighL=new THREE.Group();thighU.add(thighL);        // internal rotation about the hip–knee axis (actuator in the upper thigh)
+const shank=new THREE.Group();shank.position.set(0,-LT,0);thighL.add(shank);
+const patG=new THREE.Group();patG.position.set(0,-LT,0);thighL.add(patG);
+const ankleP=new THREE.Group();ankleP.position.set(0,-LS,0);shank.add(ankleP);
+const foot=new THREE.Group();ankleP.add(foot);
+const dyn=new THREE.Group();scene.add(dyn);
+const KL={O:[-6,-260],a:44,b:140,c:40,psi:250*D2R,br:-1,zC:42,zR:39};   // knee four-bar (scratchpad leg_v2/knee5.py)
+const crankG=new THREE.Group();crankG.position.set(KL.O[0],KL.O[1],0);thighL.add(crankG);
+const FRAMES=[pelvis,rollG,thighU,thighL,crankG,shank,patG,ankleP,foot];
+
+// ===== pelvis: torso parts (from torso3d.html, converted) + proposed leg flange + hip abduction actuator =====
+const TORSO=[];
+TORSO.push(bx(-50,10,40,48,-160,-10,M.ghost,pelvis,'몸통 골반 Al 판',{grp:'torso'}));
+TORSO.push(cyl(43,46,M.ghost,pelvis,V(-25,70,-85),'y','몸통 비틀기 구동기',{grp:'torso'}));
+TORSO.push(cyl(50,10,M.ghost,pelvis,V(-25,100,-85),'y','몸통 크로스롤러',{grp:'torso'}));
+const oldFlange=cyl(40,10,M.ghostOld,pelvis,V(0,35,0),'y');   // torso v1 flange position (not used by leg v2 — see interface note)
+label('몸통 v1 플랜지 위치 (y35) — 다리 v2 와 겹침 → 이동 요청',oldFlange);
+const legFlange=cyl(40,10,M.alu,pelvis,V(-84,66,0),'y','다리 플랜지 Ø80 (제안 위치)');
+label('다리 연결 Ø80 플랜지 (제안: 고관절 뒤 84, 위 66)',legFlange);
+const rollBase=bx(-120,-72,58,61,-35,35,M.alu,pelvis,'벌림 구동기 받침');
+allow('다리 플랜지 Ø80 (제안 위치)','벌림 구동기 받침');
+const rollAct=cyl(60,56,M.rs,pelvis,V(-96,0,0),'x','고관절 벌림 구동기 RS04',{mass:ACT.RS04.mass,cat:'RS04'});
+allow('벌림 구동기 받침','고관절 벌림 구동기 RS04');
+label('고관절 벌림 RobStride 04 (엉덩이 속)',rollAct);
+// pelvis visual bone (half)
+(function(){const il=ell(1,M.bone,pelvis,V(-30,95,-30),null,null,62,55,24);il.rotation.set(0.1,0.5,0.25);
+  ell(1,M.bone,pelvis,V(0,0,0),null,null,24,24,24);})();
+// ===== roll stage =====
+cyl(45,4,M.alu2,rollG,V(-66,0,0),'x','벌림 출력판');allow('벌림 출력판','고관절 벌림 구동기 RS04');
+bx(-64,-56,-45,45,-48,10,M.alu,rollG,'벌림 캐리지 뒤판',{grp:'carr'});
+bx(-56,38,-35,35,0,10,M.alu,rollG,'벌림 캐리지 팔',{grp:'carr'});
+allow('벌림 출력판','벌림 캐리지 뒤판');
+const pitchAct=cyl(60,56,M.rs,rollG,V(0,0,40),'z','고관절 굽힘 구동기 RS04',{mass:ACT.RS04.mass,cat:'RS04'});
+allow('벌림 캐리지 팔','고관절 굽힘 구동기 RS04');
+label('고관절 굽힘 RobStride 04 (큰돌기 자리)',pitchAct);
+// ===== thigh (upper): pitch output → trochanter plate → lower plate → yaw actuator =====
+cyl(45,4,M.alu2,thighU,V(0,0,70),'z','굽힘 출력판');allow('굽힘 출력판','고관절 굽힘 구동기 RS04');
+bx(-30,30,-58,20,68,74,M.alu,thighU,'대퇴 바깥판 (큰돌기) 60×6',{grp:'thU'});allow('굽힘 출력판','대퇴 바깥판 (큰돌기) 60×6');
+{const st=box(50,66,6,M.alu,thighU,V(0,-82,51.5),'대퇴 경사판 (넙다리 목) 50×6',{grp:'thU'});st.rotation.x=Math.atan2(0.684,0.729);}allow('굽힘 출력판','대퇴 경사판 (넙다리 목) 50×6');allow('대퇴 바깥판 (큰돌기) 60×6','대퇴 경사판 (넙다리 목) 50×6');
+bx(-40,40,-114,-102,-40,40,M.alu,thighU,'대퇴 아래판',{grp:'thU'});
+const yawAct=cyl(39.25,45.5,M.rs,thighU,V(0,-137,0),'y','고관절 회전 구동기 RS02',{mass:ACT.RS02.mass,cat:'RS02'});
+allow('대퇴 아래판','고관절 회전 구동기 RS02');
+label('고관절 회전 RobStride 02 (허벅지 위, 넙다리 축)',yawAct);
+// ===== thigh (lower) =====
+cyl(32,4,M.alu2,thighL,V(0,-162,0),'y','회전 출력판');allow('회전 출력판','고관절 회전 구동기 RS02');
+bx(-36,24,-202,-165,-26,26,M.alu,thighL,'무릎 모터 위 받침');allow('회전 출력판','무릎 모터 위 받침');
+const kneeAct=cyl(60,56,M.rs,thighL,V(KL.O[0],KL.O[1],0),'z','무릎 구동기 RS04',{mass:ACT.RS04.mass,cat:'RS04'});
+allow('무릎 모터 위 받침','무릎 구동기 RS04');
+label('무릎 RobStride 04 (허벅지 속) + 4절 링크',kneeAct);
+bx(-22,22,-362,-316,-14,14,M.alu,thighL,'넙다리 아래 판');allow('넙다리 아래 판','무릎 구동기 RS04');
+bx(-24,24,-405,-358,-19,19,M.alu,thighL,'넙다리 무릎 블록');allow('넙다리 아래 판','넙다리 무릎 블록');
+cyl(6,58,M.steel,thighL,V(0,-LT,0),'z','무릎 축 핀');allow('무릎 축 핀','넙다리 무릎 블록');
+// femur (visual)
+ell(1,M.bone,thighU,V(0,0,0),null,null,22,22,22);rod(V(0,-10,10),V(0,-380,0),13,M.bone,thighU);
+[-1,1].forEach(s=>ell(1,M.bone,thighL,V(-2,-LT+2,s*20),null,null,25,22,15));
+// knee four-bar: crank on the knee motor (lateral face), coupler rod, rocker on the shank
+const crank=bx(-10,KL.a+9,-11,11,28.5,35.5,M.alu,crankG,'무릎 크랭크 Al7075 22×7',{dyn:true});allow('무릎 크랭크 Al7075 22×7','무릎 구동기 RS04');
+cyl(5,14,M.steel,crankG,V(KL.a,0,KL.zC-3),'z','크랭크 핀',{dyn:true});allow('크랭크 핀','무릎 크랭크 Al7075 22×7');allow('크랭크 핀','무릎 크랭크');
+const coupler=rod(V(0,0,0),V(0,-100,0),6,M.steel,thighL,'무릎 연결봉 강 Ø12',{dyn:true});
+allow('크랭크 핀','무릎 연결봉 강 Ø12');
+label('무릎 4절: 크랭크 44 / 연결봉 140 / 로커 40',coupler);
+// patella (moves ~half the knee angle) — visual bone
+const patella=ell(1,M.bone,patG,V(44,22,0),null,null,8,19,17);
+// ===== shank =====
+bx(-26,26,-48,16,21,29,M.alu,shank,'정강 무릎 팔 (바깥)',{grp:'shY'});
+bx(0,26,-48,16,-29,-21,M.alu,shank,'정강 무릎 팔 (안쪽)',{grp:'shY'});
+bx(-2,30,-56,-46,-29,29,M.alu,shank,'정강 고원판',{grp:'shY'});
+allow('무릎 축 핀','정강 무릎 팔 (바깥)');allow('무릎 축 핀','정강 무릎 팔 (안쪽)');
+const R_S=V(KL.c*Math.cos(KL.psi),KL.c*Math.sin(KL.psi),0);   // rocker pin in the shank frame
+cyl(5,18,M.steel,shank,V(R_S.x,R_S.y,38),'z','로커 핀');allow('로커 핀','정강 무릎 팔 (바깥)');allow('로커 핀','무릎 연결봉 강 Ø12');
+const TIB=[V(14,-56,-16),V(13,-337,-11)];const tibAt=y=>TIB[0].clone().lerp(TIB[1],(y-TIB[0].y)/(TIB[1].y-TIB[0].y));
+const tibia=rod(TIB[0],V(14,-250,-17),15,M.alu,shank,'정강 관 Al7075 Ø30×3',{rin:12});
+rod(V(14,-250,-17),TIB[1],11,M.alu,shank,'정강 관 아래 Al7075 Ø22×3.5',{rin:7.5});allow('정강 관 Al7075 Ø30×3','정강 관 아래 Al7075 Ø22×3.5');allow('정강 관 아래 Al7075 Ø22×3.5','발목 천장판');
+allow('정강 관 Al7075 Ø30×3','정강 고원판');
+label('정강뼈 구조관 Al7075 Ø30×3 → 아래 Ø22',tibia);
+// tibia/fibula bone shells (visual)
+rod(V(12,-30,-14),V(14,-335,-20),15,M.bone,shank);rod(V(-6,-50,36),V(-10,-370,26),5.5,M.bone,shank);
+// toe servos: anterior-lateral shin (tibialis anterior place), stacked
+const SERVOS=[{key:'hal',n:'엄지발가락',yc:-82},{key:'les',n:'발가락2–5',yc:-130},{key:'spr',n:'벌림',yc:-168}];
+SERVOS.forEach(s=>{const sm=s.key==='spr';s.b=sm?bx(8,31,s.yc-12.5,s.yc+12.5,14,26,M.servo,shank,'서보 '+s.n,{mass:0.013,cat:'SCS'}):bx(0,35,s.yc-22.5,s.yc+22.5,7.5,32.5,M.servo,shank,'서보 '+s.n,{mass:ACT.STS.mass,cat:'STS'});
+  s.p=cyl(SERVO.rs,3,M.metal,shank,V(36.5,s.yc-8,20),'x','서보 풀리 '+s.n);allow('서보 '+s.n,'서보 풀리 '+s.n);label('서보 '+s.n+' (STS3250)',s.b);});
+allow('서보 엄지발가락','서보 발가락2–5');
+// ankle actuator gimbal brackets (pivot pins along x into the actuator housing front)
+const LIN=[{n:'안쪽',k:'m',P:V(-36,-86,-19),A:V(-47,-20,-16)},{n:'바깥쪽',k:'l',P:V(-36,-156,18),A:V(-47,-20,16)}];
+bx(-8,-2,-98,-74,-28,-8,M.alu,shank,'리니어 받침 안쪽');allow('리니어 받침 안쪽','정강 관 Al7075 Ø30×3');
+bx(-8,-1,-168,-144,-2,24,M.alu,shank,'리니어 받침 바깥쪽');allow('리니어 받침 바깥쪽','정강 관 Al7075 Ø30×3');
+// ankle: plafond, malleolar forks (shank) + pitch pins
+cyl(28,8,M.alu,shank,V(2,-341,0),'y','발목 천장판');allow('발목 천장판','정강 관 Al7075 Ø30×3');allow('발목 천장판','시스 가이드 (정강 쪽, O 위 11)');
+hole(shank,V(0,-341,0),V(4,6,11));
+bx(-2.5,2.5,-374,-345,-9.5,9.5,M.alu,shank,'시스 가이드 (정강 쪽, O 위 11)');hole(shank,V(0,-359.5,0),V(2.6,17,9.7));
+bx(-10,10,-393,-368,-30,-25,M.alu,shank,'안쪽 복사 포크',{grp:'forkM'});bx(-12,12,-372,-344,-27,-21,M.alu,shank,'안쪽 포크 위',{grp:'forkM'});
+bx(-10,10,-393,-368,25,30,M.alu,shank,'바깥 복사 포크',{grp:'forkL'});bx(-12,12,-372,-344,21,27,M.alu,shank,'바깥 포크 위',{grp:'forkL'});allow('안쪽 포크 위','발목 천장판');allow('바깥 포크 위','발목 천장판');
+allow('안쪽 복사 포크','발목 천장판');allow('바깥 복사 포크','발목 천장판');
+[-1,1].forEach(s=>{const n='발목 굽힘 핀 '+(s<0?'안쪽':'바깥');cyl(5,16,M.steel,shank,V(0,-LS,22*s),'z',n);allow(n,s<0?'안쪽 복사 포크':'바깥 복사 포크');allow(n,s<0?'거골 링 안':'거골 링 밖');});
+label('안쪽 복사뼈 = 발목 포크 (굽힘 축)',shank,V(0,-LS,-40));
+// ===== talus = hollow ring (2-axis cross with an open centre for the sheaths, short pins outside) =====
+bx(12,24,-10,10,-20,20,M.alu,ankleP,'거골 링 앞',{grp:'ring'});bx(-24,-12,-10,10,-20,20,M.alu,ankleP,'거골 링 뒤',{grp:'ring'});
+bx(-12,12,-10,10,-20,-10.5,M.alu,ankleP,'거골 링 안',{grp:'ring'});bx(-12,12,-10,10,10.5,20,M.alu,ankleP,'거골 링 밖',{grp:'ring'});
+label('거골 링 (속 빈 십자: 핀 4개는 바깥, 가운데 24×21 통로)',ankleP,V(0,14,0));
+// ===== foot =====
+[-1,1].forEach(s=>{const n='발목 번짐 핀 '+(s>0?'앞':'뒤');cyl(5,16,M.steel,foot,V(28*s,0,0),'x',n);allow(n,s>0?'거골 링 앞':'거골 링 뒤');
+  const f='발 포크 '+(s>0?'앞':'뒤');bx(s>0?28:-35,s>0?35:-28,-45,6,-7,7,M.alu,foot,f,{grp:'foot0'});allow(n,f);});
+bx(-40,52,-46,-38,-18,22,M.alu,foot,'발 판 (발목뼈)',{grp:'foot0'});hole(foot,V(12,-42,0),V(11,5.5,10));
+bx(-2.5,2.5,-19,-14,-9,9,M.alu,foot,'시스 가이드 (발 쪽, O 아래 14)',{grp:'foot0'});bx(-6,-2.5,-42,-14,-3,3,M.alu,foot,'시스 가이드 기둥',{grp:'foot0'});hole(foot,V(0,-16.5,0),V(2.6,4.5,9.7));
+bx(36,64,-44,-36,-25,25,M.alu,foot,'발 앞판',{grp:'foot0'});
+bx(-50,-30,-54,-42,-14,14,M.alu,foot,'발꿈치뼈 블록',{grp:'foot0'});
+bx(-51,-39,-42,-25,-18,18,M.alu,foot,'발꿈치 레버',{grp:'foot0'});
+label('발꿈치 레버 (리니어 두 개의 볼 조인트)',foot,V(-51,-12,0));
+LIN.forEach(l=>{const n='발목 볼 '+l.n;ell(4.5,M.steel,foot,l.A.clone(),n);allow(n,'발꿈치 레버');});
+// foot bones (visual)
+ell(1,M.bone,foot,V(-36,-44,0),null,null,27,19,20);ell(1,M.bone,foot,V(28,-28,-12),null,null,9,11,13);ell(1,M.bone,foot,V(36,-39,15),null,null,12,10,11);
+// metatarsals (hallux Al, others PLA-CF) + heads (visual)
+const METAS=[];
+TOES.forEach((t,i)=>{const head=V(t.mtp[0]-(i===0?11:6*FX),t.mtp[1]-(i===0?2:0),t.mtp[2]);const base=V((i===0?62:i<3?66:60-(i-3)*8)*FX,FOOT_FLOOR+(34+(i>2?-4:0))*FY,[-22,-8,5,14,24][i]*FZ);
+  const n='중족골'+(i+1);const m=rod(base,head,i===0?5.5:3.4,i===0?M.alu:M.pla,foot,n,{grp:'foot0'});METAS.push({m,base,head,r:i===0?5.5:3.4});
+  ell(i===0?8:5,M.bone,foot,V(t.mtp[0]-2,t.mtp[1],t.mtp[2]));});
+// sheath stops in the foot, whiffletrees, spread slider
+const sc=(x,y,z)=>V(x*FX,FOOT_FLOOR+(y+75)*FY,z*FZ);
+const STOPS={hf:sc(88,-60,-24),he:V(72,-30,-18),lf:sc(82,-58,0),le:sc(86,-34,4),sp:V(80,-55.5,10)};
+Object.entries(STOPS).forEach(([k,p])=>{box(5,4,4,M.alu,foot,p,'시스 멈춤 '+k,{grp:'foot0'});});
+const whF=box(3,2,22,M.steel,foot,sc(92,-62,10),'2–5 굽힘 whiffletree',{grp:'foot0'});const whE=box(3,2,22,M.steel,foot,sc(97,-42,12),'2–5 폄 whiffletree',{grp:'foot0'});
+const slider=box(4,3,44,M.steel,foot,V(84,-58.8,8),'벌림 슬라이더',{dyn:true});
+label('2–5 굽힘 whiffletree (수동 적응)',whF);label('벌림 슬라이더 (1자유도)',slider);
+const fasciaM=new THREE.Mesh(new THREE.BufferGeometry(),M.fascia);fasciaM.frustumCulled=false;dyn.add(fasciaM);
+label('발바닥 근막 (느슨한 구간 있는 수동 스프링)',foot,V(-10,-60,0));
+
+// ================= toes (four-bar chains, like the fingers) =================
+const TG={};
+TOES.forEach((t,ti)=>{const G0='toe:'+t.key;
+  const root=new THREE.Group();root.position.set(...t.mtp);foot.add(root);
+  const base=new THREE.Group();base.rotation.z=-t.decl;root.add(base);
+  const segs=[];let par=base;
+  t.L.forEach((L,i)=>{const g=new THREE.Group();if(i>0)g.position.x=t.L[i-1];par.add(g);segs.push(g);par=g;});
+  segs.forEach((g,i)=>{const L=t.L[i],rb=t.ry[i]*0.30;
+    [1,-1].forEach(s=>cyl(rb,Math.max(1,L-4),M.pla,g,V(L/2,0,t.railZ*s),'x',t.name+' 레일'+(i+1)+(s>0?'a':'b'),{grp:G0}));
+    box(Math.max(2.5,L*0.3),t.ry[i]*0.7,2*t.railZ,M.pla,g,V(L*0.5,-t.ry[i]*0.15,0),t.name+' 판'+(i+1),{grp:G0});
+    cyl(t.pin,2*(t.railZ+0.8),M.metal,g,V(0,0,0),'z',t.name+' 관절핀'+(i+1),{grp:G0},10);});
+  const dist=segs[segs.length-1],Ld=t.L[t.L.length-1];
+  const nail=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),M.nail);nail.castShadow=true;skinMeshes.push(nail);dist.add(nail);
+  const ryd=t.ry[t.ry.length-1];nail.position.set(Ld*0.56,ryd*0.84,0);nail.scale.set(Ld*(t.key==='t1'?0.28:0.34),t.key==='t1'?0.9:0.7,t.rS[t.rS.length-1]*(t.key==='t1'?0.52:0.6));nail.rotation.z=-0.08;
+  const pul=cyl(t.pr,2,M.metal,segs[0],V(0,0,-(t.railZ+1.4)),'z',t.name+' MTP 풀리',{grp:G0},28);
+  const C=t.fb.map((f,i)=>fbInit(t.L[i],f.a,f.b));
+  const bars=[];
+  t.fb.forEach((f,i)=>{const z=(i===0?1:-1)*t.linkZ;const gnd=i===0?base:segs[i-1];const off=i===0?0:t.L[i-1];
+    const lv=(par,p,q,nm)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);const m=box(d+t.lk[1],t.lk[1],t.lk[0],M.steel,par,V((p[0]+q[0])/2,(p[1]+q[1])/2,z),nm,{grp:G0});m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);return m;};
+    lv(gnd,[off,0],[off+f.a[0],f.a[1]],t.name+' 레버a'+(i+1));lv(segs[i+1],[0,0],f.b,t.name+' 레버b'+(i+1));
+    bars.push(box(1,t.lk[1],t.lk[0],M.steel,gnd,V(0,0,z),t.name+' 링크'+(i+1),{grp:G0,dyn:true}));
+    cyl(t.pin,2.4,M.metal,gnd,V(off+f.a[0],f.a[1],z),'z',t.name+' 링크핀a'+(i+1),{grp:G0},8);cyl(t.pin,2.4,M.metal,segs[i+1],V(f.b[0],f.b[1],z),'z',t.name+' 링크핀b'+(i+1),{grp:G0},8);});
+  if(ti===0){label('엄지발가락 4절 (슬롯: 폄 쪽 무효 행정)',bars[0]);label('MTP 풀리 r'+t.pr,pul);}
+  if(ti===1)label('둘째 4절 2개 (PIP=MTP, DIP≈0.6 PIP)',bars[0]);
+  box(3,2,2,M.steel,root,V(-3.5,ti===0?-9.5:-5.5,0),t.name+' 벌림 요크',{grp:G0});
+  TG[t.key]={t,root,base,segs,bars,C,pul,th:[0,0,0],ok:true,slot:0};
+});
+// ================= skin shape (rest pose, world mm; floor y=0, hip centre (0,840,0), ankle (0,65,0)) =================
+// leg: superellipse loft along Y (a = AP half, b = ML half, centre xc,zc) + gaussian bumps. Above the crotch the medial side is cut at the body midline (z −85).
+const LEG_N=2.3;
+const LEG_KEYS=[
+ {y:968,a:104,b:96,xc:-14,zc:-8},{y:930,a:108,b:97,xc:-18,zc:-7},{y:880,a:113,b:98,xc:-23,zc:-6},{y:840,a:114,b:98,xc:-25,zc:-6},
+ {y:805,a:114,b:95,xc:-28,zc:-8},{y:775,a:104,b:90,xc:-22,zc:-8},{y:750,a:92,b:86,xc:-12,zc:-5},{y:715,a:85,b:82,xc:-6,zc:-3},{y:670,a:80,b:78,xc:-3,zc:-2},
+ {y:610,a:74,b:71,xc:-1,zc:0},{y:530,a:63,b:60,xc:2,zc:0},{y:485,a:58,b:56,xc:5,zc:0},{y:450,a:57,b:55,xc:5,zc:0},
+ {y:415,a:58,b:52,xc:-7,zc:-1},{y:370,a:61,b:56,xc:-12,zc:0},{y:320,a:61,b:56,xc:-13,zc:1},{y:270,a:60,b:55,xc:-12,zc:0},
+ {y:215,a:50,b:45,xc:-10,zc:-1},{y:160,a:44,b:34,xc:-11,zc:-2},{y:112,a:45,b:34,xc:-11,zc:-1},{y:85,a:50,b:36,xc:-5,zc:0},
+ {y:60,a:54,b:34,xc:-4,zc:0},{y:40,a:44,b:24,xc:0,zc:0},{y:22,a:10,b:8,xc:0,zc:0}];
+const LK_Y=LEG_KEYS.map(k=>-k.y),LK={};['a','b','xc','zc'].forEach(q=>LK[q]=LEG_KEYS.map(k=>k[q]));
+function legEnv(y){return {a:herm(LK_Y,LK.a,-y),b:herm(LK_Y,LK.b,-y),xc:herm(LK_Y,LK.xc,-y),zc:herm(LK_Y,LK.zc,-y)};}
+const mapY=y=>y>=450?505+(y-450)*430/390:y>=65?75+(y-65)*430/385:75+(y-65);   // v1 bump positions → new leg lengths
+function legBump(y0,th){const y=mapY(y0);const P=Math.PI;
+  return 0.9*(16*gy(y,930,60)*gA(th,P,0.9) - 4*gy(y,862,10)*gA(th,P,0.45) + 3*gy(y,895,30)*gA(th,P/2,0.6)
+   + 5*gy(y,720,90)*gA(th,0.1,0.8) + 4*gy(y,665,80)*gA(th,1.15,0.5) + 7*gy(y,580,28)*gA(th,-0.8,0.4) + 4*gy(y,700,100)*gA(th,P,0.8)
+   + 7*gy(y,530,19)*gA(th,0,0.42) - 2*gy(y,560,8)*gA(th,0,0.3) - 3*gy(y,490,13)*(gA(th,0.6,0.25)+gA(th,-0.6,0.25)) + 3*gy(y,460,12)*gA(th,0.05,0.3)
+   - 4*gy(y,505,20)*gA(th,P,0.35) + 2.5*gy(y,520,30)*(gA(th,P-0.75,0.25)+gA(th,-P+0.75,0.25))
+   + 10*gy(y,392,55)*gA(th,-2.35,0.55) + 7*gy(y,412,45)*gA(th,2.45,0.5) + 3*gy(y,270,50)*gA(th,P,0.9) - 2*gy(y,330,120)*gA(th,-0.6,0.35)
+   - 3*gy(y,128,30)*(gA(th,P-1.0,0.3)+gA(th,-P+1.0,0.3)) + 6*gy(y,88,13)*gA(th,-1.42,0.36) + 6*gy(y,76,14)*gA(th,1.8,0.36) + 2*gy(y,110,30)*gA(th,-0.25,0.25));}
+const cutZ=y=>y>=785?MIDZ:lerp(MIDZ,-400,sstep(785,760,y));
+const legN=y=>LEG_N+0.35*sstep(700,880,y);
+function legPoint(y,th,out){const e=legEnv(y);const c=Math.cos(th),s=Math.sin(th);const N=legN(y);
+  let x=e.a*Math.sign(c)*Math.pow(Math.abs(c),2/N),z=e.b*Math.sign(s)*Math.pow(Math.abs(s),2/N);
+  const r=Math.hypot(x,z)||1;const k=1+legBump(y,th)/r;x=e.xc+x*k;z=e.zc+z*k;const zm=cutZ(y);if(z<zm)z=zm-(zm-z)*0.08;
+  out[0]=x;out[1]=y;out[2]=z;return out;}
+// polar table of the loft → signed distance (approx.) for any point
+const LT0=16,LT1=970,LDY=2,LNP=160;let LTAB=null,LCX=null,LCZ=null;
+function buildLegTable(){const rows=Math.floor((LT1-LT0)/LDY)+1;LTAB=new Float32Array(rows*LNP);LCX=new Float32Array(rows);LCZ=new Float32Array(rows);const o=[0,0,0];const NS=640;
+  for(let r=0;r<rows;r++){const y=LT0+r*LDY;const e=legEnv(y);LCX[r]=e.xc;LCZ[r]=e.zc;const ph=[],rh=[];
+    for(let i=0;i<=NS;i++){legPoint(y,i/NS*Math.PI*2,o);ph.push(Math.atan2(o[2]-e.zc,o[0]-e.xc));rh.push(Math.hypot(o[0]-e.xc,o[2]-e.zc));}
+    for(let i=1;i<ph.length;i++){while(ph[i]<ph[i-1]-Math.PI)ph[i]+=2*Math.PI;while(ph[i]>ph[i-1]+Math.PI)ph[i]-=2*Math.PI;}
+    const base=r*LNP;for(let b=0;b<LNP;b++)LTAB[base+b]=-1;
+    for(let i=1;i<ph.length;i++){const a0=ph[i-1],a1=ph[i];const lo=Math.ceil(Math.min(a0,a1)/(2*Math.PI)*LNP-1e-9),hi=Math.floor(Math.max(a0,a1)/(2*Math.PI)*LNP+1e-9);
+      for(let b=lo;b<=hi;b++){const a=b/LNP*2*Math.PI;const t=a1===a0?0:(a-a0)/(a1-a0);const bb=((b%LNP)+LNP)%LNP;LTAB[base+bb]=Math.max(LTAB[base+bb],lerp(rh[i-1],rh[i],clamp(t,0,1)));}}}}
+function sdLeg(x,y,z){const fy=(clamp(y,LT0,LT1)-LT0)/LDY;const r0=Math.min(Math.floor(fy),(LT1-LT0)/LDY-1),ty=fy-r0;
+  const cx=lerp(LCX[r0],LCX[r0+1],ty),cz=lerp(LCZ[r0],LCZ[r0+1],ty);const ph=Math.atan2(z-cz,x-cx);const fb=(ph<0?ph+2*Math.PI:ph)/(2*Math.PI)*LNP;const b0=Math.floor(fb)%LNP,b1=(b0+1)%LNP,tb=fb-Math.floor(fb);
+  const R=lerp(lerp(LTAB[r0*LNP+b0],LTAB[r0*LNP+b1],tb),lerp(LTAB[(r0+1)*LNP+b0],LTAB[(r0+1)*LNP+b1],tb),ty);
+  let d=Math.hypot(x-cx,z-cz)-R;d=Math.max(d,y-968,22-y);return d;}
+// foot body (foot frame: ankle centre origin, floor Y = −65)
+const FW=[[-60,27],[-41,30.5],[-9,33],[27,34.4],[64,39],[96,44.6],[119,46.5],[137,43.7]];
+const FZC=[[-58,2.8],[0,3.7],[55,4.6],[100,2.8],[137,1.9]];
+const FH=[[-62,40],[-53,62.6],[-41,78],[-18,87],[9,87],[36.5,64.4],[68.5,47],[96,37.4],[119,31.3],[139,24.4]];
+const footFront=z=>137-0.46*(clamp(z,-42,48)+28),HEELX=-60;
+const tabC=(K,x)=>tab(K,clamp(x,K[0][0],K[K.length-1][0]));
+function sdFoot(X,Y,Z){const W=tabC(FW,X),zc=tabC(FZC,X);const u=(Z-zc)/W;
+  const top=FOOT_FLOOR+tabC(FH,X)*(1-0.18*sq(clamp(u+6/W,-1.2,1.2)));
+  const archT=clamp(-u*1.4+0.15,0,1);
+  const bot=FOOT_FLOOR+9*gy(X,38,33)*archT+2.2*gy(X,38,37)+6*sstep(-36,-60,X)*(1-0.6*Math.min(1,Math.abs(u)));
+  // rounded cross-section (superellipse in Z–Y, flatter sole), rounded toe line and heel
+  const yc=(top+bot)/2,hh=Math.max(4,(top-bot)/2);const v=(Y-yc)/hh;const au=Math.abs(u),av=Math.abs(v);
+  const e=Math.pow(Math.pow(au,2.4)+Math.pow(av,v<0?5:2.4),1/2.4);
+  let d=(e-1)*Math.min(W,hh)*0.85;d=smax(d,X-footFront(Z),12);d=smax(d,HEELX-X,20);return d;}
+// toes: elliptic tube in the toe base frame (x along the toe)
+function toeR(t,x){const L=t.L,r=t.rS;const n=L.length;let acc=0;
+  if(x<0)return lerp(r[0]*1.08,r[0]*1.02,sstep(-15,0,x));
+  for(let i=0;i<n;i++){const x1=acc+L[i];if(x<=x1||i===n-1){const tt=clamp((x-acc)/L[i],0,1);const rn=i<n-1?r[i+1]:r[i]*0.92;
+      return lerp(r[i],rn,tt)-0.3*Math.sin(Math.PI*tt)+0.35*Math.exp(-sq((x-acc)/3));}acc=x1;}
+  return r[n-1];}
+const _tv=new THREE.Vector3();
+function sdToeL(t,l){const xt=t.Lsum,kY=t.ry[0]/t.rS[0];const x=l.x;
+  const pad=l.y<0?1+0.12*Math.exp(-sq((x-(xt-t.L[t.L.length-1]*0.45))/6))+0.06*Math.exp(-sq((x-t.L[0]*0.5)/7)):0.95;
+  if(x>xt){const rT=toeR(t,xt),rTip=t.ry[t.ry.length-1]*0.95;const ry=rT*kY*pad;const e=Math.hypot((x-xt)/rTip,l.y/ry,l.z/rT);return (e-1)*Math.min(rTip,ry,rT);}
+  const rz=toeR(t,x),ry=rz*kY*pad;const e=Math.hypot(l.y/ry,l.z/rz);return Math.max((e-1)*Math.min(ry,rz),-16*TS-x);}
+let TOE_REST=null;   // per toe: rest world→base matrix
+function sdToes(x,y,z){let d=1e9;for(const T of TOE_REST){_tv.set(x,y,z).applyMatrix4(T.inv);if(_tv.x<-25)continue;d=Math.min(d,sdToeL(T.t,_tv));}return d;}
+function sdSkin(x,y,z){let d=sdLeg(x,y,z);
+  if(y<135){d=smin(d,sdFoot(x,y-ANK_H,z),16);if(y<48&&x>60)d=smin(d,sdToes(x,y,z),3.0);}
+  return d;}
+// ================= one skin mesh: loft (y ≥ YCUT) + surface nets of the SDF below (ankle, foot, toes), zipped together =================
+const YCUT=172;
+const SKC=(h)=>new THREE.Color(h).convertSRGBToLinear();
+const C_BASE=SKC(0xd9a385),C_RED=SKC(0xcf8a74),C_LIGHT=SKC(0xe8b9a2),C_CUT=SKC(0x9a9fa6),C_DARK=SKC(0xc99478);
+function mixC(c,o,t){c.r=lerp(c.r,o.r,t);c.g=lerp(c.g,o.g,t);c.b=lerp(c.b,o.b,t);return c;}
+function skinColor(x,y,z){const e=legEnv(clamp(y,22,968));const th=Math.atan2(z-e.zc,x-e.xc);const ym=mapY(y);
+  const c=C_BASE.clone();mixC(c,C_RED,0.55*gy(ym,525,30)*gA(th,0,0.8));mixC(c,C_DARK,0.35*gy(ym,330,110)*gA(th,-0.4,0.9));mixC(c,C_RED,0.25*gy(ym,85,25));
+  if(y<40){mixC(c,C_LIGHT,0.6*sstep(10,2,y));mixC(c,C_RED,0.3*gy(x,-50,16)*sstep(14,4,y)+0.25*gy(x,118,14)*sstep(14,4,y));}
+  if(x>150&&y<40)mixC(c,C_RED,0.4*sstep(150,172,x));return c;}
+let SKIN=null;   // {m, back, mirror, n, rest(Float32Array), jid, lev, nLoft}
+function buildSkinGeo(){
+  const pos=[],idx=[];
+  // --- loft rings
+  const nr=96,ys=[];for(let y=968;y>YCUT+0.6+2;y-=4)ys.push(y);ys.push(YCUT+0.6);const o=[0,0,0];
+  ys.forEach(y=>{for(let j=0;j<nr;j++){legPoint(y,j/nr*Math.PI*2,o);pos.push(o[0],o[1],o[2]);}});
+  for(let i=0;i<ys.length-1;i++)for(let j=0;j<nr;j++){const a=i*nr+j,b=i*nr+(j+1)%nr,c=(i+1)*nr+j,d=(i+1)*nr+(j+1)%nr;idx.push(a,b,c,b,d,c);}
+  const e0=legEnv(968);const tc=pos.length/3;pos.push(e0.xc,968,e0.zc);for(let j=0;j<nr;j++)idx.push(tc,(j+1)%nr,j);
+  const ringB=[];for(let j=0;j<nr;j++)ringB.push((ys.length-1)*nr+j);
+  const nLoft=pos.length/3;
+  // --- surface nets below YCUT
+  const H=1.25,X0=-78,X1=194,Y0=-2.5,Y1=YCUT,Z0=-56,Z1=62;
+  const nx=Math.round((X1-X0)/H)+1,ny=Math.round((Y1-Y0)/H)+1,nz=Math.round((Z1-Z0)/H)+1;const Ytop=Y0+(ny-1)*H;
+  const F=new Float32Array(nx*ny*nz);const CS=4;const cxn=Math.ceil((nx-1)/CS)+1,cyn=Math.ceil((ny-1)/CS)+1,czn=Math.ceil((nz-1)/CS)+1;const CF=new Float32Array(cxn*cyn*czn);
+  for(let k=0;k<czn;k++)for(let j=0;j<cyn;j++)for(let i=0;i<cxn;i++)CF[i+cxn*(j+cyn*k)]=sdSkin(X0+i*CS*H,Y0+j*CS*H,Z0+k*CS*H);
+  let nev=0;
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const cv=CF[Math.round(i/CS)+cxn*(Math.round(j/CS)+cyn*Math.round(k/CS))];
+    F[i+nx*(j+ny*k)]=Math.abs(cv)>11?cv:(nev++,sdSkin(X0+i*H,Y0+j*H,Z0+k*H));}
+  const ncx=nx-1,ncy=ny-1,ncz=nz-1;const cid=new Int32Array(ncx*ncy*ncz).fill(-1);
+  const CO=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]],ED=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  const sn0=pos.length/3;const vv=new Float32Array(8);
+  for(let k=0;k<ncz;k++)for(let j=0;j<ncy;j++)for(let i=0;i<ncx;i++){let m=0;
+    for(let c=0;c<8;c++){vv[c]=F[(i+CO[c][0])+nx*((j+CO[c][1])+ny*(k+CO[c][2]))];if(vv[c]<0)m|=1<<c;}
+    if(m===0||m===255)continue;let sx=0,sy=0,sz=0,n=0;
+    for(const [a,b] of ED){if((vv[a]<0)===(vv[b]<0))continue;const t=vv[a]/(vv[a]-vv[b]);sx+=CO[a][0]+t*(CO[b][0]-CO[a][0]);sy+=CO[a][1]+t*(CO[b][1]-CO[a][1]);sz+=CO[a][2]+t*(CO[b][2]-CO[a][2]);n++;}
+    cid[i+ncx*(j+ncy*k)]=pos.length/3;pos.push(X0+(i+sx/n)*H,Y0+(j+sy/n)*H,Z0+(k+sz/n)*H);}
+  const C=(i,j,k)=>cid[i+ncx*(j+ncy*k)];const snF=[];
+  const quad=(a,b,c,d,flip)=>{if(a<0||b<0||c<0||d<0)return;if(flip)snF.push(a,d,c,a,c,b);else snF.push(a,b,c,a,c,d);};
+  for(let k=1;k<ncz;k++)for(let j=1;j<ncy;j++)for(let i=0;i<ncx;i++){const f0=F[i+nx*(j+ny*k)],f1=F[i+1+nx*(j+ny*k)];if((f0<0)===(f1<0))continue;
+    quad(C(i,j-1,k-1),C(i,j,k-1),C(i,j,k),C(i,j-1,k),!(f0<0));}
+  for(let k=1;k<ncz;k++)for(let j=0;j<ncy;j++)for(let i=1;i<ncx;i++){const f0=F[i+nx*(j+ny*k)],f1=F[i+nx*(j+1+ny*k)];if((f0<0)===(f1<0))continue;
+    quad(C(i-1,j,k-1),C(i-1,j,k),C(i,j,k),C(i,j,k-1),!(f0<0));}
+  for(let k=0;k<ncz;k++)for(let j=1;j<ncy;j++)for(let i=1;i<ncx;i++){const f0=F[i+nx*(j+ny*k)],f1=F[i+nx*(j+ny*(k+1))];if((f0<0)===(f1<0))continue;
+    quad(C(i-1,j-1,k),C(i,j-1,k),C(i,j,k),C(i-1,j,k),!(f0<0));}
+  // --- boundary loop of the SN patch (open at the top plane)
+  const ec=new Map();const ek=(a,b)=>a<b?a*4194304+b:b*4194304+a;
+  for(let f=0;f<snF.length;f+=3)for(let e=0;e<3;e++){const a=snF[f+e],b=snF[f+(e+1)%3];const k2=ek(a,b);const r=ec.get(k2);if(r)r.n++;else ec.set(k2,{a,b,n:1});}
+  const adj=new Map();ec.forEach(v=>{if(v.n!==1)return;[[v.a,v.b],[v.b,v.a]].forEach(([p,q])=>{let l=adj.get(p);if(!l){l=[];adj.set(p,l);}l.push(q);});});
+  const seen=new Set();let best=[];adj.forEach((_,s)=>{if(seen.has(s))return;const loop=[s];seen.add(s);let prev=-1,cur=s;
+    for(;;){const nb=adj.get(cur).filter(q=>q!==prev&&!seen.has(q));if(!nb.length)break;prev=cur;cur=nb[0];seen.add(cur);loop.push(cur);}
+    if(loop.length>best.length)best=loop;});
+  const BL=best;const eC=legEnv(YCUT);const ang=i=>Math.atan2(pos[i*3+2]-eC.zc,pos[i*3]-eC.xc);
+  let A=BL.slice();{let s=0;for(let i=0;i<A.length;i++)s+=angD(ang(A[(i+1)%A.length]),ang(A[i]));if(s<0)A.reverse();}
+  {let m=0;for(let i=1;i<A.length;i++)if(((ang(A[i])+7)%(2*Math.PI))<((ang(A[m])+7)%(2*Math.PI)))m=i;A=A.slice(m).concat(A.slice(0,m));}
+  let B=ringB.slice();{let m=0;for(let i=1;i<B.length;i++)if(((ang(B[i])+7)%(2*Math.PI))<((ang(B[m])+7)%(2*Math.PI)))m=i;B=B.slice(m).concat(B.slice(0,m));}
+  const un=L=>{const r=[ang(L[0])];for(let i=1;i<L.length;i++)r.push(r[i-1]+((angD(ang(L[i]),ang(L[i-1]))%(2*Math.PI))+2*Math.PI)%(2*Math.PI));return r;};
+  const aA=un(A),aB=un(B);const base0=Math.min(aA[0],aB[0]);
+  const zip=[];let i=0,j=0;const nA=A.length,nB=B.length;
+  while(i<nA||j<nB){const na=i<nA?(i+1<nA?aA[i+1]:aA[0]+2*Math.PI):1e9,nb=j<nB?(j+1<nB?aB[j+1]:aB[0]+2*Math.PI):1e9;
+    if(na<=nb){zip.push(A[i%nA],A[(i+1)%nA],B[j%nB]);i++;}else{zip.push(A[i%nA],B[(j+1)%nB],B[j%nB]);j++;}}
+  // --- orientation checks (outward)
+  const triN=(t,a,b,c)=>{const ax=pos[b*3]-pos[a*3],ay=pos[b*3+1]-pos[a*3+1],az=pos[b*3+2]-pos[a*3+2],bx2=pos[c*3]-pos[a*3],by=pos[c*3+1]-pos[a*3+1],bz=pos[c*3+2]-pos[a*3+2];return [ay*bz-az*by,az*bx2-ax*bz,ax*by-ay*bx2];};
+  const outDot=(a,b,c)=>{const n=triN(0,a,b,c);const cx=(pos[a*3]+pos[b*3]+pos[c*3])/3,cy=(pos[a*3+1]+pos[b*3+1]+pos[c*3+1])/3,cz=(pos[a*3+2]+pos[b*3+2]+pos[c*3+2])/3;const h=0.5;
+    const g=[sdSkin(cx+h,cy,cz)-sdSkin(cx-h,cy,cz),sdSkin(cx,cy+h,cz)-sdSkin(cx,cy-h,cz),sdSkin(cx,cy,cz+h)-sdSkin(cx,cy,cz-h)];return n[0]*g[0]+n[1]*g[1]+n[2]*g[2];};
+  let vs=0;for(let f=0;f<snF.length;f+=3*97)vs+=Math.sign(outDot(snF[f],snF[f+1],snF[f+2]));if(vs<0)for(let f=0;f<snF.length;f+=3){const t=snF[f+1];snF[f+1]=snF[f+2];snF[f+2]=t;}
+  let vz=0;for(let f=0;f<zip.length;f+=3)vz+=Math.sign(outDot(zip[f],zip[f+1],zip[f+2]));if(vz<0)for(let f=0;f<zip.length;f+=3){const t=zip[f+1];zip[f+1]=zip[f+2];zip[f+2]=t;}
+  let vl=0;for(let f=0;f<idx.length;f+=3*211)vl+=Math.sign(outDot(idx[f],idx[f+1],idx[f+2]));if(vl<0)for(let f=0;f<idx.length;f+=3){const t=idx[f+1];idx[f+1]=idx[f+2];idx[f+2]=t;}
+  // --- Taubin smoothing of the SN vertices (boundary loop fixed)
+  const nV=pos.length/3;const fixed=new Uint8Array(nV);for(let v=0;v<sn0;v++)fixed[v]=1;BL.forEach(v=>fixed[v]=1);
+  const nbr=Array.from({length:nV},()=>[]);for(let f=0;f<snF.length;f+=3)for(let e=0;e<3;e++){const a=snF[f+e],b=snF[f+(e+1)%3];nbr[a].push(b);nbr[b].push(a);}
+  const P2=new Float32Array(pos);const tmp=new Float32Array(pos.length);
+  for(let it=0;it<24;it++){const lam=it%2?-0.53:0.5;tmp.set(P2);for(let v=sn0;v<nV;v++){if(fixed[v]||!nbr[v].length)continue;let sx=0,sy=0,sz=0;const l=nbr[v];for(const q of l){sx+=tmp[q*3];sy+=tmp[q*3+1];sz+=tmp[q*3+2];}
+    const n=l.length;P2[v*3]+=lam*(sx/n-tmp[v*3]);P2[v*3+1]+=lam*(sy/n-tmp[v*3+1]);P2[v*3+2]+=lam*(sz/n-tmp[v*3+2]);}}
+  const allIdx=idx.concat(snF,zip);
+  const col=new Float32Array(nV*3);for(let v=0;v<nV;v++){const c=v===tc?C_CUT:skinColor(P2[v*3],P2[v*3+1],P2[v*3+2]);col[v*3]=c.r;col[v*3+1]=c.g;col[v*3+2]=c.b;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setIndex(nV>65535?new THREE.Uint32BufferAttribute(allIdx,1):new THREE.Uint16BufferAttribute(allIdx,1));g.computeVertexNormals();
+  g.userData={nLoft,sn0,nSN:nV-sn0,nev,bLoop:BL.length,zip:zip.length/3,openEdges:0,topC:tc};
+  // closedness: count edges used once
+  const ec2=new Map();for(let f=0;f<allIdx.length;f+=3)for(let e=0;e<3;e++){const a=allIdx[f+e],b=allIdx[f+(e+1)%3];const k2=ek(a,b);ec2.set(k2,(ec2.get(k2)||0)+1);}
+  let open=0,nonman=0;ec2.forEach(n=>{if(n===1)open++;else if(n>2)nonman++;});g.userData.openEdges=open;g.userData.nonManifold=nonman;
+  return g;}
+// ================= skinning (joint-slerp about joint centres, one mesh) =================
+const SJ=[];function sjoint(P,C,c){SJ.push({P,C,c:c||V(0,0,0)});return SJ.length-1;}
+const NL=65;
+const J_HIP=sjoint(pelvis,thighU),J_YAW=sjoint(thighU,thighL,V(0,-200,0)),J_KNEE=sjoint(thighL,shank,V(0,-LT,0)),J_ANK=sjoint(shank,foot,V(0,-LS,0));
+TOES.forEach(t=>{const T=TG[t.key];T.J=[sjoint(foot,T.base,V(...t.mtp))];
+  T.J.push(sjoint(T.base,T.segs[0]));for(let i=1;i<t.L.length;i++)T.J.push(sjoint(T.segs[i-1],T.segs[i],V(t.L[i-1],0,0)));});
+function toeW(T,lx){const J=T.J,t=T.t,s=TS;
+  if(lx<-12*s)return [J[0],0];if(lx<-6*s)return [J[0],sstep(-12*s,-6*s,lx)];if(lx<5*s)return [J[1],sstep(-6*s,5*s,lx)];
+  let acc=0;for(let i=0;i<t.L.length;i++){acc+=t.L[i];if(i<t.L.length-1){if(lx<acc-3.5*s)return [J[i+1],1];if(lx<acc+3.5*s)return [J[i+2],sstep(acc-3.5*s,acc+3.5*s,lx)];}}
+  return [J[t.L.length],1];}
+function toeOwn(x,y,z){let bd=1e9,bT=null,bl=null;for(const R of TOE_REST){_tv.set(x,y,z).applyMatrix4(R.inv);if(_tv.x<-14*TS)continue;const d=sdToeL(R.t,_tv);if(d<bd){bd=d;bT=R;bl=_tv.x;}}
+  if(!bT||bd>10)return null;const T=TG[bT.t.key];
+  if(bd>4||bd>sdFoot(x,y-ANK_H,z)+1.5){if(bl<-6*TS)return null;const f=1-sstep(4,10,bd);const w=toeW(T,bl);if(w[0]!==T.J[1]&&w[0]!==T.J[0])return [T.J[1],f*0.8];return [w[0],w[1]*f];}   // foot skin next to a toe root follows the MTP partly (no crack)
+  return toeW(T,bl);}
+function wAnk(x,y,z){const Yl=y-ANK_H;const e=legEnv(clamp(y,22,968));const dx=x-e.xc,dz=z-e.zc;const c=dx/Math.max(1,Math.hypot(dx,dz));
+  let w=sstep(58,-8,Yl)*(1-(c<0?0.85:0.45)*c*c*sstep(-6,25,Yl)*(1-sstep(25,60,x)));w=Math.max(w,sstep(30,65,x)*sstep(28,0,Yl));return clamp(w,0,1);}
+function skinW(x,y,z){
+  if(y<48&&x>60){const r=toeOwn(x,y,z);if(r)return r;}
+  if(y>=905)return [J_HIP,0];if(y>=785)return [J_HIP,sstep(905,785,y)];if(y>=765)return [J_HIP,1];
+  if(y>=640)return [J_YAW,sstep(765,640,y)];if(y>=500)return [J_YAW,1];if(y>=405)return [J_KNEE,sstep(500,405,y)];
+  if(y>=125)return [J_KNEE,1];return [J_ANK,wAnk(x,y,z)];}
+let JM=[],JMI=null;
+function jointMats(){const qI=new THREE.Quaternion();
+  JM=SJ.map(j=>{const Pm=j.P.matrixWorld,Cm=j.C.matrixWorld;
+    const rel=new THREE.Matrix4().copy(Pm).invert().multiply(Cm).multiply(j.relRestInv);
+    const q=new THREE.Quaternion().setFromRotationMatrix(rel);const arr=[];
+    for(let l=0;l<NL;l++){const qq=qI.clone().slerp(q,l/(NL-1));
+      const Mx=new THREE.Matrix4().copy(Pm).multiply(new THREE.Matrix4().makeTranslation(j.c.x,j.c.y,j.c.z)).multiply(new THREE.Matrix4().makeRotationFromQuaternion(qq))
+        .multiply(new THREE.Matrix4().makeTranslation(-j.c.x,-j.c.y,-j.c.z)).multiply(j.P.userData.restInv);arr.push(Mx.elements);}
+    return arr;});JMI=null;}
+const MIRROR=new THREE.Matrix4().makeTranslation(0,0,2*MIDZ).multiply(new THREE.Matrix4().makeScale(1,1,-1));
+const mirrorNails=[];
+function buildSkin(){
+  buildLegTable();
+  TOE_REST=TOES.map(t=>({t,inv:TG[t.key].base.userData.restInv.clone()}));
+  const g=buildSkinGeo();const p=g.attributes.position.array;const n=p.length/3;
+  const jid=new Uint8Array(n),lev=new Uint8Array(n);for(let i=0;i<n;i++){const r=skinW(p[i*3],p[i*3+1],p[i*3+2]);jid[i]=r[0];lev[i]=Math.round(clamp(r[1],0,1)*(NL-1));}
+  const m=new THREE.Mesh(g,M.skin);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;dyn.add(m);skinMeshes.push(m);
+  const back=new THREE.Mesh(g,M.skinBack);back.frustumCulled=false;back.visible=false;dyn.add(back);
+  const mir=new THREE.Mesh(g,M.skin);mir.matrixAutoUpdate=false;mir.matrix.copy(MIRROR);mir.frustumCulled=false;mir.castShadow=true;mir.receiveShadow=true;dyn.add(mir);
+  skinMeshes.filter(s=>s.material===M.nail).forEach(nl=>{const c=new THREE.Mesh(nl.geometry,M.nail);c.matrixAutoUpdate=false;dyn.add(c);mirrorNails.push({src:nl,m:c});});
+  SKIN={m,back,mir,n,rest:new Float32Array(p),jid,lev,g};}
+function deformSkin(){jointMats();const out=SKIN.g.attributes.position.array,r=SKIN.rest;
+  for(let i=0,k=0;i<SKIN.n;i++,k+=3){const A=JM[SKIN.jid[i]][SKIN.lev[i]],x=r[k],y=r[k+1],z=r[k+2];
+    out[k]=A[0]*x+A[4]*y+A[8]*z+A[12];out[k+1]=A[1]*x+A[5]*y+A[9]*z+A[13];out[k+2]=A[2]*x+A[6]*y+A[10]*z+A[14];}
+  SKIN.g.attributes.position.needsUpdate=true;SKIN.g.computeVertexNormals();SKIN.g.computeBoundingSphere();}
+function syncMirror(){mirrorNails.forEach(o=>{o.src.updateMatrixWorld();o.m.matrix.multiplyMatrices(MIRROR,o.src.matrixWorld);});}
+
+// ================= cables / sheaths (5 continuous Bowden sheaths: servo → lateral shin lane → plafond hole → ring centre → foot) =================
+// pulleys on the servos' lateral faces; lanes on the lateral face of the servo stack (z 38.5), then converge to a line along Z through the ankle ring centre
+const PUL=[{sv:0,x:17.5,r:12},{sv:1,x:17.5,r:7},{sv:2,x:12.5,r:5}];   // tangent x: hallux 7.5/27.5, lesser 11/24, spread 17.5
+PUL.forEach((q,i)=>{const s=SERVOS[q.sv];shank.remove(s.p);mechMeshes.splice(mechMeshes.indexOf(s.p),1);PARTS.splice(PARTS.indexOf(s.p.userData.part),1);
+  s.p=cyl(q.r,3,M.metal,shank,V(q.x,s.yc-6,s.key==='spr'?27.5:34.5),'z','서보 풀리 '+s.n);allow('서보 '+s.n,'서보 풀리 '+s.n);});
+const SHE=[
+ {k:'he',n:'엄지발가락 폄',sv:0,lx:5.5,lz:-7.6,ext:true,mat:M.extensor},
+ {k:'le',n:'발가락2–5 폄',sv:1,lx:10.5,lz:-3.8,ext:true,mat:M.extensor},
+ {k:'sp',n:'발가락 벌림',sv:2,lx:17.5,lz:0,ext:false,mat:M.spreadC,yl:-57.2},
+ {k:'lf',n:'발가락2–5 굽힘',sv:1,lx:24.5,lz:3.8,ext:false,mat:M.flexor,yl:-53.6},
+ {k:'hf',n:'엄지발가락 굽힘',sv:0,lx:29.5,lz:7.6,ext:false,mat:M.flexor,yl:-50}];   // lane x order = ring line z order (no crossing); flexors cross under the plate on 3 levels
+function newTube(mat){const m=new THREE.Mesh(new THREE.BufferGeometry(),mat);m.frustumCulled=false;dyn.add(m);return m;}
+SHE.forEach(o=>{o.mesh=newTube(M.sheath);o.cab=newTube(o.mat);o.tail=newTube(o.mat);});
+function sheathParts(o){const S0=SERVOS[o.sv];const y0=S0.yc-6-PUL[o.sv].r-6,lz=o.lz;
+  // lane ribbon (spread along x) rotates 90° into the guide ribbon (spread along z): neighbour spacing never below the smaller of the two
+  const rib=(t,y)=>{const s2=t*t*(3-2*t),th=s2*Math.PI/2,m=lerp(o.lx-17.5,lz,s2);return V(17.5*(1-s2)+m*Math.cos(th),y,38.5*(1-s2)+m*Math.sin(th));};
+  const sh=[V(o.lx,y0,38.5),rib(0,-184),rib(0.3,-212),rib(0.6,-245),rib(0.85,-282),V(0,-315,lz),V(0,-345,lz),V(0,-374,lz)];
+  const ta=[];   // free arc through the ring centre between the two guides (O+8 / O−9): short bend, large radius
+  let ft;const st=STOPS[o.k];
+  if(!o.ext){const yl=o.yl;ft=[V(0,-14,lz),V(0,-19,lz),V(0,-30,lz),V(2,-40,lz),V(7.3,-47.7,lz),V(14,lerp(-52.5,yl,0.5),lz),V(26,yl,lz),V(34,yl,lerp(lz,st.z,0.15)),V(46,yl,lerp(lz,st.z,0.55)),V(58,yl,lerp(lz,st.z,0.9)),V(st.x-9,lerp(yl,st.y,0.5),st.z),st.clone()];}
+  else{const zs=o.k==='he'?-13:14,zm=Math.sign(zs)*9.6;ft=[V(0,-14,lz),V(0,-17,lz),V(0.5,-19.5,lz),V(2.2,-21.5,lz),V(5.5,-24.5,lerp(lz,zm,0.2)),V(11,-27.9,lerp(lz,zm,0.55)),V(18,-29.4,lerp(lz,zm,0.85)),V(27,-29.6,zm),V(36,-29.5,lerp(zm,zs,0.6)),V(44,-29,zs),V(60,-28.6,lerp(zs,st.z,0.6)),st.clone()];}
+  return [[shank,sh],[ankleP,ta],[foot,ft]];}
+function sheathWorld(o){const P=[];sheathParts(o).forEach(([f,pts])=>pts.forEach(p=>P.push(f.localToWorld(p.clone()))));return P;}
+const tube=(m,pts,r,seg)=>{m.geometry.dispose();m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),seg||Math.max(8,pts.length*14),r,6,false);};
+function arcPts(frame,cx,cy,z,r,a0,a1,n){const P=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);P.push(frame.localToWorld(V(cx+r*Math.cos(a),cy+r*Math.sin(a),z)));}return P;}
+let _wc=null,_sr=null;
+function updateCables(){
+  SHE.forEach(o=>{const P=sheathWorld(o);o.world=P;tube(o.mesh,P,1.6,P.length*16);
+    const S0=SERVOS[o.sv],q=PUL[o.sv];const a=shank.localToWorld(V(o.lx,S0.yc-6,38.5-2));tube(o.cab,[a].concat(P),0.5,P.length*10);
+    let tail=[];
+    if(o.k==='hf'||o.k==='he'){const T=TG.t1;const side=o.k==='hf'?-1:1;const z=-(T.t.railZ+1.4);
+      tail=[P[P.length-1],T.base.localToWorld(V(-13,side*(T.t.pr+0.3),z)),T.base.localToWorld(V(-4,side*(T.t.pr+0.3),z))].concat(arcPts(T.segs[0],0,0,z,T.t.pr+0.3,side*Math.PI/2,side*Math.PI/2+(side<0?1:-1)*0.7,5));}
+    else if(o.k==='sp')tail=[P[P.length-1],slider.localToWorld(V(0,0,-18))];
+    else{const wb=o.k==='lf'?whF:whE;tail=[P[P.length-1],wb.localToWorld(V(0,0,0))];}
+    o.tailPts=tail;if(tail.length>1)tube(o.tail,tail,0.45,tail.length*8);});
+  if(!_wc){_wc=[];['t2','t3','t4','t5'].forEach(k=>[-1,1].forEach(s=>_wc.push({k,s,m:newTube(s<0?M.flexor:M.extensor)})));}
+  _wc.forEach(c=>{const T=TG[c.k];const z=-(T.t.railZ+1.4);const wb=c.s<0?whF:whE;const zz=clamp(T.t.mtp[2],-2,22)-11;
+    const pts=[wb.localToWorld(V(0,0,zz)),T.base.localToWorld(V(-11,c.s*(T.t.pr+0.3),z)),T.base.localToWorld(V(-3,c.s*(T.t.pr+0.3),z))].concat(arcPts(T.segs[0],0,0,z,T.t.pr+0.3,c.s*Math.PI/2,c.s*Math.PI/2+(c.s<0?1:-1)*0.7,4));
+    tube(c.m,pts,0.35,40);});
+  if(!_sr)_sr=TOES.map(t=>({k:t.key,m:rod(V(0,0,0),V(0,1,0),0.6,M.steel,foot,t.name+' 벌림 막대',{grp:'toe:'+t.key,dyn:true})}));
+  _sr.forEach(r=>{const T=TG[r.k];placeRod(r.m,foot.worldToLocal(slider.localToWorld(V(0,0,clamp(T.t.mtp[2],-13,29)))),foot.worldToLocal(T.root.localToWorld(V(-3.5,r.k==='t1'?-9.5:-5.5,0))));});
+  // plantar fascia: calcaneus → under metatarsal heads → hallux proximal phalanx base (slack band, see toe table)
+  const fp=[foot.localToWorld(V(-44,-58,0)),foot.localToWorld(V(18,-56,-4)),foot.localToWorld(V(82,-57,-10)),TG.t1.base.localToWorld(V(-7,-11,0)),TG.t1.segs[0].localToWorld(V(4.5,-7.5,0))];
+  tube(fasciaM,fp,1.1,50);
+}
+allow('벌림 슬라이더','2–5 굽힘 whiffletree');
+TOES.forEach(t=>allow(t.name+' 벌림 막대','벌림 슬라이더'));
+// ================= ankle linear actuators (shank frame, re-aimed every update) =================
+function linLenA(l,ap,iv){const m=new THREE.Matrix4().makeTranslation(0,-LS,0).multiply(new THREE.Matrix4().makeRotationZ(ap*D2R)).multiply(new THREE.Matrix4().makeRotationX(iv*D2R));
+  return l.A.clone().applyMatrix4(m);}
+function linLen(l,ap,iv){return linLenA(l,ap,iv).distanceTo(l.P);}
+const ANK_R={ap:[-40,25],iv:[-15,15]};
+LIN.forEach(l=>{let mn=1e9,mx=0;for(let ap=ANK_R.ap[0];ap<=ANK_R.ap[1];ap+=1)for(let iv=ANK_R.iv[0];iv<=ANK_R.iv[1];iv+=1){const L=linLen(l,ap,iv);mn=Math.min(mn,L);mx=Math.max(mx,L);}
+  l.Lmin=mn;l.Lmax=mx;l.L0=linLen(l,0,0);l.Lr=mn-18;   // coupling stays 18…(18+stroke) mm below the pivot, inside the hollow rotor bore
+  const nm=x=>x+' '+l.n;
+  l.body=cyl(LIN_SPEC.r,LIN_SPEC.body,M.dark,shank,V(0,0,0),'y',nm('발목 리니어'),{dyn:true,mass:LIN_SPEC.mass,cat:'LIN',rin:12});   // hollow rotor bore Ø24 below the nut: coupling + rod slide inside
+  l.screw=rod(V(0,0,0),V(0,1,0),SCREW.d/2,M.steel,shank,nm('볼나사 Ø12'),{dyn:true});
+  l.coup=rod(V(0,0,0),V(0,1,0),6.5,M.steel,shank,nm('나사-로드 이음'),{dyn:true});
+  l.rod=rod(V(0,0,0),V(0,1,0),3,M.steel,shank,nm('발목 로드 Ø6'),{dyn:true});
+  allow(nm('발목 리니어'),nm('볼나사 Ø12'));allow(nm('볼나사 Ø12'),nm('나사-로드 이음'));allow(nm('나사-로드 이음'),nm('발목 로드 Ø6'));allow(nm('발목 리니어'),nm('나사-로드 이음'));
+  allow(nm('발목 로드 Ø6'),'발목 볼 '+l.n);allow(nm('발목 리니어'),'리니어 받침 '+l.n);
+  label('발목 리니어 '+l.n+' (ILM50x14×2 + 볼나사)',l.body);});
+function updateLin(){LIN.forEach(l=>{const A=shank.worldToLocal(foot.localToWorld(l.A.clone()));const d=A.clone().sub(l.P);const L=d.length();const u=d.multiplyScalar(1/L);l.L=L;
+  const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),u);
+  l.body.quaternion.copy(q);l.body.position.copy(l.P);
+  const Cp=A.clone().addScaledVector(u,-l.Lr);l.Cp=Cp;
+  placeRod(l.rod,A,Cp);placeRod(l.coup,Cp.clone().addScaledVector(u,7),Cp.clone().addScaledVector(u,-7));
+  placeRod(l.screw,Cp,Cp.clone().addScaledVector(u,-LIN_SPEC.Ls));});}
+
+// ================= knee four-bar =================
+function kneeSolve(th){const q=KL.psi-th;const Rx=KL.c*Math.cos(q),Ry=-LT+KL.c*Math.sin(q);const dx=Rx-KL.O[0],dy=Ry-KL.O[1],d=Math.hypot(dx,dy);
+  const g=Math.acos(clamp((KL.a*KL.a+d*d-KL.b*KL.b)/(2*KL.a*d),-1,1));const phi=Math.atan2(dy,dx)+KL.br*g;
+  const Cx=KL.O[0]+KL.a*Math.cos(phi),Cy=KL.O[1]+KL.a*Math.sin(phi);
+  const ux=Cx-Rx,uy=Cy-Ry,vx=Rx,vy=Ry+LT;let mu=Math.acos(clamp((ux*vx+uy*vy)/Math.hypot(ux,uy)/Math.hypot(vx,vy),-1,1))*R2D;mu=Math.min(mu,180-mu);
+  return {phi,C:[Cx,Cy],R:[Rx,Ry],mu,ok:d<=KL.a+KL.b&&d>=Math.abs(KL.a-KL.b)};}
+function kneeG(thDeg){const h=0.5;const a=kneeSolve((thDeg-h)*D2R),b=kneeSolve((thDeg+h)*D2R);return Math.abs(angD(b.phi,a.phi))/(2*h*D2R);}
+function updateKnee(){const k=kneeSolve(S.knee*D2R);crankG.rotation.z=k.phi;KN=k;
+  const R=thighL.worldToLocal(shank.localToWorld(V(R_S.x,R_S.y,KL.zR)));placeRod(coupler,V(k.C[0],k.C[1],KL.zC),R);}
+let KN=null;
+
+// ================= kinematics =================
+function setJoints(){
+  rollG.rotation.x=-S.hipAbd*D2R;thighU.rotation.z=S.hipFlex*D2R;thighL.rotation.y=S.hipRot*D2R;
+  shank.rotation.z=-S.knee*D2R;patG.rotation.z=-S.knee*0.55*D2R;patella.position.set(44-S.knee*0.04,22-S.knee*0.12,0);
+  ankleP.rotation.z=S.ankle*D2R;foot.rotation.x=S.inv*D2R;
+  TOES.forEach(t=>{const T=TG[t.key];T.root.rotation.y=(t.yaw0+S.spread*t.spread)*D2R;setToe(T,(t.key==='t1'?S.hallux:S.toes)*D2R);});
+  slider.position.z=8+S.spread*0.25;
+}
+function placeBar(m,p,q,z){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);m.scale.x=Math.max(d,0.1);m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,z);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);}
+function setToe(T,th){const t=T.t;T.segs[0].rotation.z=-th;
+  const thIn=Math.max(0,th);let prev=thIn;const out=[th];
+  for(let i=0;i<t.fb.length;i++){const f=t.fb[i];const r=fbSolve(t.L[i],f.a,f.b,T.C[i],prev,-1);if(!r){T.ok=false;return;}out.push(r.t);prev=r.t;}
+  T.ok=true;for(let i=1;i<out.length;i++)T.segs[i].rotation.z=-out[i];T.th=out;
+  t.fb.forEach((f,i)=>{const z=(i===0?1:-1)*t.linkZ;const off=i===0?0:t.L[i-1];const inAng=i===0?th:out[i];
+    const B=bPos(t.L[i],inAng,out[i+1],f.b);placeBar(T.bars[i],[off+f.a[0],f.a[1]],[off+B[0],B[1]],z);
+    if(i===0)T.slot=Math.hypot(B[0]-f.a[0],B[1]-f.a[1])-T.C[0];});}
+function captureRest(){
+  const save=Object.assign({},S);Object.keys(S).forEach(k=>S[k]=0);setJoints();legRoot.position.set(0,HIP_Y,0);scene.updateMatrixWorld(true);
+  scene.traverse(o=>{if(o.isGroup){o.userData.restWorld=o.matrixWorld.clone();o.userData.restInv=o.matrixWorld.clone().invert();}});
+  SJ.forEach(j=>{j.relRestInv=new THREE.Matrix4().copy(j.P.matrixWorld).invert().multiply(j.C.matrixWorld).invert();});
+  Object.assign(S,save);}
+
+// ================= update =================
+let support={f:0.5,k:'double'},showChair=false,groundSolve=true;
+const chair=new THREE.Group();scene.add(chair);
+(function(){const s=new THREE.Mesh(new THREE.BoxGeometry(420,40,520),M.chair);s.position.set(-60,-20,-80);chair.add(s);
+  [[-240,-300],[-240,140],[120,-300],[120,140]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(30,420,30),M.chair);l.position.set(x,-250,z);chair.add(l);});})();
+chair.visible=false;
+function minSkinY(){let mn=1e9;const a=SKIN.g.attributes.position.array;for(let k=1;k<a.length;k+=3)if(a[k]<mn)mn=a[k];return mn;}
+function pose(){setJoints();updateKnee();legRoot.position.y=HIP_Y;scene.updateMatrixWorld(true);deformSkin();
+  if(groundSolve&&support.f>0){const mn=minSkinY();legRoot.position.y=HIP_Y-mn;scene.updateMatrixWorld(true);deformSkin();}
+  updateKnee();updateLin();scene.updateMatrixWorld(true);updateCables();syncMirror();
+  if(showChair){let mn=1e9;const a=SKIN.g.attributes.position.array,r=SKIN.rest;for(let i=0,k=0;i<SKIN.n;i++,k+=3){if(r[k+1]<560||r[k+1]>780)continue;if(a[k+1]<mn)mn=a[k+1];}
+    chair.position.set(thighL.localToWorld(V(0,-200,0)).x,mn+0.5,20);chair.visible=true;}else chair.visible=false;}
+function update(){pose();scheduleChecks();}
+// ================= checks =================
+// C1 rigid overlap: dense surface+interior samples of every registered part tested against every other part in its own local
+// coordinates (exact box / cylinder / tube / ellipsoid tests, no separating-axis shortcuts). Allowed = declared mounts/joints or same assembly group.
+const TOL=0.3;
+const _m4=new THREE.Matrix4(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
+function scl(p){const e=p.m.matrixWorld.elements;return [Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])];}
+function partSamples(p,step){const s=scl(p),pts=[];
+  if(p.kind==='box'){const h=p.h;const n=[h.x*s[0],h.y*s[1],h.z*s[2]].map(v=>Math.max(1,Math.ceil(2*v/step)));
+    for(let i=0;i<=n[0];i++)for(let j=0;j<=n[1];j++)for(let k=0;k<=n[2];k++){const u=-1+2*i/n[0],v=-1+2*j/n[1],w=-1+2*k/n[2];
+      if(Math.abs(u)<1&&Math.abs(v)<1&&Math.abs(w)<1&&!(i===n[0]>>1&&j===n[1]>>1))continue;pts.push(V(u*h.x*0.995,v*h.y*0.995,w*h.z*0.995));}}
+  else if(p.kind==='cyl'){const ai=p.ax==='x'?0:p.ax==='z'?2:1;const sa=s[ai],sr=(s[(ai+1)%3]+s[(ai+2)%3])/2;const na=Math.max(10,Math.ceil(2*Math.PI*p.r*sr/step)),nl=Math.max(1,Math.ceil(2*p.hl*sa/step));
+    const radii=[p.r*0.995,p.r*0.6];if(p.rin)radii.push(p.rin*1.005);else radii.push(0);
+    const put=(c,s2,a)=>{pts.push(ai===0?V(a,c,s2):ai===2?V(c,s2,a):V(c,a,s2));};
+    radii.forEach((rr,ri)=>{const nn=rr===0?1:na;for(let q=0;q<nn;q++){const c=Math.cos(q/nn*2*Math.PI)*rr,s2=Math.sin(q/nn*2*Math.PI)*rr;for(let k=0;k<=nl;k++)put(c,s2,(-1+2*k/nl)*p.hl*0.995);}});
+    const nr=Math.max(1,Math.ceil(p.r*sr/step));for(let ri=1;ri<=nr;ri++){const rr=p.r*ri/nr*0.995;if(p.rin&&rr<p.rin)continue;const nn=Math.max(6,Math.ceil(2*Math.PI*rr*sr/step));for(let q=0;q<nn;q++){const c=Math.cos(q/nn*2*Math.PI)*rr,s2=Math.sin(q/nn*2*Math.PI)*rr;put(c,s2,p.hl*0.995);put(c,s2,-p.hl*0.995);}}}
+  else{const R=Math.max(...s);const n=Math.max(6,Math.ceil(Math.PI*R/step));for(let i=0;i<=n;i++){const th=i/n*Math.PI;const nn=Math.max(1,Math.ceil(2*n*Math.sin(th)));for(let q=0;q<nn;q++){const ph=q/nn*2*Math.PI;pts.push(V(Math.sin(th)*Math.cos(ph)*0.995,Math.cos(th)*0.995,Math.sin(th)*Math.sin(ph)*0.995));}}pts.push(V(0,0,0));}
+  return pts;}
+function depthIn(p,l,s){if(p.kind==='box')return Math.min((p.h.x-Math.abs(l.x))*s[0],(p.h.y-Math.abs(l.y))*s[1],(p.h.z-Math.abs(l.z))*s[2]);
+  if(p.kind==='cyl'){const ai=p.ax==='x'?0:p.ax==='z'?2:1;const la=ai===0?l.x:ai===2?l.z:l.y;const rho=ai===0?Math.hypot(l.y,l.z):ai===2?Math.hypot(l.x,l.y):Math.hypot(l.x,l.z);const sr=(s[(ai+1)%3]+s[(ai+2)%3])/2;
+    let d=Math.min((p.hl-Math.abs(la))*s[ai],(p.r-rho)*sr);if(p.rin)d=Math.min(d,(rho-p.rin)*sr);return d;}
+  return (1-l.length())*Math.min(...s);}
+function frameOf(p){return p.dyn?p.m:p.m.parent;}
+function allowed(a,b){if(a.grp&&a.grp===b.grp)return true;if(a.ghost&&b.ghost)return true;return ALLOW.has(pairKey(a.name,b.name));}
+let PAIRS_DYN=[],STATIC_OVL=[];
+const LEFT=[];   // left leg standing (mirror of the right leg at rest) — rigid copies for C13
+function buildLeft(){scene.updateMatrixWorld(true);PARTS.forEach(p=>{if(p.ghost)return;const o=new THREE.Object3D();o.matrixAutoUpdate=false;o.matrix.multiplyMatrices(MIRROR,p.m.matrixWorld);o.matrixWorld.copy(o.matrix);
+  const q=Object.assign({},p,{m:o,name:'왼다리 '+p.name,grp:null,dyn:false,left:true,_S:null,_I:null});LEFT.push(q);});}
+function prepCollision(){scene.updateMatrixWorld(true);PAIRS_DYN=[];STATIC_OVL=[];PARTS.forEach(p=>partCache(p));
+  for(let i=0;i<PARTS.length;i++)for(let j=i+1;j<PARTS.length;j++){const a=PARTS[i],b=PARTS[j];if(allowed(a,b))continue;
+    if(frameOf(a)===frameOf(b)&&!a.dyn&&!b.dyn){const r=pairOverlap(a,b,true);if(r)STATIC_OVL.push(a.name+'↔'+b.name+' '+r.d.toFixed(1));}else PAIRS_DYN.push([a,b]);}
+  LEFT.forEach(q=>partCache(q));PAIRS_LEFT=[];PARTS.forEach(a=>{if(a.ghost)return;LEFT.forEach(q=>PAIRS_LEFT.push([a,q]));});}
+let PAIRS_LEFT=[];
+function leftCheck(){const out=new Set();for(const [a,q] of PAIRS_LEFT){if(a._c.distanceTo(q._c)>a._R+q._R)continue;const r=pairOverlap(a,q,true);if(r)out.add(a.name);}return [...out];}
+function partCache(p){p.m.updateMatrixWorld();const s=scl(p);const key=s.map(v=>v.toFixed(2)).join();if(!p._S||p._sk!==key){const mh=p.kind==='box'?Math.min(p.h.x*s[0],p.h.y*s[1],p.h.z*s[2]):p.kind==='cyl'?Math.min(p.r*Math.min(...s),p.hl*Math.max(...s)):Math.min(...s);
+    p._S=partSamples(p,clamp(mh*0.8,0.5,3.5));p._sk=key;}
+  p._s=s;p._W=p.m.matrixWorld;p._I=(p._I||new THREE.Matrix4()).copy(p.m.matrixWorld).invert();p._c=_v1.setFromMatrixPosition(p.m.matrixWorld).clone();
+  p._R=p.kind==='box'?Math.hypot(p.h.x*s[0],p.h.y*s[1],p.h.z*s[2]):p.kind==='cyl'?Math.hypot(p.r*Math.max(s[0],s[2],s[1]),p.hl*Math.max(...s)):Math.max(...s);}
+function pairOverlap(a,b,cached){if(!cached){partCache(a);partCache(b);}if(a._c.distanceTo(b._c)>a._R+b._R)return null;let n=0,dm=0;
+  const M1=_m4.multiplyMatrices(b._I,a._W);for(const q of a._S){_v2.copy(q).applyMatrix4(M1);const d=depthIn(b,_v2,b._s);if(d>TOL){n++;dm=Math.max(dm,d);}}
+  const M2=new THREE.Matrix4().multiplyMatrices(a._I,b._W);for(const q of b._S){_v2.copy(q).applyMatrix4(M2);const d=depthIn(a,_v2,a._s);if(d>TOL){n++;dm=Math.max(dm,d);}}
+  return n?{n,d:dm}:null;}
+function rigidCheck(){const out=[];PARTS.forEach(p=>partCache(p));for(const [a,b] of PAIRS_DYN){const r=pairOverlap(a,b,true);if(r)out.push({a:a.name,b:b.name,n:r.n,d:r.d});}return out;}
+function selfTest(){const g=new THREE.Group();scene.add(g);const tmp=[];const mk=(f)=>{const n0=PARTS.length;f();const p=PARTS.splice(n0);tmp.push(...p);return p;};
+  const t1=mk(()=>{box(20,20,20,M.steel,g,V(0,0,0),'T1a');box(20,20,20,M.steel,g,V(19,0,0),'T1b');});           // parallel boxes, 1 mm overlap
+  const t2=mk(()=>{cyl(5,40,M.steel,g,V(0,100,0),'x','T2a');cyl(5,40,M.steel,g,V(0,109.4,0),'x','T2b');});      // parallel cylinders, 0.6 mm overlap
+  const t3=mk(()=>{const b=box(20,20,20,M.steel,g,V(0,200,0),'T3a');b.rotation.set(0.6,0.7,0.2);cyl(6,40,M.steel,g,V(16.2,200,0),'y','T3b');}); // rotated box corner into cylinder
+  const t4=mk(()=>{box(20,20,20,M.steel,g,V(0,300,0),'T4a');box(20,20,20,M.steel,g,V(20.5,300,0),'T4b');});      // 0.5 mm gap → must be clear
+  scene.updateMatrixWorld(true);
+  const r=[t1,t2,t3,t4].map(([a,b])=>!!pairOverlap(a,b));tmp.forEach(p=>{p.m.geometry.dispose();const k=mechMeshes.indexOf(p.m);if(k>=0)mechMeshes.splice(k,1);});scene.remove(g);
+  return {parallelBox:r[0],parallelCyl:r[1],rotatedCorner:r[2],gapClear:!r[3],pass:r[0]&&r[1]&&r[2]&&!r[3]};}
+// skin "inside" via inverse skinning: a world point is inside if some joint/level maps it to a rest point whose own skin weight
+// reproduces that transform (|A·q − p| < 0.6 mm) and the rest SDF there is < −inset.
+function buildJMI(){JMI=JM.map(arr=>arr.map(e=>new THREE.Matrix4().fromArray(e).invert()));}
+const JOINTS_OF=new Map();
+function jointsFor(fr){if(JOINTS_OF.has(fr))return JOINTS_OF.get(fr);let o=fr,L=[J_HIP,J_YAW,J_KNEE,J_ANK];
+  const tk=TOES.find(t=>{let q=fr;while(q){if(q===TG[t.key].root)return true;q=q.parent;}return false;});
+  if(tk){L=TG[tk.key].J.slice().reverse().concat([J_ANK]);JOINTS_OF.set(fr,L);return L;}
+  while(o){if(o===foot||o===ankleP){L=[J_ANK,J_KNEE];TOES.forEach(t=>L.push(TG[t.key].J[0],TG[t.key].J[1]));break;}if(o===shank){L=[J_KNEE,J_ANK,J_YAW];break;}if(o===thighL||o===crankG||o===patG){L=[J_YAW,J_KNEE,J_HIP];break;}if(o===thighU){L=[J_HIP,J_YAW];break;}if(o===rollG||o===pelvis){L=[J_HIP];break;}o=o.parent;}
+  JOINTS_OF.set(fr,L);return L;}
+const _q=new THREE.Vector3();
+function skinDepthAt(p,joints){if(!JMI)buildJMI();let best=-1e9;
+  for(const J of joints)for(let l=0;l<NL;l++){_q.copy(p).applyMatrix4(JMI[J][l]);const w=skinW(_q.x,_q.y,_q.z);const A=JM[w[0]][Math.round(clamp(w[1],0,1)*(NL-1))];
+    const x=A[0]*_q.x+A[4]*_q.y+A[8]*_q.z+A[12]-p.x,y=A[1]*_q.x+A[5]*_q.y+A[9]*_q.z+A[13]-p.y,z=A[2]*_q.x+A[6]*_q.y+A[10]*_q.z+A[14]-p.z;
+    const lw=Math.round(clamp(w[1],0,1)*(NL-1));if(x*x+y*y+z*z>0.36&&!(w[0]===J&&Math.abs(lw-l)<=1))continue;const d=-sdSkin(_q.x,_q.y,_q.z);if(d>best)best=d;if(best>6)return best;}
+  return best;}
+const SOFT=10;
+let CHK={};
+function runChecks(opt){opt=opt||{};const R={};scene.updateMatrixWorld(true);buildJMI();
+  R.rigid=rigidCheck();
+  // C13 parts crossing the body midline (would hit the mirrored left leg in the same pose)
+  R.mid=leftCheck();
+  // C2 toe capsules (different toes)
+  const C=[];TOES.forEach(t=>{const T=TG[t.key];T.segs.forEach((g,i)=>C.push({n:t.name+(i+1),k:t.key,p:g.localToWorld(V(0,0,0)),q:g.localToWorld(V(t.L[i],0,0)),r:0.8*t.rS[i]*0.95}));});
+  R.caps=[];for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){if(C[i].k===C[j].k)continue;const d=segSegDist(C[i].p,C[i].q,C[j].p,C[j].q);if(d<C[i].r+C[j].r-0.3)R.caps.push(C[i].n+'↔'+C[j].n+' '+(C[i].r+C[j].r-d).toFixed(1));}
+  // C4 parts inside the skin with ≥2 mm cover (all non-ghost parts; 4 mm samples)
+  R.outside=0;R.outN={};if(!opt.noSkin){PARTS.forEach(p=>{if(p.ghost)return;partCache(p);const js=jointsFor(p.m.parent);const st=Math.max(2,Math.min(4,p._R/2));
+    const cap=p.grp&&p.grp.startsWith('toe:')?28:120;const S2=p._S.length>cap?p._S.filter((_,i)=>i%Math.ceil(p._S.length/cap)===0):p._S;
+    for(const q of S2){_v1.copy(q).applyMatrix4(p._W);const d=skinDepthAt(_v1,js);if(d<2){R.outside++;if(d<(R.outN[p.name]??99)){R.outN[p.name]=+d.toFixed(1);(R.outP=R.outP||{})[p.name]=_v1.toArray().map(v=>+v.toFixed(0));}}}});}
+  // C5/C6/C12 sheaths
+  R.shOut=0;R.cHit=0;R.cHitN={};R.bendMin=1e9;R.pathLen={};R.bendSum={};R.shGap=1e9;
+  const holes=HOLES.map(h=>{h.m.updateMatrixWorld();return {I:new THREE.Matrix4().copy(h.m.matrixWorld).invert(),h:h.half};});
+  const shPts={};
+  SHE.forEach(o=>{if(!o.world)return;const cv=new THREE.CatmullRomCurve3(o.world,false,'centripetal');const pts=cv.getSpacedPoints(300);shPts[o.k]=pts;
+    let len=0;for(let i=1;i<pts.length;i++)len+=pts[i].distanceTo(pts[i-1]);R.pathLen[o.k]=len;
+    let bs=0;for(let i=4;i<pts.length-4;i+=1){const a=pts[i-4],b=pts[i],c=pts[i+4];const A=a.distanceTo(b),B=b.distanceTo(c),Cc=a.distanceTo(c);const s=(A+B+Cc)/2;const ar=Math.sqrt(Math.max(s*(s-A)*(s-B)*(s-Cc),1e-12));const rr=A*B*Cc/(4*ar);if(rr<R.bendMin){R.bendMin=rr;R.bendAt=o.k+'@'+b.toArray().map(v=>v.toFixed(0)).join(',');}}
+    for(let i=1;i<pts.length-1;i++){const u=pts[i].clone().sub(pts[i-1]).normalize(),w=pts[i+1].clone().sub(pts[i]).normalize();bs+=Math.acos(clamp(u.dot(w),-1,1));}R.bendSum[o.k]=bs;
+    if(!opt.noSkin)pts.forEach((p,pi)=>{if(pi%4===0&&pi>8&&pi<pts.length-4){const dd=skinDepthAt(p,[J_KNEE,J_ANK]);if(dd<1.0){R.shOut++;R.shOutP=R.shOutP||[];if(R.shOutP.length<8)R.shOutP.push(o.k+'@'+p.toArray().map(v=>v.toFixed(0)).join(',')+' '+dd.toFixed(1));}}});
+    pts.forEach((p,pi)=>{if(pi<3||pi>pts.length-4)return;PARTS.forEach(q=>{if(q.ghost||/풀리|시스 멈춤/.test(q.name))return;partCache(q);if(p.distanceTo(q._c)>q._R+2)return;
+      _v2.copy(p).applyMatrix4(q._I);if(depthIn(q,_v2,q._s)>-1.6+0.2){if(holes.some(h=>{const l=p.clone().applyMatrix4(h.I);return Math.abs(l.x)<h.h.x&&Math.abs(l.y)<h.h.y&&Math.abs(l.z)<h.h.z;}))return;R.cHit++;R.cHitN[q.name]=(R.cHitN[q.name]||0)+1;}});});});
+  const ks=Object.keys(shPts);for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const A=shPts[ks[i]],B=shPts[ks[j]];for(let a=0;a<A.length;a+=3)for(let b=0;b<B.length;b+=3){const d=A[a].distanceTo(B[b]);if(d<R.shGap){R.shGap=d;R.shGapAt=ks[i]+'/'+ks[j]+'@'+A[a].toArray().map(v=>v.toFixed(0)).join(',');}}}
+  R.shGap-=3.2;
+  // C7 skin–skin compression (hip crease, knee, ankle): vertices of the distal segment mapped into the proximal segment's rest frame
+  const sk=SKIN,pa=sk.g.attributes.position.array;
+  const toRest=(F)=>new THREE.Matrix4().copy(F.matrixWorld).invert().premultiply(F.userData.restWorld);
+  const zone=(Fm,sel,y0,y1)=>{let n=0,mx=0;for(let i=0;i<sk.n;i+=2){if(!sel(i))continue;_v1.set(pa[i*3],pa[i*3+1],pa[i*3+2]).applyMatrix4(Fm);if(_v1.y<y0||_v1.y>y1)continue;const d=-sdLeg(_v1.x,_v1.y,_v1.z);if(d>0){mx=Math.max(mx,d);if(d>SOFT)n++;}}return {n,mx};};
+  const ry=i=>sk.rest[i*3+1];
+  R.kneeS=zone(toRest(thighL),i=>ry(i)<400&&ry(i)>150&&sk.jid[i]===J_KNEE&&sk.lev[i]===NL-1,505,760);
+  R.hipS=zone(toRest(pelvis),i=>ry(i)<760&&ry(i)>520,800,968);
+  R.ankS=zone(toRest(shank),i=>ry(i)<55&&sk.jid[i]===J_ANK,135,330);
+  // C9 linkages
+  R.fbFail=TOES.filter(t=>!TG[t.key].ok).length;R.kneeMu=KN?KN.mu:0;R.kneeOk=KN&&KN.ok&&KN.mu>=30;
+  // C10 floor
+  R.minY=minSkinY();R.floorPen=0;if(groundSolve&&support.f>0){for(let k=1;k<pa.length;k+=3)if(pa[k]<-1.5)R.floorPen++;}
+  // C11 actuator stroke / screw engagement
+  R.stroke=LIN.map(l=>l.L-l.L0);R.strokeBad=LIN.filter(l=>l.L-l.Lr<15-0.01||l.L-l.Lr>LIN_SPEC.Ls-12+0.01).length;
+  CHK=R;return R;}
+function segSegDist(p1,q1,p2,q2){const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2);const a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r);let s,t;
+  const c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b;s=den>1e-9?clamp((b*f-c*e)/den,0,1):0;t=(b*s+f)/e;
+  if(t<0){t=0;s=clamp(-c/a,0,1);}else if(t>1){t=1;s=clamp((b-c)/a,0,1);}
+  return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));}
+const badCount=(c,skin)=>c.rigid.length+c.mid.length+c.caps.length+(skin?c.outside+c.shOut:0)+c.cHit+c.fbFail+(c.kneeOk?0:1)+c.floorPen+c.strokeBad;
+let _chkT=null;function scheduleChecks(){clearTimeout(_chkT);_chkT=setTimeout(()=>{runChecks();renderChecks();updateTables();},80);}
+// ================= analysis =================
+function fmt(v,d){return (+v).toFixed(d===undefined?1:d);}
+const okc=(b)=>b===true?'ok':b===false?'bad':'warn';
+// ankle: moment arms from the actuator geometry (finite differences), forces from the 2×2 solve
+function linArms(ap,iv){const h=0.5;return LIN.map(l=>({p:-(linLen(l,ap+h,iv)-linLen(l,ap-h,iv))/(2*h*D2R),i:-(linLen(l,ap,iv+h)-linLen(l,ap,iv-h))/(2*h*D2R)}));}
+function ankleForces(ap,iv,tp,ti){const a=linArms(ap,iv);const det=a[0].p*a[1].i-a[1].p*a[0].i;   // tp: plantarflexion N·m (+), ti: inversion N·m
+  return [(tp*1000*a[1].i-ti*1000*a[1].p)/det,(ti*1000*a[0].p-tp*1000*a[0].i)/det];}
+const ANK={};
+(function(){let pmin=1e9,imin=1e9,pmax=0,at='',ati='';for(let ap=ANK_R.ap[0];ap<=ANK_R.ap[1];ap+=1)for(let iv=ANK_R.iv[0];iv<=ANK_R.iv[1];iv+=1){const a=linArms(ap,iv);
+  const pp=Math.min(Math.abs(a[0].p),Math.abs(a[1].p)),ii=Math.min(Math.abs(a[0].i),Math.abs(a[1].i));if(pp<pmin){pmin=pp;at=ap+'/'+iv;}if(ii<imin){imin=ii;ati=ap+'/'+iv;}pmax=Math.max(pmax,pp);}
+  Object.assign(ANK,{pmin,imin,pmax,at,ati,a0:linArms(0,0),a10:linArms(-10,0)});})();
+const motorT=F=>F*SCREW.lead/1000/(2*Math.PI*SCREW.eta);   // N → N·m (whole actuator, 2 motors)
+function ankleCases(){const g=BW*G/1000;return [
+  {n:'보행 밀기 피크 (−10°, 1.5 N·m/kg + 번짐 0.25)',ap:-10,iv:0,tp:1.5*BW,ti:0.25*BW,kind:'peak'},
+  {n:'보행 RMS (0.6 N·m/kg, 검토 추정)',ap:0,iv:0,tp:0.6*BW,ti:0.1*BW,kind:'cont'},
+  {n:'한 발 서기 (압력중심 발목 앞 40·옆 20 mm, 가정)',ap:0,iv:0,tp:g*40,ti:g*20,kind:'cont'},
+  {n:'한 발 서기 나쁜 경우 (앞 50·옆 40 mm, 검토 기준)',ap:0,iv:0,tp:g*50,ti:g*40,kind:'cont'},
+  {n:'발등굽힘 저항 (뒤꿈치 닿기, 0.2 N·m/kg, 로드 압축)',ap:0,iv:0,tp:-0.2*BW,ti:0,kind:'peak'}];}
+// knee
+const KNEE_TAB=[];for(let t=0;t<=128;t+=2){const k=kneeSolve(t*D2R);KNEE_TAB.push({t,G:kneeG(t),mu:k.mu,ok:k.ok});}
+const kneeGmin=(a,b)=>Math.min(...KNEE_TAB.filter(r=>r.t>=a&&r.t<=b).map(r=>r.G));
+// mass from the parts list (BOM)
+function partVol(p){const s=scl(p);if(p.kind==='box')return 8*p.h.x*p.h.y*p.h.z*s[0]*s[1]*s[2];
+  if(p.kind==='cyl'){const ai=p.ax==='x'?0:p.ax==='z'?2:1;const sr=(s[(ai+1)%3]+s[(ai+2)%3])/2;return Math.PI*(sq(p.r*sr)-sq(p.rin*sr))*2*p.hl*s[ai];}
+  return 4/3*Math.PI*s[0]*s[1]*s[2];}
+const POCKET=0.55;   // Al 블록·판 (부피 > 40 cm³) 은 포켓 가공으로 55% 만 남긴다고 가정
+function partMass(p){if(p.mass)return p.mass;const k=matKey(p.m.material);const v=partVol(p);return v*(DENS[k]||2.8)/1e6*((k==='alu'||k==='alu2')&&v>40000?POCKET:1);}
+const SKIN_T=4,SKIN_RHO=1.1,FOAM_RHO=0.06,MISC=0.25;
+let BOM=null;
+function computeBOM(){scene.updateMatrixWorld(true);const rows=[];let tot=0;const seg={};const segOf=p=>{let o=p.m.parent;while(o){if(o===foot||o===ankleP)return 'foot';if(o===shank)return 'shank';if(o===thighL||o===crankG||o===patG)return 'thighL';if(o===thighU)return 'thighU';if(o===rollG)return 'rollG';if(o===pelvis)return 'pelvis';o=o.parent;}return 'foot';};
+  const add=(s,m,c)=>{if(!seg[s])seg[s]={m:0,c:V()};seg[s].c.multiplyScalar(seg[s].m).addScaledVector(c,m);seg[s].m+=m;seg[s].c.multiplyScalar(1/seg[s].m);};
+  const cats={};PARTS.forEach(p=>{if(p.ghost)return;const m=partMass(p);tot+=m;const key=p.cat||matKey(p.m.material);cats[key]=(cats[key]||0)+m;
+    const c=p.m.getWorldPosition(V());const s=segOf(p);const F=s==='foot'?foot:s==='shank'?shank:s==='thighL'?thighL:s==='thighU'?thighU:s==='rollG'?rollG:pelvis;add(s,m,F.worldToLocal(c));});
+  // skin area (rest, below hip+20) and enclosed volume (5 mm voxels) → silicone + foam
+  const r=SKIN.rest,ix=SKIN.g.index.array;let area=0;const segA={thighL:0,shank:0,foot:0};
+  for(let f=0;f<ix.length;f+=3){const a=ix[f]*3,b=ix[f+1]*3,c=ix[f+2]*3;const cy=(r[a+1]+r[b+1]+r[c+1])/3;if(cy>HIP_Y+20)continue;
+    _v1.set(r[b]-r[a],r[b+1]-r[a+1],r[b+2]-r[a+2]);_v2.set(r[c]-r[a],r[c+1]-r[a+1],r[c+2]-r[a+2]);const A=_v1.cross(_v2).length()/2;area+=A;segA[cy>450?'thighL':cy>65?'shank':'foot']+=A;}
+  let vin=0;const segV={thighL:0,shank:0,foot:0};for(let x=-140;x<=200;x+=5)for(let y=0;y<=HIP_Y+20;y+=5)for(let z=-90;z<=110;z+=5){if(sdSkin(x,y,z)<0){vin+=125;segV[y>450?'thighL':y>65?'shank':'foot']+=125;}}
+  let vparts=0;PARTS.forEach(p=>{if(p.ghost)return;const c=p.m.getWorldPosition(V());if(c.y<HIP_Y+20)vparts+=partVol(p);});
+  const mSkin=area*SKIN_T*SKIN_RHO/1e6,mFoam=Math.max(0,vin-vparts)*FOAM_RHO/1e6;
+  const restC={thighL:V(0,-200,0),shank:V(-5,-170,0),foot:V(35,-40,0)};
+  ['thighL','shank','foot'].forEach(s=>{const m=segA[s]*SKIN_T*SKIN_RHO/1e6+Math.max(0,segV[s]-vparts*segV[s]/vin)*FOAM_RHO/1e6;add(s,m,restC[s]);});
+  add('shank',MISC*0.6,V(0,-100,0));add('thighL',MISC*0.4,V(0,-150,0));
+  BOM={tot:tot+mSkin+mFoam+MISC,parts:tot,cats,mSkin,mFoam,area,vin,vparts,seg};return BOM;}
+// gait / scenario torques (N·m). Literature-level peak values are inverse-dynamics values (segment inertia already inside) → no extra acceleration term (v1 added it twice).
+const REQ={hipFlex:{peak:1.0,rms:0.4,w:4,stair:1.2},hipAbd:{peak:0.9,rms:0.5,w:2},hipRot:{peak:0.15,rms:0.05,w:2},knee:{peak:0.6,rms:0.3,w:7,sts:1.0},ankle:{peak:1.5,rms:0.6,w:5},inv:{peak:0.25,rms:0.1,w:2}};
+function jointStatic(){ // current pose: ground reaction (support × BW) at the contact centroid + segment weights below each joint
+  if(!BOM)computeBOM();const cop=contactCOP();const F=support.f*BW*G;const res={};
+  const segs=Object.entries(BOM.seg).map(([k,v])=>({k,m:v.m,F:k==='foot'?foot:k==='shank'?shank:k==='thighL'?thighL:k==='thighU'?thighU:k==='rollG'?rollG:pelvis,c:v.c}));
+  const J=[['hipFlex',thighU,V(0,0,1)],['hipAbd',rollG,V(1,0,0)],['hipRot',thighL,V(0,1,0)],['knee',shank,V(0,0,1)],['ankle',ankleP,V(0,0,1)],['inv',foot,V(1,0,0)]];
+  J.forEach(([k,g,ax])=>{const pv=g.getWorldPosition(V());const a=ax.clone().applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));const tau=V();
+    segs.forEach(s=>{if(!isUnder(s.F,g))return;const r=s.F.localToWorld(s.c.clone()).sub(pv).multiplyScalar(0.001);tau.add(V().crossVectors(r,V(0,-s.m*G,0)));});
+    if(cop&&F>0){const r=cop.clone().sub(pv).multiplyScalar(0.001);tau.add(V().crossVectors(r,V(0,F,0)));}res[k]=Math.abs(tau.dot(a));});
+  res.cop=cop;return res;}
+function isUnder(o,J){while(o){if(o===J)return true;o=o.parent;}return false;}
+function contactCOP(){const a=SKIN.g.attributes.position.array,ix=SKIN.g.index.array;let sx=0,sz=0,sa=0;
+  for(let f=0;f<ix.length;f+=3){const i=ix[f]*3,j=ix[f+1]*3,k=ix[f+2]*3;if(a[i+1]>2.5||a[j+1]>2.5||a[k+1]>2.5)continue;
+    const A=Math.abs((a[j]-a[i])*(a[k+2]-a[i+2])-(a[k]-a[i])*(a[j+2]-a[i+2]))/2;sx+=A*(a[i]+a[j]+a[k])/3;sz+=A*(a[i+2]+a[j+2]+a[k+2])/3;sa+=A;}
+  return sa>0?V(sx/sa,0,sz/sa):null;}
+function torqueRows(){if(!BOM)computeBOM();const mLeg=BOM.tot,g=G/1000;const up=(BW-2*mLeg);
+  const st={hipAbdLean:(BW-mLeg)*G*0.045,hipAbdNo:(BW-mLeg)*G*0.085};
+  const rows=[];const R04=ACT.RS04,R02=ACT.RS02;
+  const row=(n,act,cont,contCase,peak,peakCase,wneed,wavail,Tc,Tp,note)=>rows.push({n,act,cont,contCase,peak,peakCase,wneed,wavail,Tc,Tp,note});
+  row('고관절 굽힘',R04.n,REQ.hipFlex.rms*BW,'보행 RMS 0.4 N·m/kg',Math.max(REQ.hipFlex.peak,REQ.hipFlex.stair)*BW,'계단·일어서기 1.2 N·m/kg',REQ.hipFlex.w,R04.w0*0.8,R04.Tc,R04.Tp);
+  row('고관절 벌림',R04.n,Math.max(REQ.hipAbd.rms*BW,st.hipAbdLean),'한 발 서기 (몸통 40 mm 기울임) '+fmt(st.hipAbdLean,0)+' / 안 기울이면 '+fmt(st.hipAbdNo,0),REQ.hipAbd.peak*BW,'보행 피크 0.9 N·m/kg',REQ.hipAbd.w,R04.w0*0.8,R04.Tc,R04.Tp,st.hipAbdNo);
+  row('고관절 회전',R02.n,REQ.hipRot.rms*BW,'보행 RMS 0.05 (가정)',REQ.hipRot.peak*BW,'보행 피크 0.15 N·m/kg',REQ.hipRot.w,R02.w0*0.8,R02.Tc,R02.Tp);
+  const G20=kneeG(20),G90=kneeG(90),Gw=kneeG(60);
+  row('무릎 (4절, 전달비 G)',R04.n+' ×G',Math.max(REQ.knee.rms*BW/G20,0.5*BW*G*0.12/1000*1000/G90/1000*1000/1000),'보행 RMS 0.3@20° (G '+fmt(G20,2)+') · 쪼그려 버티기 90° (G '+fmt(G90,2)+')',Math.max(REQ.knee.peak*BW/kneeG(20),REQ.knee.sts*BW/G90),'일어서기 1.0 N·m/kg @90°',REQ.knee.w*Gw,R04.w0*0.8,R04.Tc,R04.Tp,'모터 쪽 값 (무릎 = 모터×G)');
+  rows[3].cont=Math.max(REQ.knee.rms*BW/G20,(0.5*BW*G*0.12)/G90);
+  return {rows,st,up};}
+// stress table — every row uses the section drawn on the page
+function stressRows(){const rows=[];const g=BW*G;const tubeW=(D,d)=>Math.PI*(D**4-d**4)/(32*D),tubeA=(D,d)=>Math.PI/4*(D*D-d*d);
+  const Fg=ankleForces(-10,0,1.5*BW,0.25*BW);const Fsum=Math.abs(Fg[0])+Math.abs(Fg[1]),Fmax=Math.max(Math.abs(Fg[0]),Math.abs(Fg[1]));
+  {const e=LIN[0].P.x*-1+15;const M=Fsum*e+0.6*BW*1000;const s=M/tubeW(30,24)+(Fsum+1.2*g)/tubeA(30,24);rows.push(['정강 관 Al7075 Ø30×3 (그림)',`리니어 합 ${fmt(Fsum,0)} N × 편심 ${fmt(e,0)} mm + 무릎 ${fmt(0.6*BW,0)} N·m`,s,'Al7075 피로 150',150]);
+   const s2=Fsum*e/tubeW(22,15)+(Fsum+1.2*g)/tubeA(22,15);rows.push(['정강 관 아래 Al7075 Ø22×3.5 (그림)',`같은 편심 모멘트 ${fmt(Fsum*e/1000,0)} N·m (피벗~발목 사이 일정)`,s2,'Al7075 피로 150',150]);}
+  {const F=(Fsum+1.2*g)/2;rows.push(['발목 포크 Al 28×8 (그림) 압축',`${fmt(F,0)} N (한쪽)`,F/(28*8),'Al7075 150',150]);rows.push(['포크 핀 구멍 지압 Ø10×8',`${fmt(F,0)} N`,F/(10*8),'Al7075 지압 200',200]);
+   rows.push(['발목 굽힘 핀 강 Ø10 (1면 전단)',`${fmt(F,0)} N`,F/(Math.PI*25),'강 전단 200',200]);rows.push(['번짐 핀 강 Ø10 (1면 전단)',`${fmt(F,0)} N`,F/(Math.PI*25),'강 전단 200',200]);
+   const Mr=F*17;rows.push(['거골 링 막대 Al7075 9.5×20 (그림, 가장 얇은 쪽)',`${fmt(F,0)} N × 17 mm`,Mr/(9.5*20*20/6),'Al7075 150',150]);}
+  {const M=Fmax*21;rows.push(['발꿈치 레버 Al 14×32 (그림)',`로드 ${fmt(Fmax,0)} N × 21 mm`,M/(14*32*32/6),'Al7075 150',150]);
+   rows.push(['발목 로드 강 Ø6 인장 (그림)',`${fmt(Fmax,0)} N`,Fmax/(Math.PI*9),'강 400 (고장력, 가정)',400]);
+   rows.push(['볼나사 Ø12 (골지름 ~Ø10) 축력',`${fmt(Fmax,0)} N`,Fmax/(Math.PI*25),'강 250',250]);}
+  {const t=90*D2R;const k=kneeSolve(t);const Rv=V(k.R[0],k.R[1]+LT,0),u=V(k.C[0]-k.R[0],k.C[1]-k.R[1],0).normalize();const arm=Math.abs(Rv.x*u.y-Rv.y*u.x);
+   const T=REQ.knee.sts*BW;const F=T/(arm/1000);rows.push(['무릎 연결봉 강 Ø12 (그림)',`일어서기 ${fmt(T,0)} N·m / 팔 ${fmt(arm,1)} mm = ${fmt(F,0)} N`,F/(Math.PI*36),'강 250',250]);
+   const Tm=T/kneeG(90);rows.push(['무릎 크랭크 Al7075 22×7 (그림) 뿌리 굽힘',`모터 ${fmt(Tm,0)} N·m`,Tm*1000/(7*22*22/6),'Al7075 150',150]);
+   rows.push(['로커·크랭크 핀 강 Ø10 (1면 전단)',`${fmt(F,0)} N`,F/(Math.PI*25),'강 전단 200',200]);}
+  {const F=1.2*g;const M=F*40;rows.push(['대퇴 아래판 Al7075 80×12 (그림)',`${fmt(F,0)} N × 40 mm (경사판 끝→회전축)`,M/(80*144/6),'Al7075 150',150]);
+   rows.push(['대퇴 경사판 Al7075 50×6 (그림)',`${fmt(F,0)} N × 45 mm (경사판 바깥→안) + 축력`,F*45/(50*36/6)+F/300,'Al7075 150',150]);
+   rows.push(['벌림 캐리지 팔 Al7075 70×10 (그림)',`${fmt(F,0)} N × 42 mm`,F*42/(70*100/6),'Al7075 150',150]);
+   rows.push(['넙다리 아래 판 Al7075 44×28 (그림)',`무릎 ${fmt(0.6*BW,0)} N·m + ${fmt(F,0)} N`,0.6*BW*1000/(28*44*44/6)+F/(44*28),'Al7075 150',150]);}
+  {const tt=TOES[0];const Tc=SERVO.stall/(SERVO.rs/1000);const tauM=Tc*tt.pr/1000;const tauIP=tauM*tt.fb[0].k*0.5;const lev=Math.hypot(...tt.fb[0].b)*0.8;const F=tauIP*1000/lev;
+   rows.push([`엄지 4절 링크 강 ${tt.lk[0]}×${tt.lk[1]} (그림)`,`서보 정지토크 다 써도 IP ${fmt(tauIP,2)} N·m → ${fmt(F,0)} N`,F/(tt.lk[0]*tt.lk[1]),'강판 250',250]);
+   rows.push([`엄지 4절 핀 강 Ø${fmt(2*tt.pin,1)} (그림, 1면)`,`${fmt(F,0)} N`,F/(Math.PI*tt.pin*tt.pin),'강 전단 200',200]);
+   const t2=TOES[1];const F2=(Tc/4*t2.pr/1000)*0.5*1000/(Math.hypot(...t2.fb[0].b)*0.8);
+   rows.push([`2–5 4절 링크 강 ${t2.lk[0]}×${t2.lk[1]} (그림)`,`${fmt(F2,0)} N`,F2/(t2.lk[0]*t2.lk[1]),'강판 250',250]);
+   rows.push([`2–5 4절 핀 강 Ø${fmt(2*t2.pin,1)} (그림)`,`${fmt(F2,0)} N`,F2/(Math.PI*t2.pin*t2.pin),'강 전단 200',200]);}
+  {const M=0.3*g*27;rows.push(['엄지 중족골 Al Ø11 (그림)',`0.3 BW × 27 mm`,M/(Math.PI*11**3/32),'Al6061 100',100]);
+   const M2=0.06*g*18;rows.push(['2–5 중족골 PLA-CF Ø6.8 (그림)',`0.06 BW × 18 mm`,M2/(Math.PI*6.8**3/32),'PLA-CF 25',25]);}
+  return rows;}
+// Bowden: sweep the ankle over its range and MEASURE the drawn sheath (length between stops, total bend angle)
+let BOWD=null;
+function bowdenSweep(){const sv={a:S.ankle,i:S.inv};const res={};SHE.forEach(o=>res[o.k]={Lmin:1e9,Lmax:0,Bmin:1e9,Bmax:0,R:1e9,gap:1e9});
+  const pins=PARTS.filter(p=>/굽힘 핀|번짐 핀/.test(p.name));
+  for(let ap=ANK_R.ap[0];ap<=ANK_R.ap[1];ap+=5)for(let iv=ANK_R.iv[0];iv<=ANK_R.iv[1];iv+=5){S.ankle=ap;S.inv=iv;ankleP.rotation.z=ap*D2R;foot.rotation.x=iv*D2R;scene.updateMatrixWorld(true);
+    pins.forEach(p=>partCache(p));
+    SHE.forEach(o=>{const pts=new THREE.CatmullRomCurve3(sheathWorld(o),false,'centripetal').getSpacedPoints(300);let L=0,B=0;
+      for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);for(let i=1;i<pts.length-1;i++){const u=pts[i].clone().sub(pts[i-1]).normalize(),w=pts[i+1].clone().sub(pts[i]).normalize();B+=Math.acos(clamp(u.dot(w),-1,1));}
+      for(let i=4;i<pts.length-4;i++){const a=pts[i-4],b=pts[i],c=pts[i+4];const A=a.distanceTo(b),Bb=b.distanceTo(c),Cc=a.distanceTo(c);const s=(A+Bb+Cc)/2;const ar=Math.sqrt(Math.max(s*(s-A)*(s-Bb)*(s-Cc),1e-12));res[o.k].R=Math.min(res[o.k].R,A*Bb*Cc/(4*ar));}
+      pts.forEach(q=>pins.forEach(p=>{const ax=p.ax==='x'?V(1,0,0):V(0,0,1);const e1=p.m.localToWorld(ax.clone().multiplyScalar(-p.hl)),e2=p.m.localToWorld(ax.clone().multiplyScalar(p.hl));
+        const d=e2.clone().sub(e1);const L=d.length();const tt=q.clone().sub(e1).dot(d)/(L*L);const rad=q.distanceTo(e1.clone().addScaledVector(d,tt));const axd=tt<0?-tt*L:tt>1?(tt-1)*L:0;
+        const dist=axd===0?rad-p.r:rad<=p.r?axd:Math.hypot(rad-p.r,axd);res[o.k].gap=Math.min(res[o.k].gap,dist-1.6);}));
+      const r=res[o.k];r.Lmin=Math.min(r.Lmin,L);r.Lmax=Math.max(r.Lmax,L);r.Bmin=Math.min(r.Bmin,B);r.Bmax=Math.max(r.Bmax,B);if(ap===0&&iv===0){r.L0=L;r.B0=B;}});}
+  S.ankle=sv.a;S.inv=sv.i;setJoints();updateKnee();scene.updateMatrixWorld(true);BOWD=res;return res;}
+// toe tip force including the four-bar coupling (virtual work: tip speed per MTP rad), straight and 30° flexed
+function toeTip(t,th){const T=TG[t.key];const tip=()=>{T.root.updateMatrixWorld(true);return T.segs[T.segs.length-1].localToWorld(V(t.L[t.L.length-1]+t.ry[t.ry.length-1]*0.4,0,0));};
+  const h=0.01;setToe(T,th);const p0=tip();setToe(T,th+h);const p1=tip();setToe(T,(t.key==='t1'?S.hallux:S.toes)*D2R);return p1.distanceTo(p0)/h/1000;}
+const FB_STATIC={};
+TOES.forEach(t=>{let cpl=0,tmin=90,slot=0;const C=t.fb.map((f,i)=>fbInit(t.L[i],f.a,f.b));
+  for(let d=0;d<=40;d+=0.5){let prev=d*D2R;t.fb.forEach((f,i)=>{const r=fbSolve(t.L[i],f.a,f.b,C[i],prev,-1);if(!r){cpl=99;return;}cpl=Math.max(cpl,Math.abs(r.t-f.k*prev)*R2D);tmin=Math.min(tmin,transAngle(r,f.a));prev=r.t;});}
+  const f=t.fb[0];for(let d=0;d>=-55;d--){const B=bPos(t.L[0],d*D2R,0,f.b);slot=Math.max(slot,Math.abs(Math.hypot(B[0]-f.a[0],B[1]-f.a[1])-C[0]));}
+  FB_STATIC[t.key]={cpl,tmin,slot};});
+const FASCIA={k:30,r:12*TR,slack:29};   // N/mm, mm, deg of MTP extension before the spring engages (가정)
+const fasciaT=extDeg=>Math.max(0,extDeg-FASCIA.slack)*D2R*FASCIA.r*FASCIA.k*FASCIA.r/1000;   // N·m
+function bowdenEff(sumRad,mu){return Math.exp(-mu*sumRad);}
+// human reference dimensions (가정, 기억값 — INTERFACES.md / 여성 165 cm)
+function perim(y){let L=0;const o=[0,0,0],p=[0,0,0];legPoint(y,0,p);for(let i=1;i<=360;i++){legPoint(y,i/360*Math.PI*2,o);L+=Math.hypot(o[0]-p[0],o[2]-p[2]);p[0]=o[0];p[2]=o[2];}return L;}
+function dims(){const r=SKIN.rest;let zmax=-1e9,fx0=1e9,fx1=-1e9,fz0=1e9,fz1=-1e9;for(let i=0;i<SKIN.n;i++){const y=r[i*3+1];if(y>780&&y<900)zmax=Math.max(zmax,r[i*3+2]);if(y<45){fx0=Math.min(fx0,r[i*3]);fx1=Math.max(fx1,r[i*3]);fz0=Math.min(fz0,r[i*3+2]);fz1=Math.max(fz1,r[i*3+2]);}}
+  let calf=0,ank=1e9;for(let y=290;y<=400;y+=5)calf=Math.max(calf,perim(y));for(let y=130;y<=175;y+=5)ank=Math.min(ank,perim(y));
+  return {hipHalf:zmax-MIDZ,thigh:perim(750),knee:perim(450),calf,ank,footL:fx1-fx0,footB:fz1-fz0};}
+// ================= tables =================
+const T_=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const cls=(b,t)=>`<span class="${okc(b)}">${t}</span>`;
+function updateTables(){if(!BOM)computeBOM();if(!BOWD)bowdenSweep();
+  // actuators
+  document.getElementById('actTbl').innerHTML=T_(['구동기','연속','피크','속도','크기·무게','쓰는 곳'],[
+    [ACT.RS04.n,'40 N·m','120 N·m','200 rpm (무부하)','120×120×56, 1.42 kg','고관절 벌림·굽힘, 무릎 (3개)'],
+    [ACT.RS02.n,'6 N·m','17 N·m','410 rpm','78.5×78.5×45.5, 0.405 kg','고관절 회전'],
+    [ACT.ILM.n+' ×2 + 볼나사 Ø12 리드 '+SCREW.lead,fmt(LIN_SPEC.Fc,0)+' N',fmt(LIN_SPEC.Fp,0)+' N',fmt(LIN_SPEC.v,0)+' mm/s (정격 회전)','몸체 Ø58×90, '+LIN_SPEC.mass+' kg (모터 0.27 + 하우징·너트·나사 0.30 가정)','발목 2개'],
+    [ACT.STS.n,'정지의 50% (가정)','4.9 N·m (정지)','가정','45×25×35, 79 g (가정)','발가락 3개']])+
+   `<div class="note">출처: ${ACT.RS04.src}. ${ACT.RS02.src}. ${ACT.ILM.src}. ${ACT.STS.src}.<br>리니어 힘 = 2π·η·T/리드 (η ${SCREW.eta} 가정): 연속 2×${ACT.ILM.Tc} N·m → ${fmt(LIN_SPEC.Fc,0)} N, 피크 2×${ACT.ILM.Tp} → ${fmt(LIN_SPEC.Fp,0)} N. 속도 = ${ACT.ILM.rpm} rpm × ${SCREW.lead} mm. 몸 속(실리콘+폼) 연속 정격은 ×${THERM} 로도 따로 봄 (가정, 열 길 미검증).</div>`;
+  // torques
+  const TR_=torqueRows();const st=jointStatic();
+  document.getElementById('torqueTbl').innerHTML=T_(['관절','연속 필요 / 정격 (×0.7)','피크 필요 / 0.8×피크','속도 필요×1.5 / 가능 rad/s','판정'],TR_.rows.map(r=>{
+      const cOK=r.cont<=r.Tc,cOK2=r.cont<=r.Tc*THERM,pOK=r.peak<=0.8*r.Tp,wOK=r.wneed*1.5<=r.wavail;
+      const v=cOK&&pOK&&wOK;return [r.n+'<br><span class="note">'+r.act+'</span>',`${fmt(r.cont,1)} / ${r.Tc} (${fmt(r.Tc*THERM,0)})<br><span class="note">${r.contCase}</span>`,`${fmt(r.peak,0)} / ${fmt(0.8*r.Tp,0)}<br><span class="note">${r.peakCase}</span>`,`${fmt(r.wneed*1.5,1)} / ${fmt(r.wavail,1)}`,
+        cls(v?(cOK2?true:null):false,v?(cOK2?'OK':'OK (몸 속 ×0.7 이면 연속 부족)'):'부족')+(r.note&&typeof r.note==='number'?'<br><span class="note">안 기울인 한 발 서기 '+fmt(r.note,0)+' → '+(r.note<=r.Tc?'OK':'연속 초과')+'</span>':r.note?'<br><span class="note">'+r.note+'</span>':'')];}))+
+   `<div class="note">몸무게 ${BW} kg (사용자 가정), 다리 질량 ${fmt(BOM.tot,1)} kg (부품표 합) → 몸통+머리+팔 ${fmt(TR_.up,1)} kg. 보행 값(N·m/kg)은 문헌 수준 기억값 (가정). 문헌 피크는 역동역학 값이라 분절 관성이 이미 들어 있어 가속 항을 따로 더하지 않음 (v1 은 두 번 셈). 한 발 서기 벌림 = (몸무게 − 서 있는 다리) × g × (85 − 기울임) mm. 속도 필요는 v1 과 같은 값(굽힘 4, 벌림·회전 2, 무릎 7, 발목 5 rad/s), 가능 = 무부하×0.8 (가정).<br>
+   <b>현재 자세 정적</b> (바닥 반력 ${fmt(support.f*BW,0)} kg 를 접촉면 중심에, 몸통은 반력으로 들어옴): 굽힘 ${fmt(st.hipFlex)} · 벌림 ${fmt(st.hipAbd)} · 회전 ${fmt(st.hipRot)} · 무릎 ${fmt(st.knee)} · 발목 ${fmt(st.ankle)} · 번짐 ${fmt(st.inv)} N·m. 접촉 중심: 발목 앞 ${st.cop?fmt(st.cop.x-foot.getWorldPosition(V()).x,0):'-'} mm (면적 가중).</div>`;
+  // ankle
+  const AC=ankleCases();const a0=ANK.a0;
+  let at=T_(['상황','안쪽 N','바깥쪽 N','모터 N·m (한 축)','판정'],AC.map(c=>{const F=ankleForces(c.ap,c.iv,c.tp,c.ti);const mx=Math.max(Math.abs(F[0]),Math.abs(F[1]));
+    const ok=c.kind==='peak'?mx<=0.8*LIN_SPEC.Fp:mx<=LIN_SPEC.Fc;const ok2=c.kind==='peak'?true:mx<=LIN_SPEC.Fc*THERM;
+    return [c.n,fmt(F[0],0),fmt(F[1],0),fmt(motorT(mx),2),cls(ok?(ok2?true:null):false,(ok?'OK':'초과')+(c.kind==='peak'?' (피크 0.8×'+fmt(LIN_SPEC.Fp,0)+')':' (연속 '+fmt(LIN_SPEC.Fc,0)+(ok2?'':', ×0.7 이면 초과')+')'))];}));
+  const vNeed=REQ.ankle.w*Math.abs(a0[0].p);
+  at+=`<div class="note">모멘트 팔 (전 범위 발목 ${ANK_R.ap.join('…')}° × 번짐 ${ANK_R.iv.join('…')}°, 1° 격자, 두 구동기 중 작은 값): 굽힘 최소 <b>${fmt(ANK.pmin)}</b> mm (${ANK.at}), 중립 ${fmt(a0[0].p)} / ${fmt(a0[1].p)} mm; 번짐 최소 <b>${fmt(ANK.imin)}</b> mm (${ANK.ati}), 중립 ${fmt(a0[0].i)} / ${fmt(a0[1].i)}.
+   행정: 안쪽 ${fmt(LIN[0].Lmax-LIN[0].Lmin,0)} mm, 바깥 ${fmt(LIN[1].Lmax-LIN[1].Lmin,0)} mm (나사 물림 범위 ${LIN_SPEC.Ls-12-15} mm).
+   속도: 필요 ${REQ.ankle.w} rad/s × 팔 ${fmt(Math.abs(a0[0].p),0)} mm = ${fmt(vNeed,0)} mm/s, ×1.5 = ${fmt(vNeed*1.5,0)} vs 정격 회전 ${fmt(LIN_SPEC.v,0)} mm/s → ${cls(vNeed*1.5<=LIN_SPEC.v,vNeed*1.5<=LIN_SPEC.v?'OK':'부족')}.
+   번짐 팔이 25 mm 를 못 넘는 이유: 로드 두 개가 사람 발목 목(둘레 ~220 mm, 아킬레스 자리 폭 ~40 mm) 안을 지나야 해서 간격 ±14~21 mm 가 한계. 대신 연속 힘이 큰 리드 6 나사로 맞춤.</div>`;
+  document.getElementById('ankleTbl').innerHTML=at;
+  // knee
+  document.getElementById('kneeTbl').innerHTML=T_(['무릎°','전달비 G (무릎/모터)','전달각°','무릎 연속 / 피크 N·m'],KNEE_TAB.filter(r=>r.t%20===0||r.t===128).map(r=>[r.t,fmt(r.G,2),fmt(r.mu,0),`${fmt(40*r.G,0)} / ${fmt(120*r.G,0)}`]))+
+   `<div class="note">RS04 (허벅지 속, 무릎 위 130 mm) → 크랭크 ${KL.a} → 연결봉 ${KL.b} (강 Ø12, 볼 조인트 양끝) → 정강이 로커 ${KL.c} (무릎 축 뒤아래). 0~128° 한 가지 해(가지 바뀜 없음), 전달각 ≥ ${fmt(Math.min(...KNEE_TAB.map(r=>r.mu)),0)}°. 무릎을 펴면 G 가 작아짐(0.5) — 선 자세에선 무릎 토크가 거의 0 이라 괜찮고, 일어서기(90°) 구간은 G≈${fmt(kneeG(90),2)}.</div>`;
+  // cables
+  const cab=SHE.map(o=>{const b=BOWD[o.k];const dL=b.Lmax-b.Lmin,dB=b.Bmax-b.Bmin;const pr=o.sv===0?TOES[0].pr:o.sv===1?TOES[1].pr:6;
+    const stretch=100*(b.L0+60)/63000;const play=(BOWDEN.c*dB+stretch)/pr*R2D;
+    return [o.n,fmt(b.L0,0),fmt(dL,1),fmt(dB*R2D,0),fmt(BOWDEN.c*dB,2),fmt(stretch,2),fmt(play,1),fmt(b.R,0),cls(b.gap>=1,fmt(b.gap,1)),`${fmt(bowdenEff(b.B0,0.1),2)}/${fmt(bowdenEff(b.B0,0.15),2)}`];});
+  document.getElementById('cableTbl').innerHTML=T_(['시스','길이','경로 변화 mm','꺾임 합 변화°','줄 ΔL (간극) mm','늘어남 mm','유격°','최소 R','핀까지 mm','효율 μ.10/.15'],cab)+
+   `<div class="note">발목 전 범위(5° 격자)에서 <b>그려진 시스 곡선</b>을 그대로 잼. 경로 변화 = 정강이 서보 쪽 멈춤 ↔ 발 멈춤 사이 곡선 길이 변화 → 시스 길이는 최대 경로 + 2 mm 로 자르고, 남는 만큼은 정강이 아래쪽(천장판 위 y −300~−330) 통로에서 S자 여유 루프로 흡수 (여유 루프 위치·길이 = 이 열 + 2 mm). 줄 ΔL = 간극 ${BOWDEN.c} mm/rad × 꺾임 합 변화 (간극 모델은 가정). 늘어남 = 100 N × 길이 / (강선 7×7 Ø1.0, EA≈63 kN, 가정). 유격 = (ΔL+늘어남)/MTP 풀리 반경. 효율 = exp(−μ×꺾임 합) (μ 가정). 굽힘 반경 기준 ${BOWDEN.Rmin} mm 는 <b>가정</b> (출처 못 찾음, Ø3.2 시스 ≈ 8×외경). 핀까지 = 시스 겉면 ↔ 발목 핀 4개 겉면 최소 거리 (전 범위).</div>`;
+  // toes
+  const Tst=SERVO.stall*SERVO.cont/(SERVO.rs/1000);
+  let tr=TOES.map(t=>{const Tc=(t.key==='t1'?Tst:Tst/4);const eff=0.6;const tau=Tc*eff*t.pr/1000;const v0=toeTip(t,0),v30=toeTip(t,30*D2R);const st=FB_STATIC[t.key];
+    return [t.name,fmt(Tc*eff,0),fmt(tau,2),fmt(tau/v0,1)+' / '+fmt(tau/v30,1),fmt(st.cpl,2),fmt(st.tmin,0),fmt(st.slot,1)];});
+  const tauH=Tst*0.6*TOES[0].pr/1000;
+  document.getElementById('toeTbl').innerHTML=T_(['발가락','줄 N','MTP N·m','끝 힘 N (편/30°)','연동 오차°','전달각°','슬롯 mm'],tr)+
+   T_(['엄지 폄°','근막 스프링 N·m','서보 능동 '+fmt(tauH,2)+' N·m','들 수 있나'],[20,30,40,55].map(d=>['−'+d,fmt(fasciaT(d),2),'',cls(fasciaT(d)<=tauH,fasciaT(d)<=tauH?'예':'아니오 (하중 때만)')]))+
+   `<div class="note">서보 ${ACT.STS.n} 정지토크 ${SERVO.stall} N·m × 연속 ${SERVO.cont} (가정) ÷ 풀리 r${SERVO.rs} × 케이블 효율 0.6 (μ 0.1~0.15 의 위 표 효율 근처, 가정). 2–5 는 whiffletree 로 ¼씩. <b>끝 힘은 4절 연동 포함</b> (가상일: MTP 1 rad 당 발가락 끝 이동량으로 나눔). 근막 스프링(k ${FASCIA.k} N/mm, r ${fmt(FASCIA.r,1)})은 MTP 폄 ${FASCIA.slack}° 까지 느슨한 구간(슬롯) → 서보만으로 −30° 들기 가능, 밀기(−40° 이상, 체중 실림) 때만 스프링이 받음. 발가락은 자세·표현용, 추진은 발목이 함.</div>`;
+  // stress
+  const sr=stressRows();document.getElementById('stressTbl').innerHTML=T_(['부품 (그림 단면)','하중','MPa','재료 / 허용 (가정)','판정'],sr.map(([n,l,s,m,al])=>[n,l,fmt(s,0),m,cls(s<=al,s<=al?'OK':'NG')]))+
+   '<div class="note">손 계산 (정적, 응력 집중·피로 수명 미검토). 하중: 보행 밀기 피크 (발목 −10°, 1.5 N·m/kg) 와 바닥 반력 1.2 BW, 무릎은 일어서기 1.0 N·m/kg. 발목 포크·거골 링·핀은 v1 의 PLA 에서 Al7075·강으로 바꿈.</div>';
+  // mass
+  const cats=Object.entries(BOM.cats).sort((a,b)=>b[1]-a[1]).map(([k,m])=>[({RS04:'RobStride 04 ×3',RS02:'RobStride 02',LIN:'발목 리니어 ×2',STS:'서보 ×3',alu:'알루미늄 부품',alu2:'알루미늄',steel:'강 (핀·축·로드)',metal:'강 (작은 핀·출력판)',pla:'PLA·PLA-CF',dark:'기타',rs:'기타',servo:'서보'}[k]||k),fmt(m,2)]);
+  cats.push(['피부 실리콘 '+SKIN_T+' mm × '+fmt(BOM.area/1e6,3)+' m²',fmt(BOM.mSkin,2)]);cats.push(['속 채움 폼 '+FOAM_RHO+' g/cc × '+fmt((BOM.vin-BOM.vparts)/1e6,2)+' L',fmt(BOM.mFoam,2)]);cats.push(['배선·시스·볼트 (가정)',fmt(MISC,2)]);
+  cats.push(['<b>합 (고관절 아래 + 엉덩이 속 벌림 구동기 포함)</b>','<b>'+fmt(BOM.tot,2)+'</b>']);
+  document.getElementById('massTbl').innerHTML=T_(['항목','kg'],cats)+`<div class="note">부품표 합: 등록 부품 ${PARTS.filter(p=>!p.ghost).length}개 (구동기는 판매처 질량, 나머지는 그림 부피×밀도). 목표 ~10 kg (INTERFACES.md) 대비 ${fmt(BOM.tot-10,1)} kg. 사람 다리 ≈ 16% × ${BW} = ${fmt(0.16*BW,1)} kg.</div>`;
+  // dims
+  const D=dims();
+  document.getElementById('dimTbl').innerHTML=T_(['치수','이 모델','사람 기준 (가정)','판정'],[
+    ['엉덩이 반쪽 폭 (중심선→바깥 피부)',fmt(D.hipHalf,0),'175–190 (전체 350–380, INTERFACES)',cls(D.hipHalf<=185,D.hipHalf<=185?'≤185':'초과')],
+    ['윗허벅지 둘레 (가랑이 아래 y 750)',fmt(D.thigh,0),'540–580',cls(D.thigh<=600,D.thigh<=600?'≤600':'초과')],['무릎 둘레',fmt(D.knee,0),'340–370',''],['장딴지 최대 둘레',fmt(D.calf,0),'340–370',''],
+    ['발목 최소 둘레',fmt(D.ank,0),'205–225',''],['발 길이',fmt(D.footL,0),'240 (INTERFACES)',''],['발 너비',fmt(D.footB,0),'90–95',''],['고관절 높이 (선 자세)',fmt(HIP_Y),'840','']]);
+  renderAccept();
+}
+function renderChecks(){const c=CHK;if(!c.rigid)return;const row=(ok,name,val,what)=>`<div><span class="${okc(ok)}">${ok===true?'통과':ok===false?'실패':'주의'}</span> ${name}: ${val}${what?'<br><span class="note">'+what+'</span>':''}</div>`;
+  const nm=o=>Object.entries(o).slice(0,4).map(([k,v])=>k+' '+v).join(', ');let h='';
+  h+=row(c.rigid.length===0,'C1 강체 겹침',c.rigid.length+(c.rigid.length?' ('+c.rigid.slice(0,3).map(r=>r.a+'↔'+r.b+' '+fmt(r.d,1)+'mm').join(', ')+')':''),`등록 부품 ${PARTS.length}개 전부 (몸통 부품 ${TORSO.length} 포함), 점 샘플 ≤3.5 mm 로 서로의 국소 좌표에서 정확히 판정. 같은 틀 안 고정 쌍 겹침 ${STATIC_OVL.length}. 자가시험 ${SELF.pass?'통과':'실패'}.`);
+  h+=row(c.mid.length===0,'C13 왼다리(서 있는 거울)와 부품 겹침',c.mid.length+(c.mid.length?' ('+c.mid.slice(0,3).join(', ')+')':''),'왼다리는 서기 자세의 거울 복사본(부품 196개 전부). 두 다리 모두 움직이는 조합은 안 봄.');
+  h+=row(c.caps.length===0,'C2 발가락끼리 (캡슐)',c.caps.length);
+  h+=row(c.outside===0,'C4 부품이 피부 2 mm 안쪽',c.outside+(c.outside?' ('+nm(c.outN)+')':''),'역스키닝: 부품 점을 각 관절 보간 단계로 되돌려 그 자리 피부 가중치로 같은 점이 나오는지 확인 후 쉰 자세 SDF 로 깊이 판정.');
+  h+=row(c.shOut===0,'C5 시스가 피부 1 mm 안',c.shOut);
+  h+=row(c.cHit===0,'C6 시스가 부품 관통 (구멍·관 속 제외)',c.cHit+(c.cHit?' ('+nm(c.cHitN)+')':'')+` · 시스끼리 최소 틈 ${fmt(c.shGap,1)} mm`);
+  h+=row(c.hipS.n+c.kneeS.n+c.ankS.n===0?(c.kneeS.mx+c.hipS.mx>3?null:true):false,'C7 피부끼리 파고듦 (>'+SOFT+' mm)',`엉덩 주름 ${fmt(c.hipS.mx,0)} · 무릎 ${fmt(c.kneeS.mx,0)} · 발목 ${fmt(c.ankS.mx,0)} mm`,'피부 메쉬는 한 장이라 찢어짐(열린 단면)은 생길 수 없음 — 대신 겹쳐 눌리는 깊이를 봄. 실리콘+폼 압축 허용 10 mm 는 가정.');
+  h+=row(c.fbFail===0&&c.kneeOk,'C9 4절 (발가락 해, 무릎 전달각 ≥30°)',`발가락 실패 ${c.fbFail}, 무릎 μ ${fmt(c.kneeMu,0)}°`);
+  h+=row(groundSolve?c.floorPen===0:null,'C10 피부가 바닥 아래',groundSolve?c.floorPen:'안 봄');
+  h+=row(c.strokeBad===0,'C11 발목 나사 물림 범위',c.stroke.map(v=>fmt(v)).join(' / ')+' mm');
+  h+=row(c.bendMin>=BOWDEN.Rmin?true:null,'C12 시스 최소 굽힘 반경 (≥'+BOWDEN.Rmin+' 가정)',fmt(c.bendMin)+' mm ('+c.bendAt+')');
+  h+=`<div class="note">이 점검이 덮지 않는 것: 볼트 자리·베어링 세부, 피부 자기교차(C7 세 곳 외), 케이블끼리(시스만 봄), 동하중·마찰·백래시, 시스 압축. 피부 바깥 판정의 피부 두께는 2 mm(부품)·1 mm(시스) 기준.</div>`;
+  document.getElementById('checks').innerHTML=h;
+  document.getElementById('chk').innerHTML='<b>점검</b> 강체 '+c.rigid.length+' · 왼다리 '+c.mid.length+' · 발가락 '+c.caps.length+' · 피부밖 '+(c.outside+c.shOut)+' · 시스관통 '+c.cHit+' · 피부눌림 '+fmt(Math.max(c.kneeS.mx,c.hipS.mx,c.ankS.mx),0)+' mm · 바닥 '+(groundSolve?c.floorPen:'-')+' · 시스 R '+fmt(c.bendMin,0)+' mm';}
+// ================= presets / audit =================
+const PRE={
+ stand:['서기',{},{f:0.5}],heel:['뒤꿈치 닿기',{hipFlex:25,knee:3,ankle:0,hallux:-15,toes:-12},{f:1.0}],mid:['중간 디딤',{hipFlex:2,knee:10,ankle:5},{f:1.0}],
+ toeoff:['발끝 떼기',{hipFlex:-12,knee:35,ankle:-18,hallux:-50,toes:-50},{f:0.6}],swing:['흔들기(스윙)',{hipFlex:25,knee:60,ankle:0,hallux:-25,toes:-25},{f:0}],
+ squat:['쪼그려 앉기',{hipFlex:95,knee:125,ankle:25},{f:0.5}],tiptoe:['까치발',{ankle:-40,hallux:-45,toes:-45},{f:0.5}],
+ curl:['발가락 오므리기',{hipFlex:45,knee:70,ankle:-15,hallux:40,toes:40},{f:0}],spread:['발가락 벌리고 들기',{hallux:-30,toes:-30,spread:15},{f:0.5}],
+ sit:['의자 앉기',{hipFlex:90,knee:90,ankle:0},{f:0.15,chair:true}],oneleg:['한 발 서기',{hipAbd:-3,inv:-3},{f:1.0}]};
+let curPre='stand';
+function applyPreRaw(k){Object.keys(S).forEach(q=>S[q]=0);Object.assign(S,PRE[k][1]);support=Object.assign({f:0.5},PRE[k][2]);showChair=!!PRE[k][2].chair;groundSolve=true;}
+function applyPre(k){curPre=k;applyPreRaw(k);syncSliders();update();markBtns();}
+const EXT=[{hipFlex:-20},{hipFlex:110},{hipAbd:-20},{hipAbd:30},{hipFlex:110,hipAbd:30},{hipFlex:-20,hipAbd:-20},{hipFlex:-20,hipAbd:30},{hipRot:35,hipFlex:30},{hipRot:-35,hipFlex:30},
+  {knee:125},{knee:125,hipFlex:95},{ankle:-40,inv:15},{ankle:-40,inv:-15},{ankle:25,inv:15},{ankle:25,inv:-15},{hallux:-55,toes:-55,spread:15},{hallux:40,toes:40,spread:15},{hallux:40,toes:-55},{hallux:-55,toes:40}];
+const RANGES={walk:{hipFlex:[-15,35],hipAbd:[-8,8],hipRot:[-8,8],knee:[0,65],ankle:[-20,15],inv:[-5,5],hallux:[-40,20],toes:[-40,20],spread:[0,5]},
+  daily:{hipFlex:[-15,100],hipAbd:[-15,25],hipRot:[-25,25],knee:[0,115],ankle:[-30,20],inv:[-10,10],hallux:[-40,35],toes:[-40,35],spread:[0,15]},
+  full:Object.fromEntries(SL.map(([k,,a,b])=>[k,[a,b]]))};
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function poseRigid(){setJoints();updateKnee();legRoot.position.y=HIP_Y;scene.updateMatrixWorld(true);updateLin();
+  if(_sr)_sr.forEach(r=>{const T=TG[r.k];placeRod(r.m,foot.worldToLocal(slider.localToWorld(V(0,0,clamp(T.t.mtp[2],-13,29)))),foot.worldToLocal(T.root.localToWorld(V(-3.5,r.k==='t1'?-9.5:-5.5,0))));});scene.updateMatrixWorld(true);}
+function midQuick(){const out=[];PARTS.forEach(p=>{if(p.ghost)return;if(p._c.z+p._R<MIDZ+0.5)return;for(const q of p._S){_v2.copy(q).applyMatrix4(p._W);if(_v2.z<MIDZ){out.push(p.name);break;}}});return out;}
+let AUD=null,SELF={pass:false};
+function runAudit(nRand){nRand=nRand||{walk:1000,daily:300,full:300};const t0=performance.now();
+  const save=Object.assign({},S),saveSup=support,saveCh=showChair,saveG=groundSolve;const rows=[];const res={poses:[],rand:{}};
+  const poses=[];Object.keys(PRE).forEach(k=>poses.push(['프리셋 '+PRE[k][0],()=>applyPreRaw(k),k]));
+  EXT.forEach(e=>poses.push(['범위 '+Object.entries(e).map(([k,v])=>k+'='+v).join(','),()=>{Object.keys(S).forEach(q=>S[q]=0);Object.assign(S,e);support={f:0};showChair=false;groundSolve=false;},null]));
+  poses.forEach(([n,fn,k])=>{fn();clearTimeout(_chkT);pose();const c=runChecks();const bad=badCount(c,true)+(c.hipS.n+c.kneeS.n+c.ankS.n>0?1:0);
+    res.poses.push({n,k,bad,rigid:c.rigid.map(r=>r.a+'↔'+r.b+' '+fmt(r.d,1)),mid:c.mid,out:c.outN,outside:c.outside,shOut:c.shOut,cHit:c.cHitN,skin:[c.hipS.mx,c.kneeS.mx,c.ankS.mx].map(v=>+v.toFixed(1)),bend:+c.bendMin.toFixed(1),caps:c.caps.length,floor:c.floorPen,stroke:c.strokeBad});
+    rows.push(`<tr><td>${n}</td><td>${c.rigid.length}</td><td>${c.mid.length}</td><td>${c.outside+c.shOut}</td><td>${c.cHit}</td><td>${fmt(c.hipS.mx,0)}/${fmt(c.kneeS.mx,0)}/${fmt(c.ankS.mx,0)}</td><td>${fmt(c.bendMin,0)}</td><td class="${bad?'bad':'ok'}">${bad}</td></tr>`+(bad?`<tr><td colspan="8" class="note">${[].concat(c.rigid.map(r=>r.a+'↔'+r.b),c.mid,Object.keys(c.outN),Object.keys(c.cHitN)).slice(0,6).join(' · ')}</td></tr>`:''));});
+  res.msFull=performance.now()-t0;
+  // joint range scan: last angle (2° steps, others at 0) with no rigid overlap / no left-leg overlap, and with skin compression ≤ SOFT
+  const DIRS=[['hipFlex',1,120],['hipFlex',-1,-30],['hipAbd',1,40],['hipAbd',-1,-30],['hipRot',1,45],['hipRot',-1,-45],['knee',1,135],['ankle',1,35],['ankle',-1,-50],['inv',1,25],['inv',-1,-25]];
+  res.range={};groundSolve=false;support={f:0};
+  DIRS.forEach(([k,sg,lim])=>{let okR=0,okS=0,whyR='',whyS='';let doneR=false,doneS=false;
+    for(let a=0;Math.abs(a)<=Math.abs(lim);a+=2*sg){Object.keys(S).forEach(q=>S[q]=0);S[k]=a;pose();const c=runChecks({noSkin:true});
+      const r=c.rigid.length+c.mid.length;if(!doneR){if(r){doneR=true;whyR=[].concat(c.rigid.map(x=>x.a+'↔'+x.b),c.mid.map(x=>'왼다리:'+x))[0];}else okR=a;}
+      const sk=Math.max(c.hipS.mx,c.kneeS.mx,c.ankS.mx);if(!doneS){if(sk>SOFT){doneS=true;whyS='피부 눌림 '+sk.toFixed(0)+' mm';}else okS=a;}
+      if(doneR&&doneS)break;}
+    res.range[k+(sg>0?'+':'-')]={rigid:okR,skin:okS,whyR,whyS};});
+  Object.entries(nRand).forEach(([rk,N])=>{const r=rng(rk==='walk'?11:rk==='daily'?22:33);let fail=0;const pairs={};const ex=[];groundSolve=false;support={f:0};
+    for(let i=0;i<N;i++){Object.keys(S).forEach(q=>{const [a,b]=RANGES[rk][q];S[q]=a+(b-a)*r();});poseRigid();const rc=rigidCheck();const md=leftCheck();
+      if(rc.length||md.length){fail++;rc.forEach(x=>{const k2=x.a+'↔'+x.b;pairs[k2]=(pairs[k2]||0)+1;});md.forEach(x=>{pairs['왼다리:'+x]=(pairs['왼다리:'+x]||0)+1;});if(ex.length<5)ex.push(Object.entries(S).map(([k,v])=>k+'='+v.toFixed(0)).join(','));}}
+    res.rand[rk]={N,fail,rate:fail/N,pairs:Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,6),ex};});
+  Object.assign(S,save);support=saveSup;showChair=saveCh;groundSolve=saveG;syncSliders();update();
+  res.ms=performance.now()-t0;AUD=res;
+  const rr=Object.entries(res.rand).map(([k,v])=>`<tr><td>무작위 ${k==='walk'?'걷기':k==='daily'?'일상':'전 범위'} ${v.N}</td><td colspan="6">${v.fail} 실패 (${fmt(100*v.rate,1)}%) ${v.pairs.map(([a,b])=>a+' '+b).join(' · ')}</td><td class="${v.fail?'bad':'ok'}">${v.fail}</td></tr>`).join('');
+  const tot=res.poses.reduce((a,b)=>a+b.bad,0);
+  document.getElementById('auditOut').innerHTML=`<div class="${tot?'bad':'ok'}">전체 자세 점검: 프리셋 ${Object.keys(PRE).length} + 범위 끝 ${EXT.length} (전체 점검) + 무작위 ${Object.values(nRand).reduce((a,b)=>a+b,0)} (강체·중심선만), ${fmt(res.ms/1000,0)} s</div><table><tr><th>자세</th><th>강체</th><th>왼다리</th><th>피부밖</th><th>시스</th><th>피부 눌림 엉덩/무릎/발목</th><th>R</th><th>합</th></tr>${rows.join('')}${rr}</table>`;
+  renderAccept();return res;}
+function regStats(){const n=mechMeshes.length,r=mechMeshes.filter(m=>m.userData.part).length;return {n,r};}
+let ACC=[];
+function renderAccept(){if(!BOM||!BOWD)return;const rs=regStats(),D=dims(),TR_=torqueRows();const A=AUD;const rows=[];
+  const P=(n,crit,val,ok)=>rows.push([n,crit,val,ok]);
+  const rw=A?A.rand.walk:null,rf=A?A.rand.full:null,rd=A?A.rand.daily:null;
+  P('1 충돌','등록 100%, 자가시험, 걷기 무작위 1000 겹침 0, 전 범위 실패율 공개',`등록 ${rs.r}/${rs.n} · 자가시험 ${SELF.pass?'통과':'실패'} · 고정쌍 겹침 ${STATIC_OVL.length}`+(A?` · 걷기 ${rw.fail}/${rw.N} · 일상 ${rd.fail}/${rd.N} (${fmt(100*rd.rate,1)}%) · 전 범위 ${rf.fail}/${rf.N} (${fmt(100*rf.rate,1)}%)`:' · 무작위: 점검 실행 필요'),
+    A?(rs.r===rs.n&&SELF.pass&&rw.fail===0&&STATIC_OVL.length===0):null);
+  const ext=A?A.poses.filter(p=>p.n.startsWith('범위')):[];const extBad=ext.filter(p=>p.bad);
+  const RG=A&&A.range;const need={'hipFlex+':110,'hipFlex-':-20,'hipAbd+':30,'hipAbd-':-20,'knee+':125,'ankle+':25,'ankle-':-40,'inv+':15,'inv-':-15};
+  const rgTxt=RG?Object.entries(need).map(([k,v])=>{const r=RG[k];const ok=Math.abs(r.rigid)>=Math.abs(v)&&Math.abs(r.skin)>=Math.abs(v);return k+' '+r.rigid+'/'+r.skin+'° (요구 '+v+')'+(ok?'':' ✗')}).join(' · '):'점검 실행 필요';
+  const rgOK=RG?Object.entries(need).every(([k,v])=>Math.abs(RG[k].rigid)>=Math.abs(v)&&Math.abs(RG[k].skin)>=Math.abs(v)):null;
+  P('2 관절 범위','굽힘 −20…110, 벌림 −20…30, 무릎 125, 발목 −40…25 × 번짐 ±15 에서 겹침 0 + 피부 눌림 ≤'+SOFT,'한계 (강체/피부): '+rgTxt+(A?' · 조합 자세 실패: '+(extBad.map(p=>p.n.replace('범위 ','')).join(', ')||'0'):''),A?(rgOK&&extBad.length===0):null);
+  P('3 엉덩이·허벅지','반쪽 폭 ≤185, 윗허벅지 ≤600',`${fmt(D.hipHalf,0)} / ${fmt(D.thigh,0)} mm`,D.hipHalf<=185&&D.thigh<=600);
+  const tBad=TR_.rows.filter(r=>!(r.cont<=r.Tc&&r.peak<=0.8*r.Tp&&r.wneed*1.5<=r.wavail)).map(r=>r.n);
+  const AC=ankleCases();const aBad=AC.filter(c=>{const F=ankleForces(c.ap,c.iv,c.tp,c.ti);const mx=Math.max(Math.abs(F[0]),Math.abs(F[1]));return c.kind==='peak'?mx>0.8*LIN_SPEC.Fp:mx>LIN_SPEC.Fc;}).map(c=>c.n);
+  const vOK=REQ.ankle.w*Math.abs(ANK.a0[0].p)*1.5<=LIN_SPEC.v;
+  P('4 구동기','실제품+출처, 연속·0.8 피크·속도 1.5배, 한 발 서기 ≤ 연속',(tBad.concat(aBad).length?'미달: '+tBad.concat(aBad).join(', '):'전부 만족 (판매처 정격 기준)')+(vOK?'':' · 발목 속도 부족')+' · 몸 속 ×0.7 이면: '+TR_.rows.filter(r=>r.cont>r.Tc*THERM).map(r=>r.n).join(', '),tBad.concat(aBad).length===0&&vOK?null:false);
+  P('5 발목 팔','번짐 ≥25, 굽힘 ≥40 (전 범위 최소), 굽힘 중립 ≥50',`번짐 최소 ${fmt(ANK.imin)} · 굽힘 최소 ${fmt(ANK.pmin)} · 중립 ${fmt(Math.abs(ANK.a0[0].p))} mm`,ANK.imin>=25&&ANK.pmin>=40&&Math.abs(ANK.a0[0].p)>=50);
+  const gapMin=Math.min(...SHE.map(o=>BOWD[o.k].gap));const sr=stressRows();const srTal=sr.filter(r=>/포크|거골|굽힘 핀|번짐 핀/.test(r[0]));
+  P('6 거골 링','시스↔핀 ≥1 mm, 포크·링 응력 허용 이하',`최소 ${fmt(gapMin,1)} mm · 응력 ${srTal.map(r=>fmt(r[2],0)).join('/')} MPa`,gapMin>=1&&srTal.every(r=>r[2]<=r[4]));
+  const dLmax=Math.max(...SHE.map(o=>BOWD[o.k].Lmax-BOWD[o.k].Lmin)),Rmin=Math.min(...SHE.map(o=>BOWD[o.k].R));
+  P('7 케이블','그린 경로 변화 ≤0.5 또는 여유 루프 표기, R ≥ 출처 기준, 유격 표',`경로 변화 최대 ${fmt(dLmax,1)} mm → 여유 루프 위치·길이 표기 · 최소 R ${fmt(Rmin,0)} (기준 ${BOWDEN.Rmin} 은 가정, 출처 없음)`,Rmin>=BOWDEN.Rmin?null:false);
+  const toeSkin=A?A.poses.filter(p=>/서기|오므리기|까치발|hallux=-55|발끝/.test(p.n)).map(p=>Object.keys(p.out||{}).filter(k=>/엄지|둘째|셋째|넷째|새끼/.test(k))).flat():null;
+  const tauH=SERVO.stall*SERVO.cont/(SERVO.rs/1000)*0.6*TOES[0].pr/1000;
+  P('8 발가락','끝 힘 연동 포함, 능동 폄 −30°, 링크·핀·풀리 위 피부 ≥2 (0·40·−55°)',`끝 힘 = 가상일 · −30° 스프링 ${fmt(fasciaT(30),2)} ≤ 서보 ${fmt(tauH,2)} N·m`+(toeSkin?` · 피부 덮음 미달 ${[...new Set(toeSkin)].slice(0,4).join(', ')||'0'}`:' · 점검 실행 필요'),toeSkin?(fasciaT(30)<=tauH&&toeSkin.length===0):null);
+  const gd=SKIN.g.userData;
+  P('9 외형','피부 메쉬 1개, 발목·발가락 뿌리 단차 없음, 의자·쪼그림 열린 단면 0, 스크린샷 8장',`메쉬 1개 (열린 모서리 ${gd.openEdges}, 비다양체 ${gd.nonManifold}) · 발목/발가락 뿌리 = 한 SDF 의 매끈한 합집합 (이음 없음) · 열린 단면: 닫힌 메쉬라 0 · 스크린샷: shots/leg_v2 (노트 참조)`,gd.openEdges===0?null:false);
+  const sBad=sr.filter(r=>r[2]>r[4]).map(r=>r[0]);
+  P('10 질량·응력','부품표 합, 그림=표 단면 전부 허용 이하, 토크에 몸통',`질량 ${fmt(BOM.tot,1)} kg (목표 10) · 응력 NG ${sBad.length?sBad.join(', '):'0'} · 몸통 ${fmt(TR_.up,0)} kg 은 바닥 반력·한 발 서기로 반영`,sBad.length===0&&BOM.tot<=10.5?true:(sBad.length?false:null));
+  ACC=rows;
+  document.getElementById('accTbl').innerHTML=T_(['기준','내용','v2 값','판정'],rows.map(([a,b,c,d])=>[a,'<span class="note">'+b+'</span>',c,cls(d,d===true?'통과':d===false?'미달':'조건부')]))+'<div class="note">조건부 = 숫자는 만족하나 기준값이 가정이거나(케이블 R), 몸 속 열 조건에서 일부 여유가 줄어드는 것.</div>';}
+document.getElementById('parts').innerHTML=`
+<b style='color:var(--bad)'>열린 문제 (메인 결정 11-17)</b>: 아래 제안 공간(엉덩이 속 벌림 RS04 + 플랜지)은 몸통 v2 검사에서 엉덩이 피부 밖 24~59 mm 로 <b>거절됨</b>. 고관절 구동기 재배치가 다음 작업 (55 kg 기준 작은 구동기). 이 페이지의 고관절 배치는 그 전 상태.<br><b>몸통 접속 (INTERFACES.md, torso3d.html v1)</b>: 고관절 중심 (±85, 0, 0) · 높이 840 일치. 다리 좌표 = 몸통 좌표 (x−85 → Z, y, z → X).<br>
+· <b>플랜지 위치 변경 요청</b>: 몸통 v1 의 Ø80 플랜지 (y 35, 고관절 바로 위) 는 고관절 굽힘 구동기(Ø120, 고관절 중심축)와 겹침 (붉은 철망). 다리 v2 는 Ø80 플랜지를 <b>고관절 뒤 80, 위 66 mm</b> (몸통 좌표 x ±85, y 66, z −80) 에 둠 → 이 위치에 몸통 쪽 받침이 필요.<br>
+· <b>회전(yaw) 구동기 위치 변경</b>: INTERFACES 는 골반 안을 요구하지만, 회전이 맨 위면 아래 두 구동기(벌림·굽힘)가 같이 돌아 쓸고 가는 반경이 ≥123 mm → 엉덩이 반쪽 폭 ≥205 mm (기준 185 초과). 그래서 회전 RS02 를 허벅지 위(넙다리 축, 고관절 아래 114~160 mm)로 옮김. 골반 안에 다리가 쓰는 공간 = 벌림 RS04 (고관절 뒤 52~108, 위아래 ±60, 좌우 ±60) + 받침·플랜지 + 굽힘 구동기가 벌림 ±30° 로 도는 공간 (고관절 중심 반경 60, 바깥 z 18~74). 몸통 비틀기 구동기·크로스롤러와는 C1 에서 겹침 검사함.<br>
+· 몸통 Al 판 (y 40~48) 은 다리와 안 겹침. 배선은 플랜지 Ø20 구멍.<br>
+<b>치수 (INTERFACES 대비)</b>: 허벅지 ${LT} (INTERFACES 405), 정강이 ${LS}, 발목 높이 ${ANK_H}. 405+390 이면 발목 중심이 바닥 위 45 mm 라 사람(≈65)보다 낮음 → 허벅지 390 / 정강이 385 로 함 (노트에 이유).<br>
+<b>가정</b>: 사람 치수·보행 토크·마찰·간극·스프링·열 계수·폼 밀도는 기억값/가정. 판매처 사양은 공식 데이터시트로 다시 확인 필요. 외부 3D 에셋 없음.`;
+// ================= UI =================
+const slDiv=document.getElementById('sliders');const slEls={};
+SL.forEach(([k,n,a,b])=>{const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<label>${n}</label><input type="range" min="${a}" max="${b}" step="1" value="${S[k]}"><output>${S[k]}</output>`;
+  const inp=r.querySelector('input'),out=r.querySelector('output');
+  inp.addEventListener('input',()=>{S[k]=+inp.value;out.textContent=inp.value;curPre='';markBtns();update();});slEls[k]={inp,out};slDiv.appendChild(r);});
+function syncSliders(){SL.forEach(([k])=>{slEls[k].inp.value=S[k];slEls[k].out.textContent=Math.round(S[k]);});}
+const pp=document.getElementById('pre');
+Object.entries(PRE).forEach(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>applyPre(k);pp.appendChild(b);});
+document.getElementById('btnAudit').onclick=()=>{document.getElementById('auditOut').textContent='점검 중… (수십 초)';setTimeout(()=>runAudit(),30);};
+const MODES={skin:'사실(피부)',xray:'X-ray',section:'단면'};
+const mb=document.getElementById('modeBtns');
+Object.entries(MODES).forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{setMode(k);markBtns();};mb.appendChild(b);});
+const VIEWS={front:'앞',side:'바깥 옆',inner:'안쪽 옆',back:'뒤',hip:'엉덩이',knee:'무릎',ankle:'발목',foot:'발 근접',sole:'발바닥',all:'전체 비스듬'};
+const vb=document.getElementById('viewBtns');
+Object.entries(VIEWS).forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{setView(k);markBtns();};vb.appendChild(b);});
+let curView='all';
+function markBtns(){pp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curPre));
+  mb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===mode));vb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curView));}
+const secZ=document.getElementById('secZ'),secOut=document.getElementById('secOut');
+secZ.addEventListener('input',()=>{SEC.constant=+secZ.value;secOut.textContent=secZ.value;});
+let showOther=true,showTorso=true;
+function setMode(m){mode=m;const x=m==='xray',s=m==='section';
+  M.skin.transparent=x;M.skin.opacity=x?0.13:1;M.skin.depthWrite=!x;M.skin.clippingPlanes=s?[SEC]:[];M.skin.needsUpdate=true;
+  M.nail.transparent=x;M.nail.opacity=x?0.2:1;M.nail.clippingPlanes=s?[SEC]:[];M.nail.needsUpdate=true;M.skinBack.clippingPlanes=s?[SEC]:[];M.skinBack.needsUpdate=true;
+  if(SKIN){SKIN.m.castShadow=!x;SKIN.back.visible=s;SKIN.mir.visible=showOther&&!s;}mirrorNails.forEach(o=>o.m.visible=showOther&&!s);
+  boneMeshes.forEach(b=>b.visible=x||s);M.bone.clippingPlanes=s?[SEC]:[];M.bone.needsUpdate=true;
+  ghostMeshes.forEach(g=>g.visible=showTorso&&(x||s));
+  document.getElementById('secRow').style.display=s?'grid':'none';
+  document.getElementById('modeTxt').textContent='모드: '+MODES[m]+(m==='skin'?' — 속을 보려면 X-ray / 단면':m==='section'?' — 피부·뼈를 z 평면에서 자름 (바깥쪽 절반 제거)':'');}
+document.getElementById('ckLabels').addEventListener('change',e=>{showLabels=e.target.checked;});
+document.getElementById('ckOther').addEventListener('change',e=>{showOther=e.target.checked;setMode(mode);});
+document.getElementById('ckTorso').addEventListener('change',e=>{showTorso=e.target.checked;setMode(mode);});
+document.getElementById('ckTheme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.checked?'dark':'light';applyTheme();});
+// ================= views =================
+function panelW(){return (!document.body.classList.contains('nopanel')&&innerWidth>720)?388:0;}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);const pw=panelW();
+  const ph=(!document.body.classList.contains('nopanel')&&w<=720)?Math.round(0.46*h):0;
+  if(pw){camera.aspect=(w+pw)/h;camera.setViewOffset(w+pw,h,pw,0,w,h);}else if(ph){camera.aspect=w/(h+ph);camera.setViewOffset(w,h+ph,0,ph,w,h);}
+  else{camera.clearViewOffset();camera.aspect=w/h;}camera.updateProjectionMatrix();}
+addEventListener('resize',resize);
+function setView(v){curView=v;scene.updateMatrixWorld(true);resize();let tgt,dir,up=V(0,1,0),ext;
+  const kn=shank.getWorldPosition(V()),an=foot.getWorldPosition(V()),hp=legRoot.getWorldPosition(V());
+  SKIN.g.computeBoundingBox();const bb=SKIN.g.boundingBox.clone();if(showOther)bb.expandByPoint(V(bb.min.x,bb.min.y,2*MIDZ-bb.max.z));const ctr=bb.getCenter(V()),sz=bb.getSize(V());
+  if(v==='front'){tgt=ctr;dir=V(1,0.06,0);ext=Math.max(sz.y,sz.z)*1.06;}
+  else if(v==='side'){tgt=ctr;dir=V(0.02,0.06,1);ext=Math.max(sz.y,sz.x)*1.06;}
+  else if(v==='inner'){tgt=ctr;dir=V(0.02,0.06,-1);ext=Math.max(sz.y,sz.x)*1.06;}
+  else if(v==='back'){tgt=ctr;dir=V(-1,0.08,0);ext=Math.max(sz.y,sz.z)*1.06;}
+  else if(v==='hip'){tgt=hp.clone().add(V(-20,-40,0));dir=V(-0.5,0.25,0.85);ext=420;}
+  else if(v==='knee'){tgt=kn.clone().add(V(10,0,0));dir=V(0.8,0.25,0.55);ext=300;}
+  else if(v==='ankle'){tgt=an.clone().add(V(10,10,0));dir=V(-0.45,0.3,1);ext=260;}
+  else if(v==='foot'){tgt=foot.localToWorld(V(65,-45,0));dir=V(0.75,0.65,0.5);ext=300;}
+  else if(v==='sole'){tgt=foot.localToWorld(V(45,-60,0));dir=V(0.15,-1,0.2);up=V(1,0,0);ext=300;}
+  else {tgt=ctr;dir=V(0.85,0.3,0.75);ext=Math.max(sz.y,sz.x)*1.02;}
+  const phv=(!document.body.classList.contains('nopanel')&&innerWidth<=720)?0.46*innerHeight:0;
+  const t=Math.tan(camera.fov*D2R/2)*((innerHeight-phv)/innerHeight),visA=Math.max(0.4,(innerWidth-panelW())/(innerHeight-phv));
+  const dist=Math.max(ext/2/t,ext/2/(t*visA))*1.05;
+  camera.position.copy(tgt).addScaledVector(dir.normalize(),dist);camera.up.copy(up.normalize());controls.target.copy(tgt);camera.lookAt(tgt);controls.update();
+  key.target.position.copy(tgt);key.position.copy(tgt).add(V(900,1400,700));}
+// ================= labels =================
+let showLabels=false;let lblDivs=[];
+function buildLabels(){lblDivs=labels.filter(l=>l.txt).map(l=>{const d=document.createElement('div');d.className='lbl';d.textContent=l.txt;d.style.display='none';document.body.appendChild(d);return {l,d};});}
+function updateLabels(){lblDivs.forEach(({l,d})=>{if(!showLabels){d.style.display='none';return;}
+  const p=l.obj.localToWorld(l.p.clone()).project(camera);if(p.z>1){d.style.display='none';return;}
+  d.style.display='block';d.style.left=((p.x+1)/2*innerWidth)+'px';d.style.top=((1-p.y)/2*innerHeight)+'px';});}
+// ================= hash =================
+function parseHash(){
+  const h={};location.hash.replace(/^#/,'').split('&').forEach(kv=>{if(!kv)return;const [k,v]=kv.split('=');h[decodeURIComponent(k)]=decodeURIComponent(v||'');});
+  if(h.panel==='0')document.body.classList.add('nopanel');if(h.theme)document.documentElement.dataset.theme=h.theme;
+  if(h.other==='0'){showOther=false;document.getElementById('ckOther').checked=false;}if(h.torso==='0'){showTorso=false;document.getElementById('ckTorso').checked=false;}
+  applyPreRaw(PRE[h.preset]?h.preset:'stand');curPre=PRE[h.preset]?h.preset:'stand';
+  SL.forEach(([k,,a,b])=>{if(h[k]!==undefined){S[k]=clamp(+h[k],a,b);curPre='';}});
+  if(h.ground==='0'){groundSolve=false;support={f:0};}
+  if(h.labels==='1'){showLabels=true;document.getElementById('ckLabels').checked=true;}
+  if(h.sec!==undefined){SEC.constant=+h.sec;secZ.value=h.sec;secOut.textContent=h.sec;}
+  syncSliders();setMode(MODES[h.mode]?h.mode:'skin');applyTheme();pose();setView(VIEWS[h.view]?h.view:'all');markBtns();
+  runChecks({noSkin:h.fast==='1'});renderChecks();updateTables();
+  if(h.audit==='1'){const n=h.n?+h.n:1;runAudit({walk:1000*n,daily:300*n,full:300*n});}
+  if(h.debug){const c=CHK;const D=dims();const out={ERR,geo:SKIN.g.userData,nV:SKIN.n,reg:regStats(),parts:PARTS.length,static:STATIC_OVL,self:SELF,
+    outP:c.outP,shOutP:c.shOutP,chk:{rigid:c.rigid.map(r=>r.a+'|'+r.b+' '+r.n+' '+r.d.toFixed(1)),mid:c.mid,caps:c.caps,outside:c.outside,outN:c.outN,shOut:c.shOut,cHit:c.cHitN,shGap:+c.shGap.toFixed(1),shGapAt:c.shGapAt,skin:[c.hipS,c.kneeS,c.ankS],bend:+c.bendMin.toFixed(1),bendAt:c.bendAt,floor:c.floorPen,minY:+c.minY.toFixed(1),stroke:c.stroke.map(v=>+v.toFixed(1)),strokeBad:c.strokeBad,kneeMu:+c.kneeMu.toFixed(1)},
+    dims:Object.fromEntries(Object.entries(D).map(([k,v])=>[k,+v.toFixed(1)])),bom:{tot:+BOM.tot.toFixed(2),parts:+BOM.parts.toFixed(2),skin:+BOM.mSkin.toFixed(2),foam:+BOM.mFoam.toFixed(2),cats:BOM.cats},
+    ank:{pmin:+ANK.pmin.toFixed(1),imin:+ANK.imin.toFixed(1),at:ANK.at,ati:ANK.ati,a0:ANK.a0,L:LIN.map(l=>[+l.Lmin.toFixed(1),+l.Lmax.toFixed(1),+l.Lr.toFixed(1)])},
+    bowd:BOWD,acc:ACC.map(r=>[r[0],r[2],r[3]]),aud:AUD?{poses:AUD.poses.filter(p=>p.bad),rand:AUD.rand,ms:AUD.ms,msFull:AUD.msFull,range:AUD.range}:null,
+    torque:torqueRows().rows.map(r=>[r.n,+r.cont.toFixed(1),r.Tc,+r.peak.toFixed(1),+(0.8*r.Tp).toFixed(0),+(r.wneed*1.5).toFixed(1),+r.wavail.toFixed(1)]),
+    ankC:ankleCases().map(cc=>[cc.n,ankleForces(cc.ap,cc.iv,cc.tp,cc.ti).map(v=>+v.toFixed(0))]),stressNG:stressRows().filter(r=>r[2]>r[4]).map(r=>[r[0],+r[2].toFixed(0)]),
+    stress:stressRows().map(r=>[r[0],+r[2].toFixed(0),r[4]]),knee:KNEE_TAB.filter(r=>r.t%10===0).map(r=>[r.t,+r.G.toFixed(2),+r.mu.toFixed(0)])};
+    const pre=document.createElement('pre');pre.id='RES';pre.style.display='none';pre.textContent=JSON.stringify(out);document.body.appendChild(pre);}
+}
+window.addEventListener('hashchange',parseHash);
+// ================= start =================
+captureRest();
+buildSkin();
+updateCables();scene.updateMatrixWorld(true);
+buildLeft();prepCollision();
+SELF=selfTest();
+buildLabels();resize();applyTheme();
+parseHash();
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);updateLabels();})();
+</script>
+<script src="rv.js"></script>
+</body>
+</html>

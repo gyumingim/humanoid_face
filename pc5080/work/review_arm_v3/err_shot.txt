@@ -1,0 +1,3 @@
+[24368:5688:1117/085053.761:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[24368:5688:1117/085053.761:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+115536 bytes written to file C:/Users/a3162/Desktop/humanoid_face/shots/hand_v3_review/arm_down.png

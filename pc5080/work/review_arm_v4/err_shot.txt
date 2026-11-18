@@ -1,0 +1,4 @@
+[42036:27940:1117/114305.103:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[42036:27940:1117/114305.103:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+Created TensorFlow Lite XNNPACK delegate for CPU.
+233718 bytes written to file C:/Users/a3162/Desktop/humanoid_face/shots/hand_v4_review/shoulder_xray.png

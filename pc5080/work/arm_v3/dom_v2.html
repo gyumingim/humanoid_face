@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 팔 초안</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:rgba(255,255,255,.95); --text:#1c2128; --muted:#5b6470; --line:#d5d9df;
+  --accent:#d0642c; --ok:#1d8a4e; --bad:#c0392b; --warn:#b7791f; --scene:#aab3bd; --floor:#959ea8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181c; --panel:rgba(28,32,38,.95); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+    --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181c; --panel:rgba(28,32,38,.95); --text:#e6e9ed; --muted:#9aa3ad; --line:#353c45;
+  --accent:#f08a4b; --ok:#46c17d; --bad:#ff6b5b; --warn:#e0b050; --scene:#1b1f24; --floor:#262b31;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{position:fixed;top:8px;right:8px;bottom:8px;width:360px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:5}
+#panel h1{font-size:15px;margin:0 0 4px}
+.note{color:var(--muted);font-size:12px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:86px 1fr 44px;gap:6px;align-items:center;margin:3px 0}
+.row input[type=range]{width:100%}
+.row output{text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+button{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums;table-layout:auto}
+th,td{border-bottom:1px solid var(--line);padding:2px 3px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+#info{position:fixed;left:8px;top:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;max-width:340px}
+#info b{color:var(--accent)}
+#chk{position:fixed;left:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:4;font-size:12px;max-width:380px}
+.lbl{position:fixed;z-index:3;font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-120%)}
+label.ck{display:flex;gap:6px;align-items:center;margin:2px 0}
+ul{margin:4px 0;padding-left:18px}
+@media (max-width:720px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:46vh;border-radius:10px 10px 0 0}
+  #info{max-width:calc(100% - 16px);font-size:12px}
+  #chk{display:none}
+}
+body.nopanel #panel{display:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+</head>
+<body class="nopanel">
+<canvas id="c" width="1378" height="746"></canvas>
+<div id="info"><b>초안 v2</b> — 치수·부품은 추정. 왼팔 (손+아래팔+팔꿈치+위팔+어깨). 단위 mm.<br><span class="note" id="modeTxt">모드: 사실(피부) — 속을 보려면 X-ray</span></div>
+<div id="chk"><b>점검</b> 강체 0 · 링 0 · 캡슐 0 · 핀돌출 0 · 피부밖 0 · 시스관통 0 · 팔꿈치피부 0 · 몸통 0 · 4절 5e-14 mm</div>
+<div id="panel">
+  <h1>로봇 팔 초안 v2</h1>
+  <div class="note">손가락: MCP 1개 입력 + 4절 링크 2개로 PIP·DIP 연동. 서보는 아래팔 안. 케이블은 끊김 없는 보우덴 시스(코일+PTFE 라이너)로 손목·엄지 뿌리를 지남.</div>
+  <details open=""><summary>보기</summary>
+    <div class="btns" id="modeBtns"><button data-k="skin" class="on">사실(피부)</button><button data-k="xray">X-ray</button><button data-k="exploded">분해도</button></div>
+    <div class="btns" id="viewBtns"><button data-k="front" class="on">앞</button><button data-k="side">옆</button><button data-k="top">위</button><button data-k="hand">손 근접</button><button data-k="grip">엄지쪽</button><button data-k="palm">손바닥</button><button data-k="elbow">팔꿈치</button><button data-k="arm">팔 전체</button><button data-k="shoulder">어깨</button></div>
+    <label class="ck"><input type="checkbox" id="ckLabels"> 라벨</label>
+    <label class="ck"><input type="checkbox" id="ckTheme"> 어두운 테마 강제</label>
+  </details>
+  <details open=""><summary>프리셋</summary>
+    <div class="note">손</div><div class="btns" id="handPre"><button data-k="open" class="on">펴기</button><button data-k="fist">주먹</button><button data-k="pinch">집기(엄지-검지)</button><button data-k="point">가리키기</button><button data-k="v">브이</button><button data-k="cup">컵 잡기</button><button data-k="t_middle">엄지-중지</button><button data-k="t_ring">엄지-약지</button><button data-k="t_little">엄지-소지</button></div>
+    <div class="note">팔</div><div class="btns" id="armPre"><button data-k="down">팔 내리기</button><button data-k="reach">앞으로 뻗기</button><button data-k="cuplift">물컵 들기</button><button data-k="wave">손 흔들기</button></div>
+    <div class="btns"><button id="btnAudit">전체 자세 점검 실행</button></div>
+  </details>
+  <details open=""><summary>구동기 슬라이더 (°)</summary><div id="sliders"><div class="row"><label>검지</label><input type="range" min="0" max="95" step="1" value="0"><output>0</output></div><div class="row"><label>중지</label><input type="range" min="0" max="95" step="1" value="0"><output>0</output></div><div class="row"><label>약지</label><input type="range" min="0" max="95" step="1" value="0"><output>0</output></div><div class="row"><label>소지</label><input type="range" min="0" max="95" step="1" value="0"><output>0</output></div><div class="row"><label>엄지 굽힘</label><input type="range" min="0" max="60" step="1" value="0"><output>0</output></div><div class="row"><label>엄지 맞섬</label><input type="range" min="0" max="90" step="1" value="0"><output>0</output></div><div class="row"><label>손목 굽힘</label><input type="range" min="-55" max="70" step="1" value="0"><output>0</output></div><div class="row"><label>손목 옆굽힘</label><input type="range" min="-20" max="30" step="1" value="0"><output>0</output></div><div class="row"><label>아래팔 회전</label><input type="range" min="-80" max="80" step="1" value="0"><output>0</output></div><div class="row"><label>팔꿈치</label><input type="range" min="0" max="100" step="1" value="85"><output>85</output></div><div class="row"><label>어깨 굽힘</label><input type="range" min="-30" max="160" step="1" value="15"><output>15</output></div><div class="row"><label>어깨 벌림</label><input type="range" min="0" max="150" step="1" value="0"><output>0</output></div><div class="row"><label>어깨 회전</label><input type="range" min="-70" max="60" step="1" value="0"><output>0</output></div></div>
+    <label class="ck"><input type="checkbox" id="ckSpring" checked=""> 어깨 중력보상 스프링 (몸통 안)</label>
+    <label class="ck"><input type="checkbox" id="ckLoad" checked=""> 손에 1 kg 물체</label>
+  </details>
+  <details open=""><summary>점검 (검사 범위 포함)</summary><div id="checks"><div><span class="ok">통과</span> C1 강체 겹침 (전 프레임, 현재 자세): 0</div><div><span class="ok">통과</span> C1b 짐벌 링 ↔ 손목뼈·손바닥 판·손목판: 0</div><div><span class="ok">통과</span> C2 손가락·엄지 캡슐끼리 + 손바닥 관통 (코어 0.8×피부): 0</div><div><span class="ok">통과</span> C3 핀·링크 피부 밖 돌출: 0 (최대 0.93×반경)</div><div><span class="ok">통과</span> C4 강체가 피부 밖 (아래팔·위팔): 0</div><div><span class="ok">통과</span> C5 시스가 아래팔 피부 밖: 0</div><div><span class="ok">통과</span> C6 시스가 고체 관통 (구멍 모델 제외): 0</div><div><span class="ok">통과</span> C7 아래팔 피부(팔꿈치축에서 43 mm 이후)가 위팔 피부 6 mm 넘게 파고듦: 0/384</div><div><span class="ok">통과</span> C8 팔이 몸통 속: 0</div><div><span class="ok">통과</span> C9 4절 길이 오차 / 해 없음: 4.6e-14 mm / 0</div><div><span class="ok">통과</span> C9b 4절 연동 오차(0~95°) / 최소 전달각: 1.62° / 38°</div><div><span class="warn">주의</span> 엄지-검지 패드 거리 (현재 자세): 78.9 mm</div><div class="note">검사 안 하는 것: 피부 자기교차, 시스끼리·케이블끼리 간섭, 손가락 레일·풀리의 세부 간섭, 어깨 브래킷 판의 자세별 간섭, 피부와 컵, 동하중·마찰·백래시, 시스 압축. 캡슐 검사는 피부 코어(80%)만 봄 — 피부 접촉(누름)은 허용.</div></div><div id="auditOut"></div></details>
+  <details open=""><summary>1. 손목 통과 케이블 (보우덴)</summary><div id="cableTbl"><table><tbody><tr><th>케이블</th><th>최대 ΔL mm</th><th>늘어짐 mm</th><th>유격°</th><th>판정</th></tr><tr><td>검지</td><td>0.20</td><td>0.39</td><td>2.8</td><td class="ok">통과</td></tr><tr><td>중지</td><td>0.20</td><td>0.39</td><td>2.8</td><td class="ok">통과</td></tr><tr><td>약지</td><td>0.20</td><td>0.39</td><td>2.8</td><td class="ok">통과</td></tr><tr><td>소지</td><td>0.20</td><td>0.39</td><td>2.8</td><td class="ok">통과</td></tr><tr><td>엄지 굽힘</td><td>0.20</td><td>0.39</td><td>2.8</td><td class="ok">통과</td></tr><tr><td>엄지 맞섬</td><td>0.20</td><td>0.39</td><td>2.8</td><td class="ok">통과</td></tr><tr><td>엄지 굽힘 (+CMC 맞섬 90°)</td><td>0.42</td><td>0.84</td><td>6.0</td><td class="warn">텐셔너</td></tr></tbody></table><div class="note">현재 손목(0°, 0°): 손목 회전각 0° → 검지 굴곡·신전 둘 다 0.00 mm (같은 양이라 손가락 표류 0°). 모델(가정): 줄이 라이너 안쪽 벽에 붙는 양 = 간극 0.15 mm × 시스 굽힘각 변화. 시스 압축·탄성은 미포함. 서보 쪽 조임 나사로 초기 장력. v1(가이드 사이 맨줄) 대비: 표류 18~24° → 0°, 늘어짐 10~17 mm → 0.4 mm 이하.</div></div></details>
+  <details open=""><summary>2. 손끝 힘</summary><div id="forceTbl"><table><tbody><tr><th>손가락</th><th>케이블 N</th><th>MCP N·m</th><th>지레 mm</th><th>손끝 N</th><th>판정</th></tr><tr><td>검지</td><td>133</td><td>1.07</td><td>89</td><td>12.0</td><td class="ok">통과</td></tr><tr><td>중지</td><td>133</td><td>1.07</td><td>98</td><td>10.9</td><td class="ok">통과</td></tr><tr><td>약지</td><td>133</td><td>1.07</td><td>93</td><td>11.5</td><td class="ok">통과</td></tr><tr><td>소지</td><td>133</td><td>1.07</td><td>74</td><td>14.3</td><td class="ok">통과</td></tr><tr><td>엄지</td><td>133</td><td>1.07</td><td>62</td><td>17.2</td><td class="ok">통과</td></tr></tbody></table><div class="note">35 kg·cm급 버스 서보 (40×20×38 mm, 12 V, 가정), 정지토크 3.43 N·m의 50% 사용 · 서보 풀리 r9 · 케이블 효율 0.7 (가정) · MCP 풀리 r8. 지레 = 손가락을 편 상태 MCP→손끝 (최악). 서보 회전: MCP 95° → 84° (360° 버스 서보). 케이블 1 mm 스테인리스 7×19 (파단 ~0.7 kN, 가정).</div></div></details>
+  <details><summary>3. 손목 구동 모멘트 팔</summary><div id="wristTbl"><table><tbody><tr><th>축</th><th>최소 모멘트 팔</th><th>연속/50%/정지 N·m</th><th>필요×2</th><th>판정</th></tr>
+   <tr><td>굽힘 (드럼)</td><td>10.0 mm</td><td>1.29/2.14/4.29</td><td>1.99</td><td class="ok">통과</td></tr>
+   <tr><td>옆굽힘 (링 옆 줄)</td><td>11.9 mm</td><td>1.53/2.56/5.11</td><td>1.99</td><td class="ok">통과</td></tr></tbody></table>
+   <div class="note">v2: 푸시로드 폐기 → 케이블. 굽힘 = 손에 고정된 드럼 r10 (팔 일정), 옆굽힘 = 짐벌 링 양옆 r16.4에 줄 (−20…30° 전 범위 계산). 서보 SER0062 풀리 r7.2: 굽힘 행정 21.8 mm → 서보 174° (SER0062 180° 한계 안). 옆굽힘 줄 두 개 길이 합 변화 0.0…0.4 mm → 스프링 텐셔너 필요.</div></div></details>
+  <details open=""><summary>관절 토크 (정적+가속, 필요 vs 구동기)</summary><div id="torqueTbl"><table><tbody><tr><th>관절</th><th>현재 정적</th><th>최악 정적</th><th>+가속</th><th>×2</th><th>연속/피크</th><th>판정</th></tr><tr><td>어깨 굽힘</td><td>6.54</td><td>15.08</td><td>3.89</td><td>37.9</td><td>15/45</td><td class="warn">연속 부족</td></tr><tr><td>어깨 벌림</td><td>0.26</td><td>15.08</td><td>3.89</td><td>37.9</td><td>15/45</td><td class="warn">연속 부족</td></tr><tr><td>어깨 회전</td><td>0.07</td><td>5.73</td><td>0.86</td><td>13.2</td><td>15/45</td><td class="ok">OK</td></tr><tr><td>팔꿈치</td><td>5.64</td><td>5.73</td><td>0.86</td><td>13.2</td><td>11/32.9</td><td class="ok">OK</td></tr><tr><td>아래팔 회전</td><td>0.28</td><td>0.61</td><td>0.01</td><td>1.2</td><td>3.1/10.3</td><td class="ok">OK</td></tr><tr><td>손목 굽힘</td><td>0.05</td><td>0.96</td><td>0.03</td><td>2.0</td><td>1.29/4.29</td><td class="ok">OK</td></tr><tr><td>손목 옆굽힘</td><td>0.95</td><td>0.96</td><td>0.03</td><td>2.0</td><td>1.53/5.11</td><td class="ok">OK</td></tr></tbody></table><div class="note">N·m. 최악 = 팔 쭉 편 수평 + 1 kg (스프링 없음). 가속 항 = 점질량 관성 × α 5 rad/s² (가정). 질량(추정): 손 0.42, 아래팔 1.08 (v1 0.78 → 서보 9개·셸·베어링), 위팔 1.35 kg. 어깨·팔꿈치 구동기 능력은 가정 (BLDC 8308급 + 프린트 사이클로이드; 백래시·강성 미검증).</div></div></details>
+  <details><summary>응력 (링크·뼈대)</summary><div id="stressTbl"><table><tbody><tr><th>부품</th><th>하중</th><th>응력 MPa</th><th>재료 / 허용(가정)</th><th>판정</th></tr><tr><td>검지 링크1</td><td>84 N</td><td>14 / 핀 27</td><td>강판 1.5×4, M2 강핀 / 150</td><td class="ok">OK</td></tr><tr><td>중지 링크1</td><td>88 N</td><td>15 / 핀 28</td><td>강판 1.5×4, M2 강핀 / 150</td><td class="ok">OK</td></tr><tr><td>약지 링크1</td><td>85 N</td><td>14 / 핀 27</td><td>강판 1.5×4, M2 강핀 / 150</td><td class="ok">OK</td></tr><tr><td>소지 링크1</td><td>71 N</td><td>12 / 핀 23</td><td>강판 1.5×4, M2 강핀 / 150</td><td class="ok">OK</td></tr><tr><td>중지 기절골 (PLA, 홈 포함)</td><td>손끝 10 N</td><td>6.0</td><td>PLA / 20</td><td class="ok">OK</td></tr><tr><td>아래팔 셸 (팔꿈치 쪽)</td><td>손+1 kg, 330 mm</td><td>0.4</td><td>PLA 셸 2.5 mm / 20</td><td class="ok">OK</td></tr><tr><td>카본관 Ø10×8 (단독일 때)</td><td>같음</td><td>79</td><td>카본 / 300</td><td class="ok">OK</td></tr></tbody></table><div class="note">추정: 링크 힘 = PIP 토크(손끝 10 N × 중절+말절 길이) / (레버 × 0.8). v1 링크(PLA 2.2×1.6, 레버 3.6~8 mm) ~30 MPa → v2 강판·레버 6.7~8.5 mm. 피로·충격 미검토.</div></div></details>
+  <details><summary>부품 · 가정</summary><div id="parts" class="note">
+<b>구동기 총 13개 = 손가락·엄지 6 + 손목 2 + 아래팔 회전 1 + 팔꿈치 1 + 어깨 3</b><br>
+· 손가락 4 + 엄지 굽힘 + 엄지 맞섬 = 6개: 35 kg·cm급 버스 서보 (40×20×38 mm, 12 V, 가정). 아래팔 2줄×3 (앞줄 혼 아래, 뒷줄 혼 위), 풀리 r9, 풀-풀 케이블 + 보우덴 시스.<br>
+· 손목 2개: DFRobot SER0062 (45 kg·cm@8.4 V, 180°, 40×20×38 mm 가정). 굽힘 = 손 쪽 드럼 r12, 옆굽힘 = 짐벌 링 양옆 줄. 둘 다 보우덴.<br>
+· 아래팔 회전 1개: 35 kg·cm급 버스 서보(멀티턴, 가정), 요크의 내치 링기어 r24 : 피니언 r8 = 3:1, 크로스롤러 베어링 1개(ID 44/OD 72, 가정). 아래팔 전체가 돎.<br>
+· 팔꿈치: BLDC 8308급 + 사이클로이드 10:1 + 벨트 1.46:1 (위팔 안). 한계 0~100° (위팔·아래팔 피부 간섭 검사 결과).<br>
+· 어깨 3축: BLDC + 사이클로이드 20:1 (가정, 피크 45 N·m는 미검증), 굽힘 구동기는 몸통 껍질 안. 중력보상: 몸통 안 코일 스프링 + 케이블·풀리 (이상적 0길이 스프링 근사, 팔 모멘트 50%).<br>
+<b>엄지 (v2)</b>: 맞섬 축 = 검지 중수골과 평행 (손 +X), CMC = 손바닥쪽·요골쪽 (20,−12,26). 숨은 연동 없음: 맞섬 1 + 굽힘 1 (MCP 입력, IP는 4절) = 구동기 2.<br>
+<b>아래팔 크기</b>: 서보 9개 때문에 팔꿈치 쪽 단면 ~94×80 mm, 손목 쪽 60×40 — 사람보다 약간 굵음 (추정).<br>
+<b>가정</b>: 모든 치수·질량·토크·효율은 추정. 외부 3D 에셋 없음 (전부 코드 생성).</div></details>
+</div>
+<script>
+'use strict';
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sq=v=>v*v;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+
+// ================= renderer / scene =================
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.7;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,5,9000);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;}
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+scene.add(new THREE.HemisphereLight(0xf4f6ff,0x3a3530,0.2));
+const key=new THREE.DirectionalLight(0xfff1e0,1.25);
+key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-650,right:650,top:650,bottom:-650,near:100,far:4000});
+key.shadow.bias=-0.0004;key.shadow.normalBias=0.6;
+scene.add(key);scene.add(key.target);
+const fill=new THREE.DirectionalLight(0xdde8ff,0.35);fill.position.set(-800,300,900);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,0.7);rim.position.set(-600,700,-1200);scene.add(rim);
+const floorMat=new THREE.MeshStandardMaterial({color:0x959ea8,roughness:0.95});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),floorMat);
+floor.rotation.x=-Math.PI/2;floor.position.y=-860;floor.receiveShadow=true;scene.add(floor);
+function applyTheme(){scene.background=new THREE.Color(cssVar('--scene'));floorMat.color.set(cssVar('--floor'));}
+
+// ================= materials =================
+const M={
+  pla:new THREE.MeshPhysicalMaterial({color:0xe9e4d8,roughness:0.5,clearcoat:0.15,clearcoatRoughness:0.6}),
+  plaGrey:new THREE.MeshPhysicalMaterial({color:0x8d939b,roughness:0.55,clearcoat:0.1}),
+  shell:new THREE.MeshPhysicalMaterial({color:0xd8d2c4,roughness:0.6,transparent:true,opacity:0.18,depthWrite:false,side:THREE.DoubleSide}),
+  carbon:new THREE.MeshPhysicalMaterial({color:0x2a2c30,roughness:0.35,clearcoat:0.6}),
+  steel:new THREE.MeshStandardMaterial({color:0x9aa3ad,metalness:1,roughness:0.3}),
+  metal:new THREE.MeshStandardMaterial({color:0xc9ced6,metalness:1,roughness:0.25}),
+  dark:new THREE.MeshStandardMaterial({color:0x2c2f34,metalness:0.55,roughness:0.4}),
+  servoBlue:new THREE.MeshPhysicalMaterial({color:0x2453a6,roughness:0.35,clearcoat:0.4}),
+  servoBlack:new THREE.MeshPhysicalMaterial({color:0x1e2023,roughness:0.45,clearcoat:0.3}),
+  sheath:new THREE.MeshPhysicalMaterial({color:0xeef1f3,roughness:0.35,transparent:true,opacity:0.6,depthWrite:false}),
+  flexor:new THREE.MeshStandardMaterial({color:0xd8402f,roughness:0.5}),
+  extensor:new THREE.MeshStandardMaterial({color:0x2f6fd8,roughness:0.5}),
+  belt:new THREE.MeshStandardMaterial({color:0x222222,roughness:0.8}),
+  spring:new THREE.MeshStandardMaterial({color:0xb8bcc4,metalness:0.9,roughness:0.3}),
+  hole:new THREE.MeshBasicMaterial({color:0x1a1a1a}),
+  skin:new THREE.MeshPhysicalMaterial({color:0xc27a5c,roughness:0.58,clearcoat:0.05,clearcoatRoughness:0.7,envMapIntensity:0.35}),
+  web:null,
+  nail:new THREE.MeshPhysicalMaterial({color:0xd9a596,roughness:0.25,clearcoat:0.7,envMapIntensity:0.5}),
+  torso:new THREE.MeshPhysicalMaterial({color:0x6e7681,roughness:0.5,clearcoat:0.2}),
+  cup:new THREE.MeshPhysicalMaterial({color:0x5f9fc8,roughness:0.15,clearcoat:0.8,transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide}),
+};
+M.web=M.skin.clone();M.web.side=THREE.DoubleSide;
+const SKINMATS=[M.skin,M.web,M.nail];
+
+// ================= helpers =================
+const skinMeshes=[], mechMeshes=[], sheathMeshes=[];
+function mesh(geo,mat,parent,pos,isSkin){
+  const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;
+  if(pos)m.position.copy(pos);(isSkin?skinMeshes:mechMeshes).push(m);if(parent)parent.add(m);return m;
+}
+function box(w,h,d,mat,parent,pos){return mesh(new THREE.BoxGeometry(w,h,d),mat,parent,pos);}
+function cyl(r,h,mat,parent,pos,axis,seg,r2){
+  const g=new THREE.CylinderGeometry(r2===undefined?r:r2,r,h,seg||32);
+  if(axis==='x')g.rotateZ(-Math.PI/2);else if(axis==='z')g.rotateX(Math.PI/2);
+  return mesh(g,mat,parent,pos);
+}
+function ringMesh(rIn,rOut,h,mat,parent,pos,axis){
+  const sh=new THREE.Shape();sh.absarc(0,0,rOut,0,Math.PI*2,false);const hl=new THREE.Path();hl.absarc(0,0,rIn,0,Math.PI*2,true);sh.holes.push(hl);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:40});g.translate(0,0,-h/2);
+  if(axis==='x')g.rotateY(Math.PI/2);else if(axis==='y')g.rotateX(Math.PI/2);
+  return mesh(g,mat,parent,pos);
+}
+function cylBetween(p,q,r,mat,parent,r2){
+  const d=new THREE.Vector3().subVectors(q,p),L=d.length();
+  const m=mesh(new THREE.CylinderGeometry(r2===undefined?r:r2,r,L,20),mat,parent);
+  m.position.copy(p).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+  m.userData.cylR=Math.max(r,r2===undefined?r:r2);m.userData.cylL=L;return m;
+}
+function capsuleGeo(len,r0,r1,segs){
+  const pts=[];const n=10;
+  for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;pts.push(new THREE.Vector2(r0*Math.sin(a),-r0*Math.cos(a)));}
+  for(let i=n;i>=0;i--){const a=i/n*Math.PI/2;pts.push(new THREE.Vector2(r1*Math.sin(a),len+r1*Math.cos(a)));}
+  const g=new THREE.LatheGeometry(pts,segs||20);g.rotateZ(-Math.PI/2);return g;
+}
+function envAt(keys,x){
+  const nk=k=>({x,a:k.a,b:k.b,zc:k.zc||0,yc:k.yc||0});
+  if(x<=keys[0].x)return nk(keys[0]);
+  for(let i=0;i<keys.length-1;i++){const k0=keys[i],k1=keys[i+1];
+    if(x<=k1.x){let t=(x-k0.x)/(k1.x-k0.x);t=t*t*(3-2*t);
+      return {x,a:lerp(k0.a,k1.a,t),b:lerp(k0.b,k1.b,t),zc:lerp(k0.zc||0,k1.zc||0,t),yc:lerp(k0.yc||0,k1.yc||0,t)};}}
+  return nk(keys[keys.length-1]);
+}
+// loft along X with superellipse sections + optional radial bump function bump(x,theta)->mm
+function loftGeo(keys,n,step,nr,bump){
+  nr=nr||64;const xs=[];const x0=keys[0].x,x1=keys[keys.length-1].x;const ns=Math.ceil((x1-x0)/step);
+  for(let i=0;i<=ns;i++)xs.push(x0+(x1-x0)*i/ns);
+  const pos=[],idx=[];
+  xs.forEach(x=>{const e=envAt(keys,x);
+    for(let j=0;j<nr;j++){const th=j/nr*Math.PI*2;const c=Math.cos(th),s=Math.sin(th);
+      const k=bump?1+bump(x,th)/Math.max(e.a,e.b):1;
+      pos.push(x,e.yc+e.b*k*Math.sign(s)*Math.pow(Math.abs(s),2/n),e.zc+e.a*k*Math.sign(c)*Math.pow(Math.abs(c),2/n));}});
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<nr;j++){const a=i*nr+j,b=i*nr+(j+1)%nr,c=(i+1)*nr+j,d=(i+1)*nr+(j+1)%nr;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+function insideEnv(keys,n,p,inset){
+  const e=envAt(keys,p.x);const a=e.a-inset,b=e.b-inset;
+  if(p.x<keys[0].x||p.x>keys[keys.length-1].x||a<=0||b<=0)return false;
+  return Math.pow(Math.abs(p.z-e.zc)/a,n)+Math.pow(Math.abs(p.y-e.yc)/b,n)<=1;
+}
+const gauss2=(x,z,cx,cz,sx,sz)=>Math.exp(-(((x-cx)/sx)**2)-(((z-cz)/sz)**2));
+
+// ================= four-bar =================
+function fbSolve(Lc,a,b,c,th1,br){
+  const ox=Lc*Math.cos(th1),oy=-Lc*Math.sin(th1);
+  const dx=a[0]-ox,dy=a[1]-oy,d=Math.hypot(dx,dy),rb=Math.hypot(b[0],b[1]);
+  if(d>c+rb||d<Math.abs(c-rb))return null;
+  const aa=(rb*rb-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(rb*rb-aa*aa,0));
+  const ux=dx/d,uy=dy/d,px=ox+aa*ux,py=oy+aa*uy;
+  const Bx=px+br*h*(-uy),By=py+br*h*ux;
+  let t=-(Math.atan2(By-oy,Bx-ox)-Math.atan2(b[1],b[0]))-th1;
+  t=Math.atan2(Math.sin(t),Math.cos(t));return {t,B:[Bx,By],O:[ox,oy]};
+}
+const fbInit=(L,a,b)=>Math.hypot(L+b[0]-a[0],b[1]-a[1]);
+function transAngle(r,a){const ux=r.B[0]-a[0],uy=r.B[1]-a[1],vx=r.B[0]-r.O[0],vy=r.B[1]-r.O[1];
+  let g=Math.acos(clamp((ux*vx+uy*vy)/Math.hypot(ux,uy)/Math.hypot(vx,vy),-1,1))*R2D;return g>90?180-g:g;}
+
+// ================= data =================
+const RF=8, RS=9, RF_T=8, R_OPP=8; // MCP pulley, servo pulley, thumb MCP pulley, opposition drum (mm)
+const LINK_Z=1.6, RAIL_Z=3.7;     // coupler links in a central slot at z=±1.6; bone side rails at z=±3.7
+const FINGERS=[
+ {key:'index',name:'검지',L:[40,25,20],mcp:[92,0,27],yaw:-6,rS:[9.2,8.4,7.6],rB:[5.4,4.7,4.1],fb1:{a:[-3,-6],b:[-6,3]},fb2:{a:[-2.5,-6],b:[-8,2.5]},row:1,sz:22},
+ {key:'middle',name:'중지',L:[45,28,21],mcp:[95,0.5,9],yaw:0,rS:[9.5,8.7,7.9],rB:[5.7,5.0,4.3],fb1:{a:[-3.5,-6],b:[-6,3.5]},fb2:{a:[-2.5,-6],b:[-7.5,3.5]},row:1,sz:0},
+ {key:'ring',name:'약지',L:[42,27,20],mcp:[91,-1.5,-9],yaw:5,rS:[8.9,8.1,7.3],rB:[5.3,4.6,4.0],fb1:{a:[-3.5,-6],b:[-6,3.5]},fb2:{a:[-2.5,-6],b:[-7.5,3.5]},row:1,sz:-22},
+ {key:'little',name:'소지',L:[33,20,18],mcp:[83,-4,-26],yaw:12,rS:[8.2,7.5,6.9],rB:[4.6,4.1,3.6],fb1:{a:[-3,-6],b:[-6,3]},fb2:{a:[-2.5,-6],b:[-8,1.5]},row:0,sz:-22},
+];
+// thumb CMC (v2): pure opposition about an axis parallel to the index metacarpal (hand +X); no hidden coupling.
+const THUMB={C:[20,-12,26],Lmc:44,L:[32,26],rS:[12.5,10.3,9.6],rB:[6.2,5.2,4.4],fb:{a:[-2.5,-6],b:[-6.5,3]},
+  d0:V(0.9,-0.15,0.45).normalize(),oppAxis:V(1,0,0),roll:-50};
+// actuators: 6 finger/thumb servos (35 kg·cm bus servo class, 가정) + 2 wrist SER0062 + 1 pronation bus servo
+// forearm frame: x toward wrist (wrist axes at 0), +y back of hand, +z thumb side. Elbow axis at x=-268.
+const ROWX=[-180,-124];            // row0: horns up (pulleys on top), row1: horns down (pulleys below)
+const ACT=[
+ {key:'index',name:'검지',row:1,sz:22,r:RF},
+ {key:'middle',name:'중지',row:1,sz:0,r:RF},
+ {key:'ring',name:'약지',row:1,sz:-22,r:RF},
+ {key:'little',name:'소지',row:0,sz:-22,r:RF},
+ {key:'tflex',name:'엄지 굽힘',row:0,sz:0,r:RF_T},
+ {key:'topp',name:'엄지 맞섬',row:0,sz:22,r:R_OPP},
+];
+const SERVO={L:40,W:20,H:38,stall:3.43,name:'35 kg·cm급 버스 서보 (40×20×38 mm, 12 V, 가정)'};
+const SER0062={stall:4.41,name:'DFRobot SER0062 (45 kg·cm@8.4 V, 180°, 40×20×38 mm 가정)'};
+const BOWDEN={c:0.15,mu:0.1,eff:0.7}; // radial clearance cable↔liner (mm, 가정), PTFE friction, cable efficiency used for force (가정)
+const WR_DRUM={flex:10,dev:16.2,rs:7.2};   // wrist flex drum r, dev ring anchor radius, servo pulley r
+
+// ================= state =================
+const S={index:0,middle:0,ring:0,little:0,tflex:0,topp:0,wflex:0,wdev:0,pron:0,sflex:15,sabd:0,srot:0,elbow:85};
+const SL=[
+ ['index','검지',0,95],['middle','중지',0,95],['ring','약지',0,95],['little','소지',0,95],
+ ['tflex','엄지 굽힘',0,60],['topp','엄지 맞섬',0,90],
+ ['wflex','손목 굽힘',-55,70],['wdev','손목 옆굽힘',-20,30],['pron','아래팔 회전',-80,80],
+ ['elbow','팔꿈치',0,100],['sflex','어깨 굽힘',-30,160],['sabd','어깨 벌림',0,150],['srot','어깨 회전',-70,60],
+];
+let mode='skin',explode=0,waving=false,showCup=false;
+
+// ================= scene graph =================
+const world=new THREE.Group();scene.add(world);
+const torso=new THREE.Group();world.add(torso);
+const flexG=new THREE.Group();world.add(flexG);
+const abdG=new THREE.Group();flexG.add(abdG);
+const restG=new THREE.Group();abdG.add(restG);
+restG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,-1,0),V(0,0,-1),V(1,0,0)));
+const rotG=new THREE.Group();restG.add(rotG);
+const elbowG=new THREE.Group();elbowG.position.set(300,0,0);rotG.add(elbowG);
+const pronG=new THREE.Group();elbowG.add(pronG);
+const fore=new THREE.Group();fore.position.set(268,0,0);pronG.add(fore);
+const wristDevG=new THREE.Group();fore.add(wristDevG);
+const wristFlexG=new THREE.Group();wristDevG.add(wristFlexG);
+const hand=new THREE.Group();wristFlexG.add(hand);
+const dyn=new THREE.Group();scene.add(dyn); // world-space dynamic meshes (sheaths, cables, skin)
+
+const explodeList=[];function regExplode(o,off){explodeList.push([o,o.position.clone(),off]);}
+const labels=[];function label(txt,obj,p){labels.push({txt,obj,p:p||V(0,0,0)});}
+// rigid collision bodies: {m, half, name, cyl, env, grp}
+const OBB=[];
+function regOBB(m,half,name,opt){OBB.push(Object.assign({m,half,name},opt||{}));return m;}
+function regCyl(m,r,h,name,opt){OBB.push(Object.assign({m,half:V(r,h/2,r),name,cyl:true},opt||{}));return m;}
+const ALLOWED=[]; // intentional contacts (pairs of names)
+const HOLES=[];   // cable passages: {m, half}
+
+// ===== torso + shoulder =====
+// torso shell covers the shoulder flexion actuator and hides the gravity spring
+const torsoShell=mesh(new THREE.SphereGeometry(1,48,32),M.torso,torso,V(0,-120,175));torsoShell.scale.set(120,230,140);
+const flexAct=regCyl(cyl(40,46,M.dark,torso,V(0,0,52),'z',48),40,46,'어깨 굽힘 구동기');
+cyl(42,10,M.plaGrey,torso,V(0,0,80),'z',48);
+label('어깨 굽힘 BLDC+사이클로이드',flexAct);
+box(118,64,5,M.pla,flexG,V(-38,0,26.5));box(10,64,36,M.pla,flexG,V(-104,0,8));
+const abdAct=regCyl(cyl(30,44,M.dark,flexG,V(-80,0,-8),'x',48),30,44,'어깨 벌림 구동기');label('어깨 벌림 구동기',abdAct);
+box(6,56,60,M.pla,abdG,V(-55,-28,-8));box(88,5,60,M.pla,abdG,V(-14,-52.5,-8));
+const rotAct=regCyl(cyl(33,40,M.dark,restG,V(75,0,0),'x',48),33,40,'어깨 회전 구동기',{env:'upper'});label('어깨 회전 구동기',rotAct);
+// gravity spring inside torso: vertical coil + cable over a pulley on the shoulder, to a lug on the upper arm
+const springMesh=mesh(new THREE.BufferGeometry(),M.spring,torso);springMesh.frustumCulled=false;
+const springCable=mesh(new THREE.BufferGeometry(),M.belt,dyn);springCable.frustumCulled=false;
+const springPulley=cyl(10,8,M.metal,torso,V(0,46,40),'z');
+label('중력보상 스프링(몸통 안)',springPulley);
+
+// ===== upper arm (rotG) =====
+const UA_KEYS=[{x:-6,a:12,b:12},{x:10,a:44,b:42},{x:40,a:54,b:50},{x:90,a:51,b:47,zc:1},{x:150,a:50,b:45,zc:4},
+  {x:210,a:46,b:42,zc:3},{x:262,a:40,b:41},{x:295,a:37,b:45},{x:318,a:34,b:42},{x:332,a:22,b:28},{x:340,a:5,b:5}];
+const UA_N=2.15;
+function uaBump(x,th){ // biceps front (+z: th~0), triceps back, deltoid
+  const c=Math.cos(th),s=Math.sin(th);
+  return 4.5*Math.exp(-sq((x-165)/45))*Math.max(0,c)**2 + 3.5*Math.exp(-sq((x-120)/55))*Math.max(0,-c)**2 + 6*Math.exp(-sq((x-35)/35));
+}
+const delt=mesh(new THREE.SphereGeometry(1,48,36),M.skin,rotG,V(30,0,-2),true);delt.scale.set(70,52,57);
+[1,-1].forEach(s=>regOBB(box(210,3,40,M.pla,rotG,V(198,23*s,0)),V(105,1.5,20),'위팔 옆판'+(s>0?'+':'-'),{env:'upper'}));
+box(10,48,40,M.pla,rotG,V(98,0,0));
+const elbAct=regCyl(cyl(36,40,M.dark,rotG,V(150,0,0),'y',48),36,40,'팔꿈치 구동기',{env:'upper'});
+label('팔꿈치 BLDC+사이클로이드(이두근 자리)',elbAct,V(0,0,36));
+const actPul=regCyl(cyl(13,6,M.metal,rotG,V(150,29,0),'y'),13,6,'벨트 풀리(소)',{env:'upper'});
+cylBetween(V(150,20,0),V(150,26,0),4,M.metal,rotG);
+(function(){const c1=[150,0],r1=13,c2=[300,0],r2=19;const b=Math.asin((r2-r1)/150);const pts=[];
+  for(let i=0;i<=24;i++){const a=Math.PI/2+b+(Math.PI-2*b)*i/24;pts.push(V(c1[0]+r1*Math.cos(a),29,c1[1]+r1*Math.sin(a)));}
+  for(let i=0;i<=24;i++){const a=-Math.PI/2-b+(Math.PI+2*b)*i/24;pts.push(V(c2[0]+r2*Math.cos(a),29,c2[1]+r2*Math.sin(a)));}
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),160,1.4,6,true),M.belt,rotG);})();
+cyl(4,52,M.metal,rotG,V(300,0,0),'y');
+const springLug=box(10,8,10,M.pla,rotG,V(55,0,-30));
+
+// ===== elbow yoke (elbowG) + pronation unit =====
+// yoke: hub on elbow pin, neck, cross-roller inner race and INTERNAL ring gear (r=24). Forearm: outer race + servo with pinion r=8 → 3:1.
+const elbPul=regCyl(cyl(19,6,M.metal,elbowG,V(0,29,0),'y'),19,6,'팔꿈치 풀리',{env:'upper'});
+regCyl(cyl(16,40,M.pla,elbowG,V(0,0,0),'y',32),16,40,'팔꿈치 허브(요크)');
+regOBB(box(8,26,26,M.pla,elbowG,V(14,0,0)),V(4,13,13),'요크 목');
+ringMesh(22,30,8,M.metal,elbowG,V(18,0,0),'x');                     // cross-roller inner race (yoke)
+const ringGear=ringMesh(24,28,5,M.steel,elbowG,V(24,0,0),'x');      // internal ring gear (yoke) x(fore)=-244
+label('아래팔 회전: 크로스롤러 + 내치 링기어 3:1',ringGear,V(0,28,0));
+
+// ===== forearm (fore) =====
+const FA_KEYS=[{x:-288,a:5,b:5},{x:-283,a:22,b:22},{x:-274,a:38,b:35},{x:-258,a:46,b:40},{x:-205,a:47,b:40.5},
+  {x:-150,a:46,b:39},{x:-104,a:45.5,b:38},{x:-70,a:38,b:29},{x:-38,a:32,b:22.5},{x:-12,a:31,b:21},{x:2,a:30,b:20.5},{x:8,a:25,b:16.5},{x:12,a:8,b:6}];
+const FA_N=2.3;
+function faBump(x,th){const c=Math.cos(th),s=Math.sin(th);
+  return 3*Math.exp(-sq((x+205)/45))*Math.max(0,s)**2 + 2.5*Math.exp(-sq((x+175)/50))*Math.max(0,-c)**2 + 4*Math.exp(-sq((x+278)/10))*Math.max(0,s);}
+// structural PLA exoskeleton shell (v2: replaces the thin radius/ulna rods) + carbon spine
+const faShell=mesh(loftGeo(FA_KEYS.map(k=>({x:k.x,a:Math.max(3,k.a-3),b:Math.max(3,k.b-3)})).filter(k=>k.x>-275&&k.x<-15),FA_N,6,40),M.shell,fore);
+faShell.castShadow=false;label('아래팔 외골격 셸 (PLA 2.5 mm)',faShell,V(-150,36,0));
+const spine=regOBB(cylBetween(V(-244,-31,0),V(-92,-24,0),5,M.carbon,fore),null,'카본 척추관 Ø10');
+OBB[OBB.length-1].half=V(5,spine.userData.cylL/2,5);OBB[OBB.length-1].cyl=true;
+label('카본관 Ø10×8 (척골 자리)',spine);
+ringMesh(30,36,8,M.metal,fore,V(-250,0,0),'x');                        // cross-roller outer race
+// wrist plate with cable window
+const wplate=regOBB(box(4,24,32,M.pla,fore,V(-30,0,0)),V(2,12,16),'손목판');
+HOLES.push({m:box(4.4,15,23,M.hole,fore,V(-30,0,0)),half:V(2.2,7.5,11.5)});
+// pronation servo (bus servo, multi-turn) with pinion r=8 at y=+16 meshing the yoke's internal ring gear
+const pronServo=regOBB(box(38,40,20,M.servoBlack,fore,V(-221,6,0)),V(19,20,10),'아래팔 회전 서보');
+const pinion=regCyl(cyl(8,5,M.steel,fore,V(-244,16,0),'x',24),8,5,'회전 피니언');
+cylBetween(V(-246,16,0),V(-240,16,0),2,M.metal,fore);
+ALLOWED.push(['회전 피니언','팔꿈치 허브(요크)']);
+label('아래팔 회전 서보 (피니언 r8 : 링 r24 = 3:1)',pronServo);
+// wrist servos (SER0062 x2), horns down, pulley r=7.2
+const servoPack=new THREE.Group();fore.add(servoPack);regExplode(servoPack,V(0,95,0));
+const wristPack=new THREE.Group();fore.add(wristPack);regExplode(wristPack,V(0,-95,0));
+const WSERVO={};
+[['wflex',1],['wdev',-1]].forEach(([k,s])=>{
+  const b=regOBB(box(40,38,20,M.servoBlack,wristPack,V(-226,0,21*s)),V(20,19,10),'손목 서보 '+(k==='wflex'?'굽힘':'옆굽힘'),{grp:'servo'});
+  const pul=regCyl(cyl(WR_DRUM.rs,3,M.metal,wristPack,V(-216,-21,21*s),'y',32),WR_DRUM.rs,3,'손목 서보 풀리 '+k);
+  WSERVO[k]={b,pul,xs:-216,zc:21*s,y:-21};
+});
+label('손목 서보 SER0062 ×2 (케이블 구동)',WSERVO.wflex.b);
+// finger servos: row0 horns up (pulley on top), row1 horns down (pulley below)
+const SERVOS={};
+ACT.forEach(c=>{
+  const xc=ROWX[c.row],up=c.row===0;const xs=up?xc+10:xc+10;
+  const b=regOBB(box(40,38,20,M.servoBlue,servoPack,V(xc,4,c.sz)),V(20,19,10),'서보 '+c.name,{grp:'servo'});
+  const py=up?26:-18;
+  const pul=regCyl(cyl(RS,3,M.metal,servoPack,V(xs,py,c.sz),'y',36),RS,3,'서보 풀리 '+c.name);
+  SERVOS[c.key]={b,pul,xs,zc:c.sz,py};
+  label('서보 '+c.name,b);
+});
+// wrist: forearm fork, gimbal ring (dev about Y), hand fork (flex about Z)
+[1,-1].forEach(s=>{regOBB(box(22,3,12,M.pla,fore,V(-14.5,16*s,0)),V(11,1.5,6),'손목 포크'+s);cyl(2.2,3.5,M.metal,wristDevG,V(0,16,0).multiplyScalar(s),'y');});
+const ring=mesh(new THREE.TorusGeometry(14,2.2,12,48),M.pla,wristDevG);ring.rotation.y=Math.PI/2;
+label('손목 짐벌 링 (2축, 속으로 시스 통과)',ring,V(0,14,0));
+[1,-1].forEach(s=>{cyl(2.2,7,M.metal,wristFlexG,V(0,0,18*s),'z');box(14,8,3,M.pla,hand,V(10,0,20*s));});
+// wrist flex drum (hand, on flex axis z=+21.5) and its sheath stops on the ring frame
+const flexDrum=cyl(WR_DRUM.flex,3,M.metal,hand,V(0,0,20),'z',40);label('손목 굽힘 드럼 r12',flexDrum);
+[1,-1].forEach(s=>regOBB(box(3,2.5,2.5,M.pla,wristDevG,V(-6.5,(WR_DRUM.flex+0.3)*s,20)),V(1.5,1.25,1.25),'굽힘 시스 멈춤'+s));
+// dev cable anchors on the ring sides (z=±16.2) and sheath stops on the forearm fork
+[1,-1].forEach(s=>{mesh(new THREE.SphereGeometry(1.6,10,8),M.metal,wristDevG,V(0,0,16.4*s));regOBB(box(4,4,4,M.pla,fore,V(-20,0,17*s)),V(2,2,2),'옆굽힘 시스 멈춤'+s);});
+
+// ===== hand =====
+regExplode(hand,V(70,0,0));
+const carpal=regOBB(box(12,16,40,M.pla,hand,V(24,0,0)),V(6,8,20),'손목뼈 블록',{grp:'hand'});
+HOLES.push({m:box(12.4,15,29,M.hole,hand,V(24,0,0)),half:V(6.2,7.5,14.5)});
+const handPlate=regOBB(box(52,3,42,M.pla,hand,V(56,-2,0)),V(26,1.5,21),'손바닥 판',{grp:'hand'});
+HOLES.push({m:box(16,3.4,40,M.hole,hand,V(38,-2,0)),half:V(8,1.7,20)});
+label('손바닥 판 (케이블 창)',handPlate);
+FINGERS.forEach(f=>{cylBetween(V(30,0,f.mcp[2]*0.4),V(f.mcp[0]-10,f.mcp[1],f.mcp[2]),4,M.pla,hand,3.5);});
+
+// ---- finger skin radius function (shared by skin geometry and protrusion check) ----
+function fingerSkinR(f,x){ // x along finger from MCP; returns [ry, rz]
+  const L=f.L,r=f.rS;const x1=L[0],x2=L[0]+L[1],xt=x2+L[2];
+  let base;
+  if(x<0)base=r[0]*1.06;
+  else if(x<x1)base=lerp(r[0],r[1]*1.02,x/x1)-0.5*Math.sin(Math.PI*x/x1);
+  else if(x<x2)base=lerp(r[1],r[2]*1.02,(x-x1)/L[1])-0.4*Math.sin(Math.PI*(x-x1)/L[1]);
+  else base=lerp(r[2],r[2]*0.92,(x-x2)/L[2]);
+  base+=0.5*Math.exp(-sq((x-x1)/4))+0.4*Math.exp(-sq((x-x2)/4));
+  return [base*0.93,base];
+}
+function fingerTubeGeo(f,isThumb){
+  const L=isThumb?[THUMB.Lmc,THUMB.L[0],THUMB.L[1]]:f.L;
+  const xt=L[0]+L[1]+L[2], rTip=isThumb?THUMB.rS[2]*0.85:f.rS[2]*0.9;
+  const xs=[];const x0=isThumb?-12:-14;
+  for(let x=x0;x<=xt;x+=1.5)xs.push(x);
+  const nt=10;for(let i=1;i<=nt;i++)xs.push(xt+rTip*Math.sin(i/nt*Math.PI/2));
+  const nr=28,pos=[],idx=[];
+  const R=x=>{
+    if(isThumb){const r=THUMB.rS;let base;
+      if(x<L[0])base=lerp(14.5,r[1]*1.05,sstep(0,L[0],x));
+      else if(x<L[0]+L[1])base=lerp(r[1],r[2]*1.02,(x-L[0])/L[1])-0.4*Math.sin(Math.PI*(x-L[0])/L[1]);
+      else base=lerp(r[2],r[2]*0.92,(x-L[0]-L[1])/L[2]);
+      base+=0.4*Math.exp(-sq((x-L[0]-L[1])/4));return [base*0.9,base];}
+    return fingerSkinR(f,x);};
+  xs.forEach(x=>{
+    let ry,rz;
+    if(x>xt){const t=(x-xt)/rTip;const k=Math.sqrt(Math.max(0,1-t*t));const r0=R(xt);ry=r0[0]*k;rz=r0[1]*k;}
+    else [ry,rz]=R(x);
+    for(let j=0;j<nr;j++){const th=j/nr*Math.PI*2;const c=Math.cos(th),s=Math.sin(th);
+      const pad=s<0?1.0+0.08*Math.exp(-sq((x-(L[0]+L[1]+L[2]*0.55))/7)):1.0;      // palmar pulp at the tip
+      const kn=(!isThumb&&s>0)?1+0.14*Math.exp(-sq(x/7)):1;
+      const y=ry*s*(s<0?pad:1)*(s>0?0.97*kn:1),z=rz*c;pos.push(x,y-(x>xt-4&&s>0?0.4:0),z);}
+  });
+  pos.push(xt+rTip+0.01,0,0);const tipI=pos.length/3-1;
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<nr;j++){const a=i*nr+j,b=i*nr+(j+1)%nr,c=(i+1)*nr+j,d=(i+1)*nr+(j+1)%nr;idx.push(a,c,b,b,c,d);}
+  const li=(xs.length-1)*nr;for(let j=0;j<nr;j++)idx.push(li+j,tipI,li+(j+1)%nr);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+
+// ---- finger chains (rigid mechanism) ----
+const FG={};
+function lever(parent,p,q,z,mat){const m=box(1,3,1.5,mat||M.steel,parent);const d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+  m.scale.x=d+3;m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,z);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);return m;}
+FINGERS.forEach(f=>{
+  const root=new THREE.Group();root.position.set(...f.mcp);root.rotation.y=f.yaw*D2R;hand.add(root);
+  regExplode(root,V(Math.cos(f.yaw*D2R)*28,0,-Math.sin(f.yaw*D2R)*28));
+  const mcp=new THREE.Group();root.add(mcp);
+  const pip=new THREE.Group();pip.position.x=f.L[0];mcp.add(pip);
+  const dip=new THREE.Group();dip.position.x=f.L[1];pip.add(dip);
+  [mcp,pip,dip].forEach((g,i)=>{
+    const L=f.L[i],rb=f.rB[i]*0.42;
+    [1,-1].forEach(s=>{const rail=mesh(capsuleGeo(L-7,rb,rb*0.9),M.pla,g);rail.position.set(3.5,0,RAIL_Z*s);});
+    box(Math.max(4,L*0.25),f.rB[i]*1.3,2*RAIL_Z,M.pla,g,V(L*0.5,-f.rB[i]*0.25,0));
+    cyl(1.0,2*(RAIL_Z+1.4),M.metal,g,V(0,0,0),'z',12); // M2 steel joint pin (가정)
+  });
+  const nail=mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI/2),M.nail,dip,V(f.L[2]*0.6,fingerSkinR(f,f.L[0]+f.L[1]+f.L[2]*0.6)[0]*0.9,0),true);
+  nail.scale.set(f.L[2]*0.34,1.3,f.rS[2]*0.6);nail.rotation.z=-0.06;
+  const pul=cyl(RF,3,M.metal,mcp,V(0,0,-1.7-1.5-0.2),'z',36); // pulley sits beside link plane
+  const c1=fbInit(f.L[0],f.fb1.a,f.fb1.b),c2=fbInit(f.L[1],f.fb2.a,f.fb2.b);
+  lever(root,[0,0],f.fb1.a,LINK_Z);lever(pip,[0,0],f.fb1.b,LINK_Z);
+  lever(mcp,[f.L[0],0],[f.L[0]+f.fb2.a[0],f.fb2.a[1]],-LINK_Z);lever(dip,[0,0],f.fb2.b,-LINK_Z);
+  const bar1=box(1,3,1.5,M.steel,root),bar2=box(1,3,1.5,M.steel,mcp);
+  const pins=[[root,f.fb1.a,LINK_Z],[pip,f.fb1.b,LINK_Z],[mcp,[f.L[0]+f.fb2.a[0],f.fb2.a[1]],-LINK_Z],[dip,f.fb2.b,-LINK_Z]];
+  pins.forEach(([g,p,z])=>cyl(1.0,4,M.metal,g,V(p[0],p[1],z),'z',10));
+  if(f.key==='index'){label('4절 링크 1 (강판 1.5 mm)',bar1);label('4절 링크 2',bar2);label('MCP 풀리 r8',pul);}
+  FG[f.key]={f,root,mcp,pip,dip,bar1,bar2,c1,c2,pins,th:[0,0,0],ok:true};
+});
+// thumb
+const TH={};
+(function(){
+  const t=THUMB;
+  const root=new THREE.Group();root.position.set(...t.C);hand.add(root);regExplode(root,V(10,-12,30));
+  const base=new THREE.Group();root.add(base);
+  const X=t.d0.clone();let tt=V(0,-0.4,-1).normalize();tt.addScaledVector(X,-tt.dot(X)).normalize();
+  const Y=tt.clone().negate(),Z=new THREE.Vector3().crossVectors(X,Y);
+  base.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z).multiply(new THREE.Matrix4().makeRotationX(t.roll*D2R)));
+  const mc=new THREE.Group();base.add(mc);
+  const mcpG=new THREE.Group();mcpG.position.x=t.Lmc;mc.add(mcpG);
+  const ip=new THREE.Group();ip.position.x=t.L[0];mcpG.add(ip);
+  [mc,mcpG,ip].forEach((g,i)=>{const L=i===0?t.Lmc:t.L[i-1],rb=t.rB[i]*0.42;
+    [1,-1].forEach(s=>{const rail=mesh(capsuleGeo(L-8,rb,rb*0.9),M.pla,g);rail.position.set(4,0,RAIL_Z*s);});
+    box(Math.max(4,L*0.25),t.rB[i]*1.3,2*RAIL_Z,M.pla,g,V(L*0.5,-t.rB[i]*0.25,0));
+    if(i>0)cyl(1.0,2*(RAIL_Z+1.4),M.metal,g,V(0,0,0),'z',12);});
+  const nail=mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI/2),M.nail,ip,V(t.L[1]*0.58,t.rS[2]*0.82,0),true);
+  nail.scale.set(t.L[1]*0.34,1.4,t.rS[2]*0.62);
+  const pul=cyl(RF_T,3,M.metal,mcpG,V(0,0,-3.4),'z',36);
+  // opposition drum on the CMC axis (hand frame, fixed axis) — rotates with thumbRoot
+  const drum=cyl(R_OPP,4,M.metal,root,V(-4,0,0),'x',36);[1,-1].forEach(s=>box(3,3,3,M.pla,hand,V(THUMB.C[0]-4,THUMB.C[1]+9,THUMB.C[2]+s*(R_OPP+0.3))));
+  label('엄지 맞섬 드럼 (축 = 검지 중수골과 평행)',drum);label('엄지 MCP 풀리 r7',pul);
+  const c=fbInit(t.L[0],t.fb.a,t.fb.b);
+  lever(mc,[t.Lmc,0],[t.Lmc+t.fb.a[0],t.fb.a[1]],LINK_Z);lever(ip,[0,0],t.fb.b,LINK_Z);
+  const bar=box(1,3,1.5,M.steel,mc);
+  const pins=[[mc,[t.Lmc+t.fb.a[0],t.fb.a[1]],LINK_Z],[ip,t.fb.b,LINK_Z]];pins.forEach(([g,p,z])=>cyl(1.0,4,M.metal,g,V(p[0],p[1],z),'z',10));
+  // CMC housing on the hand (bearing block for the opposition axis)
+  regOBB(box(6,10,10,M.pla,hand,V(14.5,-9.5,18)),V(3,5,5),'엄지 CMC 하우징',{grp:'hand'});
+  Object.assign(TH,{root,base,mc,mcpG,ip,bar,c,pins,ok:true});
+})();
+const cup=mesh(new THREE.CylinderGeometry(31,27,100,40,1,true),M.cup,hand,V(62,-60,0));cup.rotation.x=Math.PI/2;cup.castShadow=false;cup.visible=false;
+mesh(new THREE.CylinderGeometry(29,29,2,40),new THREE.MeshStandardMaterial({color:0x6a4128,roughness:0.3}),cup,V(0,25,0));
+
+// ================= skin (linear-blend skinned, seamless) =================
+const FR=[];function fid(o){let i=FR.indexOf(o);if(i<0){FR.push(o);i=FR.length-1;}return i;}
+const LBS=[];
+function addLBS(geo,frame,weightFn,mat){
+  const p=geo.attributes.position;const n=p.count;
+  const fa=new Uint8Array(n),fb=new Uint8Array(n),w=new Float32Array(n),loc=new Float32Array(p.array);
+  const v=new THREE.Vector3();
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,i);const [A,B,ww]=weightFn(v);fa[i]=fid(A);fb[i]=fid(B);w[i]=ww;}
+  const m=new THREE.Mesh(geo,mat||M.skin);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;dyn.add(m);skinMeshes.push(m);
+  const L={m,frame:fid(frame),fa,fb,w,loc,rest:null};LBS.push(L);return L;
+}
+// forearm skin
+const faSkinGeo=loftGeo(FA_KEYS,FA_N,2.5,64,faBump);
+addLBS(faSkinGeo,fore,p=>{
+  if(p.x>=-26)return [hand,fore,sstep(-26,6,p.x)];
+  if(p.x>=-150)return [fore,fore,1];
+  if(p.x>=-276)return [fore,elbowG,sstep(-276,-150,p.x)];
+  return [elbowG,elbowG,1];});
+// upper-arm skin
+addLBS(loftGeo(UA_KEYS,UA_N,2.5,64,uaBump),rotG,p=>{
+  if(p.x<=276)return [rotG,rotG,1];
+  return [elbowG,rotG,sstep(276,334,p.x)];});
+// palm
+function palmGeo(){
+  const g=new THREE.SphereGeometry(1,80,60);const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i),w=p.getZ(i);
+    const sx=Math.sign(u)*Math.pow(Math.abs(u),0.55),sz=Math.sign(w)*Math.pow(Math.abs(w),0.6),sy=Math.sign(v)*Math.pow(Math.abs(v),0.85);
+    let Z=sz*41+1;
+    const xmax=100-0.012*(Z-8)*(Z-8);
+    let X=sx>0? 46+sx*(xmax+(sy<0?8*Math.min(1,-sy*1.6):0)-46) : 46+sx*52;
+    const nar=0.7+0.3*sstep(-6,40,X);Z=Z*nar+(1-nar)*3;
+    let Y= sy>0? sy*(12+1.5*gauss2(X,Z,55,0,40,30)) : sy*14;
+    Y-=0.0032*Z*Z;
+    if(sy<0){const k=-sy;
+      Y-=k*(9*gauss2(X,Z,26,22,22,12)+6*gauss2(X,Z,44,-30,30,9)+2.5*gauss2(X,Z,88,0,8,40))+k*3.5*gauss2(X,Z,56,2,20,13);
+      Z+=k*4*gauss2(X,Z,22,28,20,9);}
+    else{ // knuckles and metacarpal ridges
+      Y+=sy*(1.6*gauss2(X,Z,92,27,7,6)+2*gauss2(X,Z,95,9,7,6)+1.6*gauss2(X,Z,91,-9,7,6)+1.2*gauss2(X,Z,84,-26,7,6));}
+    p.setXYZ(i,X,Y,Z);
+  }
+  g.computeVertexNormals();return g;
+}
+const palmG=palmGeo();
+addLBS(palmG,hand,p=>p.x<14?[hand,fore,sstep(-8,14,p.x)]:[hand,hand,1]);
+// fingers
+FINGERS.forEach(f=>{const F=FG[f.key];const x1=f.L[0],x2=f.L[0]+f.L[1];
+  addLBS(fingerTubeGeo(f,false),F.root,p=>{const x=p.x;
+    if(x<-5)return [F.root,F.root,1];
+    if(x<6)return [F.mcp,F.root,sstep(-5,6,x)];
+    if(x<x1-5)return [F.mcp,F.mcp,1];
+    if(x<x1+5)return [F.pip,F.mcp,sstep(x1-5,x1+5,x)];
+    if(x<x2-4)return [F.pip,F.pip,1];
+    if(x<x2+4)return [F.dip,F.pip,sstep(x2-4,x2+4,x)];
+    return [F.dip,F.dip,1];});
+});
+// thumb tube in mc frame (blends into the hand at the base)
+(function(){const x1=THUMB.Lmc,x2=THUMB.Lmc+THUMB.L[0];
+  addLBS(fingerTubeGeo(null,true),TH.mc,p=>{const x=p.x;
+    if(x<16)return [TH.mc,hand,sstep(-12,16,x)];
+    if(x<x1-5)return [TH.mc,TH.mc,1];
+    if(x<x1+5)return [TH.mcpG,TH.mc,sstep(x1-5,x1+5,x)];
+    if(x<x2-4)return [TH.mcpG,TH.mcpG,1];
+    if(x<x2+4)return [TH.ip,TH.mcpG,sstep(x2-4,x2+4,x)];
+    return [TH.ip,TH.ip,1];});
+})();
+let webLBS=null; // thumb web, built after rest capture (needs rest positions)
+
+// ================= cables (Bowden sheaths) =================
+const SH=[]; // {key, s, name, pts():world points, mesh, cableMesh, exposed:()=>points}
+function sheathMesh(){const m=new THREE.Mesh(new THREE.BufferGeometry(),M.sheath);m.frustumCulled=false;dyn.add(m);sheathMeshes.push(m);return m;}
+function cableMesh(s){const m=new THREE.Mesh(new THREE.BufferGeometry(),s<0?M.flexor:M.extensor);m.frustumCulled=false;dyn.add(m);sheathMeshes.push(m);return m;}
+const TUNZ={little:-8.5,ring:-5.1,middle:-1.7,index:1.7,tflex:5.1,topp:8.5}; // carpal tunnel: 2 rows × 6 sheaths (Ø3.2) inside the gimbal ring (free r 11.8)
+function tunnelPt(key,s,x){return V(x,3.6*s,TUNZ[key]);}
+function forePath(c,s){ // forearm-frame sheath points from the sheath stop near the servo to the tunnel entry
+  const S0=SERVOS[c.key];const z0=S0.zc+RS*s,tp=tunnelPt(c.key,s,-6);const P=[];
+  if(c.row===0){P.push(V(S0.xs+14,26,z0),V(-146,26.5,lerp(z0,z0*0.6,0.5)),V(-128,26.5,z0*0.62),V(-96,24,lerp(z0*0.62,tp.z,0.3)));}
+  else{P.push(V(S0.xs+14,-18,z0),V(-80,-14,lerp(z0,tp.z,0.3)));}
+  P.push(V(-56,lerp(c.row===0?16:-9,tp.y,0.4),lerp(P[P.length-1].z,tp.z,0.6)),V(-34,tp.y*1.6,tp.z),tp);
+  return P;
+}
+function handPath(c,s){ // hand-frame points from tunnel exit to the sheath stop
+  const tp=tunnelPt(c.key,s,6);const f=FINGERS.find(q=>q.key===c.key);
+  if(f){const yp=(s<0?-8.5:7)+f.mcp[1]*0.6;return [tp,V(24,tp.y*1.2,tp.z*1.4),V(44,yp,lerp(tp.z,f.mcp[2],0.45)),V(66,yp,lerp(tp.z,f.mcp[2],0.85))];}
+  if(c.key==='tflex')return [tp,V(24,tp.y,8),V(36,-6,14)];
+  return [tp,V(14,3,14)];
+}
+ACT.forEach(c=>[-1,1].forEach(s=>{SH.push({c,s,key:c.key,mesh:sheathMesh(),cab:cableMesh(s),name:c.name+(s<0?' 굴곡':' 신전')});}));
+// wrist cables
+const WSH=[];
+[['wflex',-1],['wflex',1],['wdev',-1],['wdev',1]].forEach(([k,s])=>WSH.push({k,s,mesh:sheathMesh(),cab:cableMesh(s)}));
+
+// ================= labels DOM =================
+const lblDivs=labels.filter(l=>l.txt).map(l=>{const d=document.createElement('div');d.className='lbl';d.textContent=l.txt;d.style.display='none';document.body.appendChild(d);return {l,d};});
+let showLabels=false;
+
+// ================= kinematics =================
+function setJoints(){
+  flexG.rotation.z=S.sflex*D2R;abdG.rotation.x=S.sabd*D2R;rotG.rotation.x=S.srot*D2R;
+  elbowG.rotation.y=-S.elbow*D2R;pronG.rotation.x=S.pron*D2R;
+  wristDevG.rotation.y=-S.wdev*D2R;wristFlexG.rotation.z=-S.wflex*D2R;
+  FINGERS.forEach(f=>setFinger(FG[f.key],S[f.key]*D2R));
+  setThumb(S.tflex,S.topp);
+}
+function placeBar(m,p,q,z){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);m.scale.x=d;m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,z);m.rotation.z=Math.atan2(q[1]-p[1],q[0]-p[0]);}
+function setFinger(F,thMcp){
+  const f=F.f;
+  const r1=fbSolve(f.L[0],f.fb1.a,f.fb1.b,F.c1,thMcp,-1);
+  const r2=r1?fbSolve(f.L[1],f.fb2.a,f.fb2.b,F.c2,r1.t,-1):null;
+  F.ok=!!(r1&&r2);
+  if(!F.ok)return; // keep last valid pose (no jump to 0°), flagged in checks
+  const th2=r1.t,th3=r2.t;
+  F.mcp.rotation.z=-thMcp;F.pip.rotation.z=-th2;F.dip.rotation.z=-th3;F.th=[thMcp,th2,th3];
+  placeBar(F.bar1,f.fb1.a,r1.B,LINK_Z);
+  const A2=[f.L[0]+f.fb2.a[0],f.fb2.a[1]];const dipP=[f.L[0]+f.L[1]*Math.cos(th2),-f.L[1]*Math.sin(th2)];
+  const ang=-(th2+th3),bx=f.fb2.b[0],by=f.fb2.b[1];
+  placeBar(F.bar2,A2,[dipP[0]+bx*Math.cos(ang)-by*Math.sin(ang),dipP[1]+bx*Math.sin(ang)+by*Math.cos(ang)],-LINK_Z);
+}
+function setThumb(flex,opp){
+  TH.root.quaternion.setFromAxisAngle(THUMB.oppAxis,opp*D2R);
+  const th=flex*D2R;const r=fbSolve(THUMB.L[0],THUMB.fb.a,THUMB.fb.b,TH.c,th,-1);TH.ok=!!r;if(!r)return;
+  TH.mcpG.rotation.z=-th;TH.ip.rotation.z=-r.t;TH.th=[th,r.t];
+  const A=[THUMB.Lmc+THUMB.fb.a[0],THUMB.fb.a[1]];const ox=THUMB.Lmc+THUMB.L[0]*Math.cos(th),oy=-THUMB.L[0]*Math.sin(th);const ang=-(th+r.t),b=THUMB.fb.b;
+  placeBar(TH.bar,A,[ox+b[0]*Math.cos(ang)-b[1]*Math.sin(ang),oy+b[0]*Math.sin(ang)+b[1]*Math.cos(ang)],LINK_Z);
+}
+// rest pose capture for skinning
+function captureRest(){
+  const save=Object.assign({},S);Object.keys(S).forEach(k=>S[k]=0);
+  explodeList.forEach(([o,b])=>o.position.copy(b));setJoints();scene.updateMatrixWorld(true);
+  FR.forEach(o=>{o.userData.restInv=new THREE.Matrix4().copy(o.matrixWorld).invert();});
+  LBS.forEach(L=>{const M4=FR[L.frame].matrixWorld;const r=new Float32Array(L.loc.length);const v=new THREE.Vector3();
+    for(let i=0;i<r.length;i+=3){v.set(L.loc[i],L.loc[i+1],L.loc[i+2]).applyMatrix4(M4);r[i]=v.x;r[i+1]=v.y;r[i+2]=v.z;}L.rest=r;});
+  buildWeb();
+  Object.assign(S,save);
+}
+function buildWeb(){ // thumb–index web sheet, rest pose world positions
+  const nu=14,nv=8,pos=[],idx=[],wts=[];const thumbSide=[],idxSide=[];
+  for(let i=0;i<=nu;i++){const u=i/nu;
+    thumbSide.push(TH.mc.localToWorld(V(lerp(THUMB.Lmc*0.35,THUMB.Lmc+THUMB.L[0]*0.45,u),-THUMB.rS[1]*0.55,THUMB.rS[1]*0.15)));
+    idxSide.push(hand.localToWorld(V(lerp(30,86,u),lerp(-9,-5,u),lerp(22,30,u))));}
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const v=j/nv;const p=thumbSide[i].clone().lerp(idxSide[i],v);
+    p.addScaledVector(hand.localToWorld(V(0,-1,0)).sub(hand.localToWorld(V(0,0,0))),2.5*Math.sin(Math.PI*v));pos.push(p.x,p.y,p.z);wts.push(v);}
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+1,c=a+nv+1,d=c+1;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const n=pos.length/3;const L={m:new THREE.Mesh(g,M.web),fa:new Uint8Array(n).fill(fid(TH.mc)),fb:new Uint8Array(n).fill(fid(hand)),w:new Float32Array(n),rest:new Float32Array(pos)};
+  for(let i=0;i<n;i++){const v=wts[i];L.w[i]=1-sstep(0.05,0.95,v);}
+  TH.mcpG.userData.restInv=TH.mcpG.userData.restInv||new THREE.Matrix4();
+  L.m.castShadow=true;L.m.frustumCulled=false;dyn.add(L.m);skinMeshes.push(L.m);LBS.push(L);webLBS=L;
+}
+function deformSkin(){
+  const D=FR.map(o=>new THREE.Matrix4().multiplyMatrices(o.matrixWorld,o.userData.restInv).elements);
+  LBS.forEach(L=>{if(!L.m.visible)return;const pa=L.m.geometry.attributes.position;const out=pa.array,r=L.rest;
+    for(let i=0,k=0;k<r.length;i++,k+=3){const A=D[L.fa[i]],B=D[L.fb[i]],w=L.w[i],x=r[k],y=r[k+1],z=r[k+2];
+      const ax=A[0]*x+A[4]*y+A[8]*z+A[12],ay=A[1]*x+A[5]*y+A[9]*z+A[13],az=A[2]*x+A[6]*y+A[10]*z+A[14];
+      if(w>=1){out[k]=ax;out[k+1]=ay;out[k+2]=az;continue;}
+      const bx=B[0]*x+B[4]*y+B[8]*z+B[12],by=B[1]*x+B[5]*y+B[9]*z+B[13],bz=B[2]*x+B[6]*y+B[10]*z+B[14];
+      out[k]=w*ax+(1-w)*bx;out[k+1]=w*ay+(1-w)*by;out[k+2]=w*az+(1-w)*bz;}
+    pa.needsUpdate=true;L.m.geometry.computeVertexNormals();L.m.geometry.computeBoundingSphere();});
+}
+// ---- sheaths, exposed cables ----
+const tube=(m,pts,r,seg)=>{m.geometry.dispose();m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),seg||Math.max(8,pts.length*14),r,6,false);};
+function arcPts(frame,cx,cy,z,r,a0,a1,n){const P=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);P.push(frame.localToWorld(V(cx+r*Math.cos(a),cy+r*Math.sin(a),z)));}return P;}
+function sheathWorld(o){
+  const fp=forePath(o.c,o.s).map(p=>fore.localToWorld(p.clone()));
+  const hp=handPath(o.c,o.s).map(p=>hand.localToWorld(p.clone()));
+  const F=FG[o.key];let end;
+  if(F)end=[F.root.localToWorld(V(-15,o.s*(RF+0.2),-3.4))];
+  else if(o.key==='tflex')end=[TH.mc.localToWorld(V(THUMB.Lmc-15,o.s*(RF_T+0.2),-3.4))];
+  else{const C=V(...THUMB.C);end=[hand.localToWorld(C.clone().add(V(-6,13,o.s*(R_OPP+0.3)))),hand.localToWorld(C.clone().add(V(-4,7.5,o.s*(R_OPP+0.3))))];}
+  return fp.concat(hp,end);
+}
+function updateCables(){
+  const vis=explode<0.01;
+  SH.forEach(o=>{o.mesh.visible=o.cab.visible=vis;if(!vis)return;
+    const P=sheathWorld(o);o.world=P;tube(o.mesh,P,1.6,P.length*16);
+    // exposed cable: servo pulley tangent → sheath start; sheath end → finger pulley tangent + wrap arc
+    const S0=SERVOS[o.key];const up=o.c.row===0;
+    const a=fore.localToWorld(V(S0.xs,S0.py,S0.zc+RS*o.s)),b=fore.localToWorld(V(S0.xs+14,S0.py,S0.zc+RS*o.s));
+    const F=FG[o.key];let tail;
+    if(F){const th=F.th[0];const aEnd=o.s<0?(20*D2R-th):(-20*D2R-th);
+      tail=[P[P.length-1],F.root.localToWorld(V(-1,o.s*(RF+0.3),-3.4))].concat(arcPts(F.root,0,0,-3.4,RF+0.3,o.s*Math.PI/2,aEnd,8));}
+    else if(o.key==='tflex'){const th=TH.th?TH.th[0]:0;const aEnd=o.s<0?(20*D2R-th):(-20*D2R-th);
+      tail=[P[P.length-1],TH.mc.localToWorld(V(THUMB.Lmc-1,o.s*(RF_T+0.3),-3.4))].concat(arcPts(TH.mc,THUMB.Lmc,0,-3.4,RF_T+0.3,o.s*Math.PI/2,aEnd,8));}
+    else{ // opposition drum in the root's YZ plane (axis = X): tangent from the sheath stop, wrap
+      const ph=S.topp*D2R,C=V(...THUMB.C),a0=o.s>0?0:Math.PI;tail=[P[P.length-1]];for(let i=0;i<=8;i++){const a=lerp(a0,a0-o.s*(1.0+ph),i/8);tail.push(hand.localToWorld(C.clone().add(V(-4,(R_OPP+0.3)*Math.sin(a),(R_OPP+0.3)*Math.cos(a)))));}}
+    const pts=[a,b].concat(P.slice(1,-1),tail);
+    tube(o.cab,pts,0.5,pts.length*10);
+  });
+  WSH.forEach(o=>{o.mesh.visible=o.cab.visible=vis;if(!vis)return;
+    const W=WSERVO[o.k];const z0=W.zc+WR_DRUM.rs*o.s;
+    const P=[V(W.xs+14,-21,z0),V(-176,-23,z0),V(-96,-23.5,lerp(z0,z0*0.8,0.5)),V(-60,-15,z0*0.75)].map(p=>fore.localToWorld(p));
+    let end,tail;
+    if(o.k==='wflex'){P.push(fore.localToWorld(V(-32,o.s*8,19)));end=wristDevG.localToWorld(V(-8,(WR_DRUM.flex+0.3)*o.s,20));P.push(end);
+      tail=[end,hand.localToWorld(V(0,(WR_DRUM.flex+0.3)*o.s,20))].concat(arcPts(hand,0,0,20,WR_DRUM.flex+0.3,o.s*Math.PI/2,o.s*Math.PI/2+(o.s<0?1:-1)*0.6,6));}
+    else{const zz=17*(o.s<0?1:-1);P.push(fore.localToWorld(V(-38,-8,zz*1.08)));end=fore.localToWorld(V(-20,0,zz));P.push(end);
+      tail=[end,wristDevG.localToWorld(V(0,0,16.4*Math.sign(zz)))];}
+    o.world=P;tube(o.mesh,P,1.6,P.length*14);
+    const a=fore.localToWorld(V(W.xs,W.y,z0));tube(o.cab,[a].concat(P,tail.slice(1)),0.5,80);
+  });
+}
+// gravity spring (inside torso): coil from y=-150 to y=10 at (0,*,150), cable over pulley to the upper-arm lug
+function updateSpring(){
+  const on=document.getElementById('ckSpring').checked&&explode<0.01;springMesh.visible=springCable.visible=springPulley.visible=on;if(!on)return;
+  const pts=[];const turns=22,a=V(0,-150,150),L=160+8*S.sflex/90;
+  for(let i=0;i<=turns*12;i++){const t=i/(turns*12),ang=t*turns*Math.PI*2;pts.push(V(a.x+7*Math.cos(ang),a.y+t*L,a.z+7*Math.sin(ang)));}
+  springMesh.geometry.dispose();springMesh.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),turns*24,1.1,5,false);
+  const lug=rotG.localToWorld(V(55,0,-30));
+  const cp=[torso.localToWorld(V(0,-150+L,150)),torso.localToWorld(V(0,56,150)),torso.localToWorld(V(0,56,46)),torso.localToWorld(V(0,46,30)),lug];
+  springCable.geometry.dispose();springCable.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp,false,'centripetal'),60,0.8,5,false);
+}
+let needSkin=true;
+function update(){
+  explodeList.forEach(([o,b])=>o.position.copy(b));
+  setJoints();scene.updateMatrixWorld(true);
+  updateCables();updateSpring();
+  if(explode>0){explodeList.forEach(([o,b,off])=>o.position.copy(b).addScaledVector(off,explode));scene.updateMatrixWorld(true);}
+  if(mode!=='exploded')deformSkin();
+  cup.visible=showCup&&explode<0.01;
+  scheduleChecks();
+}
+
+// ================= analysis =================
+// Bowden model (가정): inner cable rides on the inside wall of the liner; length change = -c × Δ(total turning angle).
+// Across the wrist the sheath turns at least by the wrist rotation angle φ (smooth path from the forearm tangent to the hand tangent).
+function wristAngle(fl,dv){const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeRotationY(-dv*D2R).multiply(new THREE.Matrix4().makeRotationZ(-fl*D2R)));
+  return 2*Math.acos(clamp(Math.abs(q.w),0,1));}
+function bowden(c,fl,dv,extraRad){const phi=wristAngle(fl,dv)+(extraRad||0);const dL=-BOWDEN.c*phi;return {dlf:dL,dle:dL,drift:0,slack:2*dL,play:2*Math.abs(dL)/c.r*R2D};}
+function tipForce(f){ // servo stall × 50% → cable (eff) → MCP pulley; lever = MCP→tip, finger straight (worst)
+  const T=SERVO.stall*0.5/(RS/1000)*BOWDEN.eff;const tau=T*(f.r/1000);return {T,tau};}
+// wrist moment arms over the full range
+function wristArms(){
+  let minFlex=WR_DRUM.flex,minDev=1e9,maxDevSum=0,minDevSum=0;
+  for(let dv=-20;dv<=30;dv+=1){
+    const ang=-dv*D2R;const arms=[1,-1].map(s=>{const A=V(16.4*s*Math.sin(ang),0,16.4*s*Math.cos(ang));const St=V(-20,0,17*s);const d=A.clone().sub(St).normalize();return Math.abs(new THREE.Vector3().crossVectors(A,d).y);});
+    minDev=Math.min(minDev,...arms);
+    const L=[1,-1].map(s=>V(16.4*s*Math.sin(ang),0,16.4*s*Math.cos(ang)).distanceTo(V(-20,0,17*s)));
+    const L0=[1,-1].map(s=>V(0,0,16.4*s).distanceTo(V(-20,0,17*s)));const sum=L[0]+L[1]-L0[0]-L0[1];maxDevSum=Math.max(maxDevSum,sum);minDevSum=Math.min(minDevSum,sum);}
+  return {minFlex,minDev,devSlack:[minDevSum,maxDevSum]};
+}
+
+// ================= checks =================
+function obbOf(o){o.m.updateMatrixWorld();const e=o.m.matrixWorld.elements;
+  const ax=[V(e[0],e[1],e[2]),V(e[4],e[5],e[6]),V(e[8],e[9],e[10])];const half=[o.half.x*ax[0].length(),o.half.y*ax[1].length(),o.half.z*ax[2].length()];
+  ax.forEach(a=>a.normalize());return {c:V(e[12],e[13],e[14]),u:ax,e:half};}
+function obbOverlap(A,B,tol){
+  const R=[[0,0,0],[0,0,0],[0,0,0]],AR=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){R[i][j]=A.u[i].dot(B.u[j]);AR[i][j]=Math.abs(R[i][j])+1e-6;}
+  const tv=new THREE.Vector3().subVectors(B.c,A.c);const t=[tv.dot(A.u[0]),tv.dot(A.u[1]),tv.dot(A.u[2])];let ra,rb;
+  for(let i=0;i<3;i++){ra=A.e[i];rb=B.e[0]*AR[i][0]+B.e[1]*AR[i][1]+B.e[2]*AR[i][2];if(Math.abs(t[i])>ra+rb-tol)return false;}
+  for(let i=0;i<3;i++){ra=A.e[0]*AR[0][i]+A.e[1]*AR[1][i]+A.e[2]*AR[2][i];rb=B.e[i];if(Math.abs(t[0]*R[0][i]+t[1]*R[1][i]+t[2]*R[2][i])>ra+rb-tol)return false;}
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const i1=(i+1)%3,i2=(i+2)%3,j1=(j+1)%3,j2=(j+2)%3;
+    ra=A.e[i1]*AR[i2][j]+A.e[i2]*AR[i1][j];rb=B.e[j1]*AR[i][j2]+B.e[j2]*AR[i][j1];
+    if(Math.abs(t[i2]*R[i1][j]-t[i1]*R[i2][j])>ra+rb-tol)return false;}
+  return true;}
+function pointInOBB(o,p,shrink){const d=new THREE.Vector3().subVectors(p,o.c);for(let i=0;i<3;i++)if(Math.abs(d.dot(o.u[i]))>o.e[i]-shrink)return false;return true;}
+function segSegDist(p1,q1,p2,q2){ // closest distance between segments
+  const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2);const a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r);let s,t;
+  const c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b;
+  s=den>1e-9?clamp((b*f-c*e)/den,0,1):0;t=(b*s+f)/e;
+  if(t<0){t=0;s=clamp(-c/a,0,1);}else if(t>1){t=1;s=clamp((b-c)/a,0,1);}
+  return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));}
+const CORE=0.8; // skin core radius fraction for soft-contact checks (가정: 피부 20% 눌림 허용)
+function capsules(){ // finger/thumb segment capsules in world
+  const C=[];
+  FINGERS.forEach(f=>{const F=FG[f.key];[F.mcp,F.pip,F.dip].forEach((g,i)=>{const L=f.L[i];
+    C.push({n:f.name+(i+1),f:f.key,i,p:g.localToWorld(V(0,0,0)),q:g.localToWorld(V(i===2?L:L,0,0)),r:CORE*f.rS[i]*0.95});});});
+  [[TH.mcpG,THUMB.L[0],1],[TH.ip,THUMB.L[1],2]].forEach(([g,L,i])=>C.push({n:'엄지'+i,f:'thumb',i,p:g.localToWorld(V(0,0,0)),q:g.localToWorld(V(L,0,0)),r:CORE*THUMB.rS[i]*0.95}));
+  return C;
+}
+const PALM_CORE={c:V(50,-1.5,0),h:V(40,9.5,34)}; // palm core box in hand frame (palm skin shrunk ~4 mm, 가정)
+function capVsPalm(cp){ // penetration of a capsule into the palm core box (sampled)
+  let worst=-1e9;for(let t=0;t<=1.0001;t+=0.125){const w=cp.p.clone().lerp(cp.q,t);const l=hand.worldToLocal(w).sub(PALM_CORE.c);
+    const dx=Math.max(Math.abs(l.x)-PALM_CORE.h.x,0),dy=Math.max(Math.abs(l.y)-PALM_CORE.h.y,0),dz=Math.max(Math.abs(l.z)-PALM_CORE.h.z,0);
+    const out=Math.hypot(dx,dy,dz);const inside=out===0?-Math.min(PALM_CORE.h.x-Math.abs(l.x),PALM_CORE.h.y-Math.abs(l.y),PALM_CORE.h.z-Math.abs(l.z)):out;
+    worst=Math.max(worst,cp.r-inside);}
+  return worst;} // >0 = penetration (mm)
+const PALM_REST=(function(){const g=palmGeo();return {p:g.attributes.position.array,n:g.attributes.normal.array};})();
+function insidePalm(l){let best=1e9,bi=0;const a=PALM_REST.p;for(let i=0;i<a.length;i+=3){const d=(a[i]-l.x)**2+(a[i+1]-l.y)**2+(a[i+2]-l.z)**2;if(d<best){best=d;bi=i;}}
+  const n=PALM_REST.n;return (l.x-a[bi])*n[bi]+(l.y-a[bi+1])*n[bi+1]+(l.z-a[bi+2])*n[bi+2]<-1.0;}
+function palmContain(o){const out=[];const h=o.half;for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1]){const l=hand.worldToLocal(o.m.localToWorld(V(sx*h.x,sy*h.y,sz*h.z)));if(!insidePalm(l)){out.push(l);if(window.DBG)console.log('PALMOUT',o.name,l.toArray().map(v=>v.toFixed(1)).join(','));}}return out;}
+let CHK={};
+function runChecks(){
+  const ex=explode;if(ex>0){explodeList.forEach(([o,b])=>o.position.copy(b));scene.updateMatrixWorld(true);}
+  try{return runChecks0();}finally{if(ex>0){explodeList.forEach(([o,b,off])=>o.position.copy(b).addScaledVector(off,ex));scene.updateMatrixWorld(true);}}
+}
+function runChecks0(){
+  const R={};
+  const ob=OBB.map(obbOf);
+  // C1 rigid parts, all pairs in world (all frames), minus listed intentional contacts
+  R.rigid=[];for(let i=0;i<OBB.length;i++)for(let j=i+1;j<OBB.length;j++){
+    const a=OBB[i].name,b=OBB[j].name;if(ALLOWED.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))continue;
+    if(obbOverlap(ob[i],ob[j],0.2))R.rigid.push(a+'↔'+b);}
+  // C1b gimbal ring (sampled torus) vs hand + forearm rigid parts
+  R.ring=0;{const pts=[];for(let i=0;i<48;i++)for(let j=0;j<6;j++){const a=i/48*Math.PI*2,b=j/6*Math.PI*2;const rr=14+2.2*Math.cos(b);pts.push(wristDevG.localToWorld(V(2.2*Math.sin(b),rr*Math.sin(a),rr*Math.cos(a))));}
+    OBB.forEach((o,k)=>{if(!/손목뼈|손바닥 판|엄지 CMC|손목판/.test(o.name))return;pts.forEach(p=>{if(pointInOBB(ob[k],p,0.2))R.ring++;});});}
+  // C2 finger/thumb capsules: different fingers + thumb vs palm core + fingers (mid/distal) vs palm core
+  const C=capsules();R.caps=[];
+  for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){if(C[i].f===C[j].f)continue;
+    const d=segSegDist(C[i].p,C[i].q,C[j].p,C[j].q);if(d<C[i].r+C[j].r-0.3)R.caps.push(C[i].n+'↔'+C[j].n+' '+(C[i].r+C[j].r-d).toFixed(1));}
+  C.forEach(cp=>{if(cp.f!=='thumb'&&cp.i===0)return;const pen=capVsPalm(cp);if(pen>0.3)R.caps.push(cp.n+'↔손바닥 '+pen.toFixed(1));});
+  // C3 pins / links inside finger skin (analytic section)
+  R.pins=0;R.pinWorst=-9;
+  FINGERS.forEach(f=>{const F=FG[f.key];
+    const test=(g,p,zz,x0)=>{const [ry,rz]=fingerSkinR(f,x0);const v=Math.pow(p[1]/ry,2)+Math.pow(zz/rz,2);R.pinWorst=Math.max(R.pinWorst,v);if(v>1)R.pins++;};
+    test(F.root,f.fb1.a,LINK_Z+2,f.fb1.a[0]);test(F.pip,f.fb1.b,LINK_Z+2,f.L[0]+f.fb1.b[0]);
+    test(F.mcp,[0,f.fb2.a[1]],-LINK_Z-2,f.L[0]+f.fb2.a[0]);test(F.dip,f.fb2.b,-LINK_Z-2,f.L[0]+f.L[1]+f.fb2.b[0]);
+    [0,f.L[0],f.L[0]+f.L[1]].forEach(x=>test(null,[0,0],RAIL_Z+1.4,x));});
+  // C4 rigid parts inside skin (forearm / upper-arm envelopes)
+  R.outside=0;const outN=new Set();
+  OBB.forEach(o=>{if(o.grp==='hand'){palmContain(o).forEach(()=>{R.outside++;outN.add(o.name);});return;}const isFore=!!fore.getObjectById(o.m.id);const env=o.env==='upper'?'upper':(isFore?'fore':null);if(!env)return;
+    const frame=env==='upper'?rotG:fore,keys=env==='upper'?UA_KEYS:FA_KEYS,n=env==='upper'?UA_N:FA_N;const h=o.half,pts=[];
+    if(o.cyl){for(let a=0;a<16;a++){const c=Math.cos(a/16*Math.PI*2)*h.x,s=Math.sin(a/16*Math.PI*2)*h.z;pts.push(V(c,h.y,s),V(c,-h.y,s));}}
+    else{for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1])pts.push(V(sx*h.x,sy*h.y,sz*h.z));}
+    pts.forEach(p=>{const l=frame.worldToLocal(o.m.localToWorld(p.clone()));if(!insideEnv(keys,n,l,2.5)){R.outside++;outN.add(o.name);}});});
+  R.outNames=[...outN];
+  // (palm containment helper defined below)
+  // C5 sheaths inside forearm skin (forearm part)
+  R.shOut=0;SH.concat(WSH).forEach(o=>{if(!o.world)return;new THREE.CatmullRomCurve3(o.world,false,'centripetal').getPoints(120).forEach(w=>{const l=fore.worldToLocal(w.clone());if(l.x<-40&&l.x>-270&&!insideEnv(FA_KEYS,FA_N,l,1.0))R.shOut++;});});
+  // C6 sheaths/cables through solids (servos, pulleys, spine, wrist plate, carpal block, palm plate), holes allowed
+  R.cHit=0;const solids=OBB.map((o,i)=>({o,b:ob[i]})).filter(x=>/서보|풀리|척추|손목판|손목뼈|손바닥 판|CMC/.test(x.o.name));
+  const holes=HOLES.map(h=>obbOf({m:h.m,half:h.half}));const hitN=new Set();
+  if(explode<0.01)SH.concat(WSH).forEach(o=>{if(!o.world)return;new THREE.CatmullRomCurve3(o.world,false,'centripetal').getPoints(260).forEach(p=>{
+    solids.forEach(t=>{if(pointInOBB(t.b,p,0.4)&&!holes.some(h=>pointInOBB(h,p,-0.5))){R.cHit++;hitN.add(t.o.name);}});});});
+  R.cHitN=[...hitN];
+  // C7 forearm skin vs upper-arm skin at the elbow (forearm surface points x>-240 inside the upper-arm envelope)
+  R.elbowSkin=0;{const L=LBS[0];const a=L.m.geometry.attributes.position.array;let n=0,tot=0;
+    for(let k=0;k<L.loc.length;k+=3*7){if(L.loc[k]<-225||L.loc[k]>-120)continue;tot++;const l=rotG.worldToLocal(V(a[k],a[k+1],a[k+2]));if(insideEnv(UA_KEYS,UA_N,l,6))n++;}
+    R.elbowSkin=n;R.elbowSkinTot=tot;}
+  // C8 arm vs torso (capsule points of hand/forearm/upper arm beyond the shoulder vs torso ellipsoid core)
+  R.torso=0;{const pts=[];for(let x=-260;x<=0;x+=20)pts.push(fore.localToWorld(V(x,0,0)));for(let x=90;x<=300;x+=20)pts.push(rotG.localToWorld(V(x,0,0)));pts.push(hand.localToWorld(V(60,0,0)));
+    pts.forEach(p=>{const l=torso.worldToLocal(p.clone()).sub(torsoShell.position);const q=Math.pow(l.x/(torsoShell.scale.x+30),2)+Math.pow(l.y/(torsoShell.scale.y+30),2)+Math.pow(l.z/(torsoShell.scale.z+30),2);if(q<1)R.torso++;});}
+  // C9 four-bar: world pin distance vs design, transmission angle, coupling error 0..95, solver failures
+  let fbErr=0;FINGERS.forEach(f=>{const F=FG[f.key];
+    const A=F.root.localToWorld(V(f.fb1.a[0],f.fb1.a[1],LINK_Z)),B=F.pip.localToWorld(V(f.fb1.b[0],f.fb1.b[1],LINK_Z));
+    const A2=F.mcp.localToWorld(V(f.L[0]+f.fb2.a[0],f.fb2.a[1],-LINK_Z)),B2=F.dip.localToWorld(V(f.fb2.b[0],f.fb2.b[1],-LINK_Z));
+    fbErr=Math.max(fbErr,Math.abs(A.distanceTo(B)-F.c1),Math.abs(A2.distanceTo(B2)-F.c2));});
+  R.fbErr=fbErr;R.fbFail=FINGERS.filter(f=>!FG[f.key].ok).length+(TH.ok?0:1);
+  R.cpl=FB_STATIC.cpl;R.tmin=FB_STATIC.tmin;
+  R.pd=pinchDist('index');
+  CHK=R;return R;
+}
+const FB_STATIC=(function(){let cpl=0,tmin=90;
+  FINGERS.forEach(f=>{const c1=fbInit(f.L[0],f.fb1.a,f.fb1.b),c2=fbInit(f.L[1],f.fb2.a,f.fb2.b);
+    for(let d=0;d<=95;d+=1){const r1=fbSolve(f.L[0],f.fb1.a,f.fb1.b,c1,d*D2R,-1);if(!r1){cpl=99;continue;}const r2=fbSolve(f.L[1],f.fb2.a,f.fb2.b,c2,r1.t,-1);if(!r2){cpl=99;continue;}
+      cpl=Math.max(cpl,Math.abs(r1.t*R2D-d),Math.abs(r2.t*R2D-0.75*r1.t*R2D));tmin=Math.min(tmin,transAngle(r1,f.fb1.a),transAngle(r2,f.fb2.a));}});
+  const c=fbInit(THUMB.L[0],THUMB.fb.a,THUMB.fb.b);for(let d=0;d<=65;d++){const r=fbSolve(THUMB.L[0],THUMB.fb.a,THUMB.fb.b,c,d*D2R,-1);if(!r){cpl=99;continue;}tmin=Math.min(tmin,transAngle(r,THUMB.fb.a));}
+  return {cpl,tmin};})();
+function pinchDist(k){const F=FG[k];const p1=F.dip.localToWorld(V(F.f.L[2]*0.72,-F.f.rS[2]*0.85,0));
+  const p2=TH.ip.localToWorld(V(THUMB.L[1]*0.72,-THUMB.rS[2]*0.85,0));return p1.distanceTo(p2);}
+function padNormalDot(k){const F=FG[k];const a=F.dip.localToWorld(V(0,-1,0)).sub(F.dip.localToWorld(V(0,0,0)));const b=TH.ip.localToWorld(V(0,-1,0)).sub(TH.ip.localToWorld(V(0,0,0)));return a.dot(b);}
+function solvePinch(k){ // grid: finger flex × thumb flex × opposition → pad meets pad (pads facing)
+  const F=FG[k];let best=[1e9,0,0,0,0];
+  const ev=(fi,tf,to)=>{setFinger(F,fi*D2R);setThumb(tf,to);hand.updateMatrixWorld(true);const d=pinchDist(k);
+    const C=capsules();let pen=0;C.forEach(a=>{if(a.f!=='thumb')return;C.forEach(b=>{if(b.f===a.f)return;const dd=segSegDist(a.p,a.q,b.p,b.q);pen+=Math.max(0,a.r+b.r-0.3-dd);});const pp=capVsPalm(a);pen+=Math.max(0,pp-0.3);});
+    return [d+1*(1+padNormalDot(k))+40*pen,d];};
+  for(let fi=20;fi<=95;fi+=5)for(let tf=0;tf<=60;tf+=5)for(let to=0;to<=90;to+=5){const [c,d]=ev(fi,tf,to);if(c<best[0])best=[c,fi,tf,to,d];}
+  for(let it=0;it<4;it++){const [c0,f0,t0,o0]=best;const st=2.5/(it+1);
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const fi=clamp(f0+a*st,0,95),tf=clamp(t0+b*st,0,60),to=clamp(o0+c*st,0,90);const [cc,d]=ev(fi,tf,to);if(cc<best[0])best=[cc,fi,tf,to,d];}}
+  if(false&&window.DBG){setFinger(F,best[1]*D2R);setThumb(best[2],best[3]);hand.updateMatrixWorld(true);const C=capsules();const o=[];C.forEach(a=>{if(a.f!=='thumb')return;C.forEach(b=>{if(b.f===a.f)return;const dd=segSegDist(a.p,a.q,b.p,b.q);if(a.r+b.r-dd>0)o.push(a.n+'-'+b.n+':'+(a.r+b.r-dd).toFixed(1));});o.push(a.n+'-palm:'+capVsPalm(a).toFixed(1));});console.log('PINCH',k,best.map(v=>v.toFixed(1)).join(','),o.join(' '),'dot',padNormalDot(k).toFixed(2));}
+  return best;
+}
+let _chkT=null;function scheduleChecks(){clearTimeout(_chkT);_chkT=setTimeout(()=>{runChecks();renderChecks();updateTables();},80);}
+
+// ================= torque model =================
+const PAY=V(75,-30,0);
+const BODIES=[
+  {n:'손',m:0.42,g:hand,p:V(55,-2,3)},
+  {n:'아래팔(서보 9개·셸)',m:1.08,g:fore,p:V(-170,2,0)},
+  {n:'위팔',m:1.35,g:rotG,p:V(150,0,3)},
+  {n:'벌림 브래킷',m:0.15,g:abdG,p:V(-30,-40,-8)},
+  {n:'벌림 구동기',m:0.55,g:flexG,p:V(-75,0,-4)},
+];
+const ALPHA=5; // rad/s² (가정)
+const wristCap=(arm)=>{const F=SER0062.stall/(WR_DRUM.rs/1000);return [+(0.3*F*BOWDEN.eff*arm/1000).toFixed(2),+(0.5*F*BOWDEN.eff*arm/1000).toFixed(2),+(F*BOWDEN.eff*arm/1000).toFixed(2)];};
+const CAP={sflex:[15,45],sabd:[15,45],srot:[15,45],elbow:[11,32.9],pron:[3.1,10.3]};
+const JOINTS=[
+  {k:'sflex',n:'어깨 굽힘',g:flexG,ax:V(0,0,1)},{k:'sabd',n:'어깨 벌림',g:abdG,ax:V(1,0,0)},{k:'srot',n:'어깨 회전',g:rotG,ax:V(1,0,0)},
+  {k:'elbow',n:'팔꿈치',g:elbowG,ax:V(0,1,0)},{k:'pron',n:'아래팔 회전',g:pronG,ax:V(1,0,0)},
+  {k:'wflex',n:'손목 굽힘',g:wristFlexG,ax:V(0,0,1)},{k:'wdev',n:'손목 옆굽힘',g:wristDevG,ax:V(0,1,0)}];
+function isUnder(o,J){while(o){if(o===J)return true;o=o.parent;}return false;}
+const G=9.81;
+function jointLoads(withSpring,withLoad){
+  const bodies=BODIES.slice();if(withLoad)bodies.push({n:'물체',m:1.0,g:hand,p:PAY});
+  const kab=0.5*G*(0.42*0.623+1.08*0.403+1.35*0.150);
+  const u=rotG.localToWorld(V(1,0,0)).sub(rotG.getWorldPosition(V(0,0,0))).normalize();
+  const tauS=new THREE.Vector3().crossVectors(u,V(0,1,0)).multiplyScalar(kab);
+  return JOINTS.map(j=>{const pv=j.g.getWorldPosition(V(0,0,0));const a=j.ax.clone().applyQuaternion(j.g.getWorldQuaternion(new THREE.Quaternion()));
+    let tau=new THREE.Vector3(),I=0;
+    bodies.forEach(b=>{if(!isUnder(b.g,j.g))return;const r=b.g.localToWorld(b.p.clone()).sub(pv).multiplyScalar(0.001);
+      tau.add(new THREE.Vector3().crossVectors(r,V(0,-b.m*G,0)));const rp=r.clone().sub(a.clone().multiplyScalar(r.dot(a)));I+=b.m*rp.lengthSq();});
+    if(withSpring&&/^s/.test(j.k))tau.add(tauS);
+    return {j,t:Math.abs(tau.dot(a)),I};});
+}
+function worstLoads(){ // straight arm horizontal + 1 kg, no spring; acceleration term I·α with point masses
+  const sh=G*(1.35*0.150+1.08*(0.300+0.268-0.170)+0.42*(0.568+0.055)+1.0*(0.568+0.075));
+  const Ish=1.35*0.150**2+1.08*0.398**2+0.42*0.623**2+1.0*0.643**2;
+  const el=G*(1.08*0.098+0.42*0.323+1.0*0.343),Iel=1.08*0.098**2+0.42*0.323**2+1.0*0.343**2;
+  const wr=G*(0.42*0.055+1.0*0.075),Iwr=0.42*0.055**2+1.0*0.075**2;
+  const pr=G*(1.0*0.030+0.42*0.004)+0.3,Ipr=0.0015;
+  return {sflex:[sh,Ish],sabd:[sh,Ish],srot:[el,Iel],elbow:[el,Iel],pron:[pr,Ipr],wflex:[wr,Iwr],wdev:[wr,Iwr]};
+}
+
+// ================= tables =================
+let lastAudit=null;
+function updateTables(){
+  // 1. Bowden
+  const WR=wristArms();
+  let h='<table><tr><th>케이블</th><th>최대 ΔL mm</th><th>늘어짐 mm</th><th>유격°</th><th>판정</th></tr>';
+  ACT.forEach(c=>{let mx=0;for(let fl=-55;fl<=70;fl+=5)for(let dv=-20;dv<=30;dv+=5)mx=Math.max(mx,Math.abs(bowden(c,fl,dv).dlf));
+    const play=2*mx/c.r*R2D;const ok=mx<=0.5&&play<=3;
+    h+=`<tr><td>${c.name}</td><td>${mx.toFixed(2)}</td><td>${(2*mx).toFixed(2)}</td><td>${play.toFixed(1)}</td><td class="${ok?'ok':'bad'}">${ok?'통과':'실패'}</td></tr>`;});
+  {const c=ACT[4];let mx=0;for(let o=0;o<=90;o+=10)for(let fl=-55;fl<=70;fl+=25)mx=Math.max(mx,Math.abs(bowden(c,fl,0,o*D2R*1.0).dlf));
+   h+=`<tr><td>엄지 굽힘 (+CMC 맞섬 90°)</td><td>${mx.toFixed(2)}</td><td>${(2*mx).toFixed(2)}</td><td>${(2*mx/c.r*R2D).toFixed(1)}</td><td class="warn">텐셔너</td></tr>`;}
+  const cur=bowden(ACT[0],S.wflex,S.wdev);
+  h+=`</table><div class="note">현재 손목(${S.wflex}°, ${S.wdev}°): 손목 회전각 ${(wristAngle(S.wflex,S.wdev)*R2D).toFixed(0)}° → 검지 굴곡·신전 둘 다 ${cur.dlf.toFixed(2)} mm (같은 양이라 손가락 표류 0°). 모델(가정): 줄이 라이너 안쪽 벽에 붙는 양 = 간극 ${BOWDEN.c} mm × 시스 굽힘각 변화. 시스 압축·탄성은 미포함. 서보 쪽 조임 나사로 초기 장력. v1(가이드 사이 맨줄) 대비: 표류 18~24° → 0°, 늘어짐 10~17 mm → 0.4 mm 이하.</div>`;
+  document.getElementById('cableTbl').innerHTML=h;
+  // 2. tip force
+  let f='<table><tr><th>손가락</th><th>케이블 N</th><th>MCP N·m</th><th>지레 mm</th><th>손끝 N</th><th>판정</th></tr>';
+  FINGERS.forEach(fg=>{const a=ACT.find(c=>c.key===fg.key);const {T,tau}=tipForce(a);const lev=fg.L[0]+fg.L[1]+fg.L[2]+fg.rS[2]*0.5;const F=tau/(lev/1000);
+    f+=`<tr><td>${fg.name}</td><td>${T.toFixed(0)}</td><td>${tau.toFixed(2)}</td><td>${lev.toFixed(0)}</td><td>${F.toFixed(1)}</td><td class="${F>=10?'ok':'bad'}">${F>=10?'통과':'실패'}</td></tr>`;});
+  {const a=ACT[4];const {T,tau}=tipForce(a);const lev=THUMB.L[0]+THUMB.L[1]+4;const F=tau/(lev/1000);f+=`<tr><td>엄지</td><td>${T.toFixed(0)}</td><td>${tau.toFixed(2)}</td><td>${lev.toFixed(0)}</td><td>${F.toFixed(1)}</td><td class="${F>=10?'ok':'bad'}">${F>=10?'통과':'실패'}</td></tr>`;}
+  f+=`</table><div class="note">${SERVO.name}, 정지토크 ${SERVO.stall} N·m의 50% 사용 · 서보 풀리 r${RS} · 케이블 효율 ${BOWDEN.eff} (가정) · MCP 풀리 r${RF}. 지레 = 손가락을 편 상태 MCP→손끝 (최악). 서보 회전: MCP 95° → ${(RF*95/RS).toFixed(0)}° (360° 버스 서보). 케이블 1 mm 스테인리스 7×19 (파단 ~0.7 kN, 가정).</div>`;
+  document.getElementById('forceTbl').innerHTML=f;
+  // 3. wrist arms
+  const cf=wristCap(WR.minFlex),cd=wristCap(WR.minDev),W=worstLoads();
+  document.getElementById('wristTbl').innerHTML=`<table><tr><th>축</th><th>최소 모멘트 팔</th><th>연속/50%/정지 N·m</th><th>필요×2</th><th>판정</th></tr>
+   <tr><td>굽힘 (드럼)</td><td>${WR.minFlex.toFixed(1)} mm</td><td>${cf.join('/')}</td><td>${(2*(W.wflex[0]+W.wflex[1]*ALPHA)).toFixed(2)}</td><td class="${WR.minFlex>=8&&cf[1]>=2*(W.wflex[0]+W.wflex[1]*ALPHA)?'ok':'bad'}">${WR.minFlex>=8&&cf[1]>=2*(W.wflex[0]+W.wflex[1]*ALPHA)?'통과':'실패'}</td></tr>
+   <tr><td>옆굽힘 (링 옆 줄)</td><td>${WR.minDev.toFixed(1)} mm</td><td>${cd.join('/')}</td><td>${(2*(W.wdev[0]+W.wdev[1]*ALPHA)).toFixed(2)}</td><td class="${WR.minDev>=8&&cd[1]>=2*(W.wdev[0]+W.wdev[1]*ALPHA)?'ok':'bad'}">${WR.minDev>=8&&cd[1]>=2*(W.wdev[0]+W.wdev[1]*ALPHA)?'통과':'실패'}</td></tr></table>
+   <div class="note">v2: 푸시로드 폐기 → 케이블. 굽힘 = 손에 고정된 드럼 r${WR_DRUM.flex} (팔 일정), 옆굽힘 = 짐벌 링 양옆 r16.4에 줄 (−20…30° 전 범위 계산). 서보 SER0062 풀리 r${WR_DRUM.rs}: 굽힘 행정 ${(125*D2R*WR_DRUM.flex).toFixed(1)} mm → 서보 ${(125*WR_DRUM.flex/WR_DRUM.rs).toFixed(0)}° (SER0062 180° 한계 ${125*WR_DRUM.flex/WR_DRUM.rs<=180?'안':'초과'}). 옆굽힘 줄 두 개 길이 합 변화 ${WR.devSlack[0].toFixed(1)}…${WR.devSlack[1].toFixed(1)} mm → 스프링 텐셔너 필요.</div>`;
+  // torque
+  const cur2=jointLoads(document.getElementById('ckSpring').checked,document.getElementById('ckLoad').checked);
+  let t='<table><tr><th>관절</th><th>현재 정적</th><th>최악 정적</th><th>+가속</th><th>×2</th><th>연속/피크</th><th>판정</th></tr>';
+  cur2.forEach(({j,t:tc})=>{const [w,I]=W[j.k];const acc=I*ALPHA;const need=w+acc;
+    const cap=CAP[j.k]||(j.k==='wflex'?[cf[0],cf[2]]:[cd[0],cd[2]]);
+    let cls='ok',txt='OK';if(cap[1]<2*need){cls='bad';txt='부족';}else if(cap[0]<need){cls='warn';txt='연속 부족';}
+    t+=`<tr><td>${j.n}</td><td>${tc.toFixed(2)}</td><td>${w.toFixed(2)}</td><td>${acc.toFixed(2)}</td><td>${(2*need).toFixed(1)}</td><td>${cap[0]}/${cap[1]}</td><td class="${cls}">${txt}</td></tr>`;});
+  t+=`</table><div class="note">N·m. 최악 = 팔 쭉 편 수평 + 1 kg (스프링 없음). 가속 항 = 점질량 관성 × α ${ALPHA} rad/s² (가정). 질량(추정): 손 0.42, 아래팔 1.08 (v1 0.78 → 서보 9개·셸·베어링), 위팔 1.35 kg. 어깨·팔꿈치 구동기 능력은 가정 (BLDC 8308급 + 프린트 사이클로이드; 백래시·강성 미검증).</div>`;
+  document.getElementById('torqueTbl').innerHTML=t;
+  // stress
+  let s='<table><tr><th>부품</th><th>하중</th><th>응력 MPa</th><th>재료 / 허용(가정)</th><th>판정</th></tr>';
+  FINGERS.forEach(fg=>{const r1=fbSolve(fg.L[0],fg.fb1.a,fg.fb1.b,FG[fg.key].c1,0,-1);
+    const lever=Math.hypot(fg.fb1.b[0],fg.fb1.b[1]);const tauPIP=10*(fg.L[1]+fg.L[2]);const Fc=tauPIP/(lever*0.8);const sig=Fc/(1.5*4);const pin=Fc/(Math.PI*1*1);
+    s+=`<tr><td>${fg.name} 링크1</td><td>${Fc.toFixed(0)} N</td><td>${sig.toFixed(0)} / 핀 ${pin.toFixed(0)}</td><td>강판 1.5×4, M2 강핀 / 150</td><td class="${sig<150&&pin<150?'ok':'bad'}">${sig<150&&pin<150?'OK':'NG'}</td></tr>`;});
+  {const M1=10*45,I=Math.PI/64*(11**4-5**4)*0.6;const sig=M1*5.5/I;s+=`<tr><td>중지 기절골 (PLA, 홈 포함)</td><td>손끝 10 N</td><td>${sig.toFixed(1)}</td><td>PLA / 20</td><td class="${sig<20?'ok':'bad'}">${sig<20?'OK':'NG'}</td></tr>`;}
+  {const Mf=(0.42+1.0)*G*330,a=44,b=37,tw=2.5;const I=Math.PI/4*(a*b**3-(a-tw)*(b-tw)**3);const sig=Mf*b/I;s+=`<tr><td>아래팔 셸 (팔꿈치 쪽)</td><td>손+1 kg, 330 mm</td><td>${sig.toFixed(1)}</td><td>PLA 셸 2.5 mm / 20</td><td class="${sig<20?'ok':'bad'}">${sig<20?'OK':'NG'}</td></tr>`;}
+  {const Mf=(0.42+1.0)*G*330,I=Math.PI/64*(10**4-8**4);const sig=Mf*5/I;s+=`<tr><td>카본관 Ø10×8 (단독일 때)</td><td>같음</td><td>${sig.toFixed(0)}</td><td>카본 / 300</td><td class="${sig<300?'ok':'bad'}">${sig<300?'OK':'NG'}</td></tr>`;}
+  s+='</table><div class="note">추정: 링크 힘 = PIP 토크(손끝 10 N × 중절+말절 길이) / (레버 × 0.8). v1 링크(PLA 2.2×1.6, 레버 3.6~8 mm) ~30 MPa → v2 강판·레버 6.7~8.5 mm. 피로·충격 미검토.</div>';
+  document.getElementById('stressTbl').innerHTML=s;
+}
+function renderChecks(){
+  const c=CHK;const row=(ok,name,val)=>`<div><span class="${ok===true?'ok':ok===false?'bad':'warn'}">${ok===true?'통과':ok===false?'실패':'주의'}</span> ${name}: ${val}</div>`;
+  let h='';
+  h+=row(c.rigid.length===0,'C1 강체 겹침 (전 프레임, 현재 자세)',c.rigid.length+(c.rigid.length?' ('+c.rigid.slice(0,3).join(', ')+')':''));
+  h+=row(c.ring===0,'C1b 짐벌 링 ↔ 손목뼈·손바닥 판·손목판',c.ring);
+  h+=row(c.caps.length===0,'C2 손가락·엄지 캡슐끼리 + 손바닥 관통 (코어 '+CORE+'×피부)',c.caps.length+(c.caps.length?' ('+c.caps.slice(0,3).join(', ')+')':''));
+  h+=row(c.pins===0,'C3 핀·링크 피부 밖 돌출',c.pins+' (최대 '+Math.sqrt(Math.max(0,c.pinWorst)).toFixed(2)+'×반경)');
+  h+=row(c.outside===0,'C4 강체가 피부 밖 (아래팔·위팔)',c.outside+(c.outside?' ('+c.outNames.slice(0,3).join(', ')+')':''));
+  h+=row(c.shOut===0,'C5 시스가 아래팔 피부 밖',c.shOut);
+  h+=row(c.cHit===0,'C6 시스가 고체 관통 (구멍 모델 제외)',c.cHit+(c.cHit?' ('+c.cHitN.join(', ')+')':''));
+  h+=row(c.elbowSkin===0,'C7 아래팔 피부(팔꿈치축에서 43 mm 이후)가 위팔 피부 6 mm 넘게 파고듦',c.elbowSkin+'/'+c.elbowSkinTot);
+  h+=row(c.torso===0,'C8 팔이 몸통 속',c.torso);
+  h+=row(c.fbErr<1e-6&&c.fbFail===0,'C9 4절 길이 오차 / 해 없음',c.fbErr.toExponential(1)+' mm / '+c.fbFail);
+  h+=row(c.cpl<3&&c.tmin>=35,'C9b 4절 연동 오차(0~95°) / 최소 전달각',c.cpl.toFixed(2)+'° / '+c.tmin.toFixed(0)+'°');
+  h+=row(c.pd<3?true:null,'엄지-검지 패드 거리 (현재 자세)',c.pd.toFixed(1)+' mm');
+  h+=`<div class="note">검사 안 하는 것: 피부 자기교차, 시스끼리·케이블끼리 간섭, 손가락 레일·풀리의 세부 간섭, 어깨 브래킷 판의 자세별 간섭, 피부와 컵, 동하중·마찰·백래시, 시스 압축. 캡슐 검사는 피부 코어(80%)만 봄 — 피부 접촉(누름)은 허용.</div>`;
+  document.getElementById('checks').innerHTML=h;
+  document.getElementById('chk').innerHTML='<b>점검</b> 강체 '+c.rigid.length+' · 링 '+c.ring+' · 캡슐 '+c.caps.length+' · 핀돌출 '+c.pins+' · 피부밖 '+(c.outside+c.shOut)+' · 시스관통 '+c.cHit+' · 팔꿈치피부 '+c.elbowSkin+' · 몸통 '+c.torso+' · 4절 '+c.fbErr.toExponential(0)+' mm';
+}
+// audit over presets and joint extremes
+function runAudit(){
+  const save=Object.assign({},S);const saveCup=showCup;const rows=[];
+  const poses=[];
+  Object.keys(HAND_PRE).forEach(k=>poses.push(['손 '+HAND_PRE[k][0],()=>{applyHandRaw(k);}]));
+  Object.keys(ARM_PRE).forEach(k=>poses.push(['팔 '+ARM_PRE[k][0],()=>{Object.assign(S,HAND_PRE.open[1]);applyArmRaw(k);}]));
+  const ext=[{elbow:100},{elbow:0,sflex:160},{sabd:150},{srot:60,elbow:90},{srot:-70,elbow:90},{pron:80},{pron:-80},{wflex:70,wdev:30},{wflex:-55,wdev:-20},{wflex:70,wdev:-20},{wflex:-55,wdev:30},
+    {topp:90,tflex:60},{topp:90,tflex:0},{topp:0,tflex:60}];
+  ext.forEach(e=>poses.push(['극단 '+Object.entries(e).map(([k,v])=>k+'='+v).join(','),()=>{Object.assign(S,HAND_PRE.open[1],{wflex:0,wdev:0,pron:0,elbow:85,sflex:15,sabd:0,srot:0},e);}]));
+  let tot=0;
+  poses.forEach(([n,fn])=>{fn();setJoints();scene.updateMatrixWorld(true);updateCables();deformSkin();const c=runChecks();
+    const bad=c.rigid.length+c.ring+c.caps.length+c.pins+c.outside+c.shOut+c.cHit+c.elbowSkin+c.torso+c.fbFail;tot+=bad;
+    rows.push(`<tr><td>${n}</td><td>${c.rigid.length}</td><td>${c.ring}</td><td>${c.caps.length}</td><td>${c.pins}</td><td>${c.outside+c.shOut}</td><td>${c.cHit}</td><td>${c.elbowSkin}</td><td>${c.torso}</td><td class="${bad?'bad':'ok'}">${bad}</td></tr>`+(bad?`<tr><td colspan="10" class="note">${[].concat(c.rigid,c.caps,c.outNames,c.cHitN).slice(0,6).join(' · ')}</td></tr>`:''));});
+  Object.assign(S,save);showCup=saveCup;syncSliders();update();
+  lastAudit={tot,n:poses.length};
+  const pads=['pinch','t_middle','t_ring','t_little'].map(k=>[HAND_PRE[k][0],PINCH_CACHE[k]?PINCH_CACHE[k][4]:NaN]);
+  const padTxt=pads.map(([n,d])=>`${n} ${d.toFixed(1)} mm`).join(' · ');const padOk=pads.every(([,d])=>d<=3);
+  document.getElementById('auditOut').innerHTML=`<div class="${padOk?'ok':'bad'}">엄지 패드 접촉 (목표 ≤3 mm): ${padTxt}</div><div class="${tot?'bad':'ok'}">전체 자세 점검: ${poses.length}개 자세, 문제 합계 ${tot}</div><table><tr><th>자세</th><th>강체</th><th>링</th><th>캡슐</th><th>핀</th><th>피부밖</th><th>시스</th><th>팔꿈</th><th>몸통</th><th>합</th></tr>${rows.join('')}</table>`;
+}
+document.getElementById('parts').innerHTML=`
+<b>구동기 총 13개 = 손가락·엄지 6 + 손목 2 + 아래팔 회전 1 + 팔꿈치 1 + 어깨 3</b><br>
+· 손가락 4 + 엄지 굽힘 + 엄지 맞섬 = 6개: ${SERVO.name}. 아래팔 2줄×3 (앞줄 혼 아래, 뒷줄 혼 위), 풀리 r${RS}, 풀-풀 케이블 + 보우덴 시스.<br>
+· 손목 2개: ${SER0062.name}. 굽힘 = 손 쪽 드럼 r12, 옆굽힘 = 짐벌 링 양옆 줄. 둘 다 보우덴.<br>
+· 아래팔 회전 1개: 35 kg·cm급 버스 서보(멀티턴, 가정), 요크의 내치 링기어 r24 : 피니언 r8 = 3:1, 크로스롤러 베어링 1개(ID 44/OD 72, 가정). 아래팔 전체가 돎.<br>
+· 팔꿈치: BLDC 8308급 + 사이클로이드 10:1 + 벨트 1.46:1 (위팔 안). 한계 0~100° (위팔·아래팔 피부 간섭 검사 결과).<br>
+· 어깨 3축: BLDC + 사이클로이드 20:1 (가정, 피크 45 N·m는 미검증), 굽힘 구동기는 몸통 껍질 안. 중력보상: 몸통 안 코일 스프링 + 케이블·풀리 (이상적 0길이 스프링 근사, 팔 모멘트 50%).<br>
+<b>엄지 (v2)</b>: 맞섬 축 = 검지 중수골과 평행 (손 +X), CMC = 손바닥쪽·요골쪽 (20,−12,26). 숨은 연동 없음: 맞섬 1 + 굽힘 1 (MCP 입력, IP는 4절) = 구동기 2.<br>
+<b>아래팔 크기</b>: 서보 9개 때문에 팔꿈치 쪽 단면 ~94×80 mm, 손목 쪽 60×40 — 사람보다 약간 굵음 (추정).<br>
+<b>가정</b>: 모든 치수·질량·토크·효율은 추정. 외부 3D 에셋 없음 (전부 코드 생성).`;
+
+// ================= UI =================
+const slDiv=document.getElementById('sliders');const slEls={};
+SL.forEach(([k,n,a,b])=>{const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<label>${n}</label><input type="range" min="${a}" max="${b}" step="1" value="${S[k]}"><output>${S[k]}</output>`;
+  const inp=r.querySelector('input'),out=r.querySelector('output');
+  inp.addEventListener('input',()=>{S[k]=+inp.value;out.textContent=inp.value;curHand='';curArm='';markBtns();update();});
+  slEls[k]={inp,out};slDiv.appendChild(r);});
+function syncSliders(){SL.forEach(([k])=>{slEls[k].inp.value=S[k];slEls[k].out.textContent=Math.round(S[k]);});}
+const HAND_PRE={
+  open:['펴기',{index:0,middle:0,ring:0,little:0,tflex:0,topp:0}],
+  fist:['주먹',{index:92,middle:93,ring:93,little:93,tflex:20,topp:30}],
+  pinch:['집기(엄지-검지)',{index:40,middle:5,ring:8,little:10},'index'],
+  point:['가리키기',{index:0,middle:92,ring:93,little:93,tflex:30,topp:30}],
+  v:['브이',{index:0,middle:0,ring:93,little:93,tflex:35,topp:45}],
+  cup:['컵 잡기',{index:42,middle:46,ring:50,little:55,tflex:10,topp:28}],
+  t_middle:['엄지-중지',{index:0,middle:50,ring:5,little:8},'middle'],
+  t_ring:['엄지-약지',{index:0,middle:0,ring:55,little:10},'ring'],
+  t_little:['엄지-소지',{index:0,middle:0,ring:10,little:70},'little'],
+};
+const ARM_PRE={
+  down:['팔 내리기',{sflex:0,sabd:0,srot:0,elbow:0,pron:0,wflex:0,wdev:0}],
+  reach:['앞으로 뻗기',{sflex:90,sabd:0,srot:0,elbow:0,pron:-80,wflex:0,wdev:0}],
+  cuplift:['물컵 들기',{sflex:20,sabd:5,srot:0,elbow:95,pron:0,wflex:-10,wdev:0}],
+  wave:['손 흔들기',{sflex:15,sabd:75,srot:-70,elbow:100,pron:0,wflex:0,wdev:0}],
+};
+const PINCH_CACHE={};
+function applyHandRaw(k){Object.assign(S,HAND_PRE[k][1]);const tgt=HAND_PRE[k][2];
+  if(tgt){if(!PINCH_CACHE[k]){const save=Object.assign({},S);scene.updateMatrixWorld(true);PINCH_CACHE[k]=solvePinch(tgt);Object.assign(S,save);}
+    const b=PINCH_CACHE[k];S[tgt]=Math.round(b[1]*2)/2;S.tflex=Math.round(b[2]*2)/2;S.topp=Math.round(b[3]*2)/2;}}
+function applyArmRaw(k){Object.assign(S,ARM_PRE[k][1]);if(k==='cuplift')Object.assign(S,HAND_PRE.cup[1]);if(k==='wave')Object.assign(S,HAND_PRE.open[1]);}
+let curHand='open',curArm='';
+function applyHand(k){curHand=k;applyHandRaw(k);syncSliders();update();markBtns();}
+function applyArm(k){curArm=k;waving=(k==='wave');showCup=(k==='cuplift');applyArmRaw(k);if(k==='cuplift')curHand='cup';if(k==='wave')curHand='open';syncSliders();update();markBtns();}
+const hp=document.getElementById('handPre'),ap=document.getElementById('armPre');
+Object.entries(HAND_PRE).forEach(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>applyHand(k);hp.appendChild(b);});
+Object.entries(ARM_PRE).forEach(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>applyArm(k);ap.appendChild(b);});
+document.getElementById('btnAudit').onclick=()=>runAudit();
+const MODES={skin:'사실(피부)',xray:'X-ray',exploded:'분해도'};
+const mb=document.getElementById('modeBtns');
+Object.entries(MODES).forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{setMode(k);markBtns();};mb.appendChild(b);});
+const VIEWS={front:'앞',side:'옆',top:'위',hand:'손 근접',grip:'엄지쪽',palm:'손바닥',elbow:'팔꿈치',arm:'팔 전체',shoulder:'어깨'};
+const vb=document.getElementById('viewBtns');
+Object.entries(VIEWS).forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{setView(k);markBtns();};vb.appendChild(b);});
+let curView='front';
+function markBtns(){
+  hp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curHand));
+  ap.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curArm));
+  mb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===mode));
+  vb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===curView));
+}
+function setMode(m){mode=m;explode=m==='exploded'?1:0;
+  skinMeshes.forEach(s=>{s.visible=m!=='exploded';});
+  const x=m==='xray';
+  SKINMATS.forEach(mt=>{mt.transparent=x;mt.opacity=x?0.13:1;mt.depthWrite=!x;mt.needsUpdate=true;});
+  skinMeshes.forEach(s=>{s.castShadow=!x;});
+  torsoShell.material.transparent=x;torsoShell.material.opacity=x?0.15:1;torsoShell.material.depthWrite=!x;torsoShell.material.needsUpdate=true;
+  faShell.visible=m!=='skin';
+  document.getElementById('modeTxt').textContent='모드: '+MODES[m]+(m==='skin'?' — 속을 보려면 X-ray':'');
+  update();
+}
+['ckSpring','ckLoad'].forEach(id=>document.getElementById(id).addEventListener('change',update));
+document.getElementById('ckLabels').addEventListener('change',e=>{showLabels=e.target.checked;});
+document.getElementById('ckTheme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.checked?'dark':'light';applyTheme();});
+
+// ================= views =================
+function panelW(){return (!document.body.classList.contains('nopanel')&&innerWidth>720)?376:0;}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);const pw=panelW();
+  const ph=(!document.body.classList.contains('nopanel')&&w<=720)?Math.round(0.46*h):0;
+  if(pw){camera.aspect=(w+pw)/h;camera.setViewOffset(w+pw,h,pw,0,w,h);}
+  else if(ph){camera.aspect=w/(h+ph);camera.setViewOffset(w,h+ph,0,ph,w,h);}
+  else{camera.clearViewOffset();camera.aspect=w/h;}
+  camera.updateProjectionMatrix();}
+addEventListener('resize',resize);
+function setView(v){curView=v;scene.updateMatrixWorld(true);resize();
+  const dirIn=(g,x,y,z)=>V(x,y,z).normalize().applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
+  let tgt,dir,up,ext;
+  const mid=()=>fore.localToWorld(V(-110,0,0)).add(hand.localToWorld(V(70,0,0))).multiplyScalar(0.5);
+  if(v==='front'){tgt=mid();dir=dirIn(fore,0.55,0.75,0.75);up=dirIn(fore,0,1,0);ext=470;}
+  else if(v==='side'){tgt=mid();dir=dirIn(fore,0,0.12,1);up=dirIn(fore,0,1,0);ext=500;}
+  else if(v==='top'){tgt=mid();dir=dirIn(fore,0,1,0.001);up=dirIn(fore,0,0,1);ext=500;}
+  else if(v==='hand'){tgt=hand.localToWorld(V(55,-5,5));dir=dirIn(hand,0.5,0.8,0.65);up=dirIn(hand,0,1,0);ext=250;}
+  else if(v==='grip'){tgt=hand.localToWorld(V(70,-20,10));dir=dirIn(hand,0.35,-0.25,1);up=dirIn(hand,0,1,0);ext=240;}
+  else if(v==='palm'){tgt=hand.localToWorld(V(55,0,5));dir=dirIn(hand,0.1,-1,0.25);up=dirIn(hand,0,0,1);ext=270;}
+  else if(v==='elbow'){tgt=elbowG.localToWorld(V(-10,0,20));dir=dirIn(rotG,0.15,0.9,-0.35);up=dirIn(rotG,-1,0,0);ext=360;}
+  else if(v==='arm'){const a=V(0,0,0),b=hand.localToWorld(V(60,0,0));tgt=a.clone().add(b).multiplyScalar(0.5).add(V(0,-60,0));dir=V(0.62,0.3,-0.72);up=V(0,1,0);ext=1050;}
+  else if(v==='shoulder'){tgt=V(-20,-60,10);dir=V(0.5,0.35,-0.8);up=V(0,1,0);ext=420;}
+  const phv=(!document.body.classList.contains('nopanel')&&innerWidth<=720)?0.46*innerHeight:0;
+  const t=Math.tan(camera.fov*D2R/2)*((innerHeight-phv)/innerHeight),visA=Math.max(0.4,(innerWidth-panelW())/(innerHeight-phv));
+  const dist=Math.max(ext/2/t,ext/2/(t*visA))*1.05;
+  camera.position.copy(tgt).addScaledVector(dir.normalize(),dist);camera.up.copy(up.normalize());
+  controls.target.copy(tgt);camera.lookAt(tgt);controls.update();
+  key.target.position.copy(tgt);key.position.copy(tgt).add(V(700,900,-600));
+}
+
+// ================= hash =================
+function parseHash(){
+  const h={};location.hash.replace(/^#/,'').split('&').forEach(kv=>{if(!kv)return;const [k,v]=kv.split('=');h[decodeURIComponent(k)]=decodeURIComponent(v||'');});
+  if(h.panel==='0')document.body.classList.add('nopanel');
+  if(h.theme)document.documentElement.dataset.theme=h.theme;
+  if(h.arm&&ARM_PRE[h.arm])applyArm(h.arm);
+  if(h.preset&&HAND_PRE[h.preset])applyHand(h.preset);
+  SL.forEach(([k,,a,b])=>{if(h[k]!==undefined)S[k]=clamp(+h[k],a,b);});
+  if(h.spring==='0')document.getElementById('ckSpring').checked=false;
+  if(h.labels==='1'){showLabels=true;document.getElementById('ckLabels').checked=true;}
+  if(h.wave==='0')waving=false;if(h.wave==='1')waving=true;
+  if(h.debug)window.DBG=1;if(h.debug)scene.traverse(o=>{if(o.geometry&&o.geometry.attributes&&o.geometry.attributes.position){const a=o.geometry.attributes.position.array;for(let i=0;i<a.length;i++)if(!isFinite(a[i])){console.log('NaN geo',o.type,o.position.toArray().join(','));break;}}});
+  syncSliders();setMode(MODES[h.mode]?h.mode:'skin');applyTheme();setView(VIEWS[h.view]?h.view:'front');markBtns();
+  runChecks();renderChecks();updateTables();
+  if(h.audit==='1')runAudit();
+}
+window.addEventListener('hashchange',parseHash);
+
+// ================= loop =================
+const clock=new THREE.Clock();
+function updateLabels(){lblDivs.forEach(({l,d})=>{if(!showLabels||!l.obj.visible){d.style.display='none';return;}
+  const p=l.obj.localToWorld(l.p.clone()).project(camera);if(p.z>1){d.style.display='none';return;}
+  d.style.display='block';d.style.left=((p.x+1)/2*innerWidth)+'px';d.style.top=((1-p.y)/2*innerHeight)+'px';});}
+let lastWave=0;
+function loop(){requestAnimationFrame(loop);
+  if(waving){const t=clock.getElapsedTime();if(t-lastWave>1/30){lastWave=t;S.wdev=5+22*Math.sin(t*5);update();}}
+  controls.update();renderer.render(scene,camera);updateLabels();}
+resize();applyTheme();captureRest();
+applyHand('open');
+parseHash();
+loop();
+</script><div class="lbl" style="display: none;">어깨 굽힘 BLDC+사이클로이드</div><div class="lbl" style="display: none;">어깨 벌림 구동기</div><div class="lbl" style="display: none;">어깨 회전 구동기</div><div class="lbl" style="display: none;">중력보상 스프링(몸통 안)</div><div class="lbl" style="display: none;">팔꿈치 BLDC+사이클로이드(이두근 자리)</div><div class="lbl" style="display: none;">아래팔 회전: 크로스롤러 + 내치 링기어 3:1</div><div class="lbl" style="display: none;">아래팔 외골격 셸 (PLA 2.5 mm)</div><div class="lbl" style="display: none;">카본관 Ø10×8 (척골 자리)</div><div class="lbl" style="display: none;">아래팔 회전 서보 (피니언 r8 : 링 r24 = 3:1)</div><div class="lbl" style="display: none;">손목 서보 SER0062 ×2 (케이블 구동)</div><div class="lbl" style="display: none;">서보 검지</div><div class="lbl" style="display: none;">서보 중지</div><div class="lbl" style="display: none;">서보 약지</div><div class="lbl" style="display: none;">서보 소지</div><div class="lbl" style="display: none;">서보 엄지 굽힘</div><div class="lbl" style="display: none;">서보 엄지 맞섬</div><div class="lbl" style="display: none;">손목 짐벌 링 (2축, 속으로 시스 통과)</div><div class="lbl" style="display: none;">손목 굽힘 드럼 r12</div><div class="lbl" style="display: none;">손바닥 판 (케이블 창)</div><div class="lbl" style="display: none;">4절 링크 1 (강판 1.5 mm)</div><div class="lbl" style="display: none;">4절 링크 2</div><div class="lbl" style="display: none;">MCP 풀리 r8</div><div class="lbl" style="display: none;">엄지 맞섬 드럼 (축 = 검지 중수골과 평행)</div><div class="lbl" style="display: none;">엄지 MCP 풀리 r7</div>
+<script src="verify_v2.js"></script><pre>VERIFY_BEGIN{"tipForce":{"index":{"N@1":6.84,"N@30":7.97,"N@60":9.81,"N@90":16.49,"page":12.02},"middle":{"N@1":6.55,"N@30":7.26,"N@60":8.79,"N@90":14.39,"page":10.89},"ring":{"N@1":7,"N@30":7.64,"N@60":9.08,"N@90":14.64,"page":11.52},"little":{"N@1":8.46,"N@30":9.52,"N@60":11.15,"N@90":18.45,"page":14.33}},"ringGear":{"CF77 pron-80":4.5,"B30B pron-80":4.5,"spine pron-80":2.07,"CF77 pron0":4.5,"B30B pron0":4.5,"spine pron0":2.12,"CF77 pron80":4.5,"B30B pron80":4.5,"spine pron80":2.07},"outerRace":{"el0":0,"el10":0,"el20":0,"el30":0,"el40":0,"el50":0,"el60":0,"el70":"20v 0.23mm","el80":"43v 1.31mm","el90":"43v 1.31mm","el100":"86v 1.31mm"},"cylAxis":["어깨 굽힘 구동기 reg(40,23,40) geo(40,40,23)","어깨 벌림 구동기 reg(30,22,30) geo(22,30,30)","어깨 회전 구동기 reg(33,20,33) geo(20,33,33)","회전 피니언 reg(8,2.5,8) geo(2.5,8,8)"],"coverage":{"mech":189,"registered":39},"elbowSkin":{"el85":11.39,"el100":20.23,"el110":22.83,"el120":27.33,"el130":33.66},"torso":{"down":{"realDepth":10.36,"pageC8":0},"default":{"realDepth":9.82,"pageC8":0}},"sheath":{"maxAbsdL":7.94,"minR":1.94,"detail":{"검지 굴곡":{"dLmax":-6.38,"minR":5.89},"검지 신전":{"dLmax":-4.47,"minR":10.68},"중지 굴곡":{"dLmax":-5.99,"minR":7.19},"중지 신전":{"dLmax":-5.01,"minR":9.28},"약지 굴곡":{"dLmax":-5.98,"minR":6.5},"약지 신전":{"dLmax":-5.98,"minR":6.98},"소지 굴곡":{"dLmax":-6.04,"minR":4.92},"소지 신전":{"dLmax":-6.79,"minR":5.14},"엄지 굽힘 굴곡":{"dLmax":-7.44,"minR":3.57},"엄지 굽힘 신전":{"dLmax":-4.48,"minR":9.92},"엄지 맞섬 굴곡":{"dLmax":-7.94,"minR":1.94},"엄지 맞섬 신전":{"dLmax":-4.7,"minR":2.46}}},"pads":{"pinch":[7.16,45.83,1.04,51.04,6.27],"t_middle":[10.6,56.46,20,45,9.47],"t_ring":[13.16,57.5,24.58,60.42,11.76],"t_little":[6.43,80.83,52.5,90,5.77]},"random":{"arm":"6/150","hand":"80/150"},"elbowPron":["위팔 옆판-↔손목 서보 굽힘"],"reach":397.76,"spring":{"worst_sflex":18.97,"horiz1kg_spring":10.73,"horiz1kg_nospring":15.14,"horiz0_spring":4.42}}VERIFY_END</pre>
+
+</body></html>

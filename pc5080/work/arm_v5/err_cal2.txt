@@ -1,0 +1,9 @@
+[24488:16584:1117/131004.522:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[24488:16584:1117/131004.522:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[24488:39868:1117/131110.276:ERROR:components\system_cpu\cpu_probe_win.cc:112] PdhAddEnglishCounter failed for '\Hyper-V Hypervisor Logical Processor(_Total)\% Total Run Time': 대기 작동이 시간 초과되었습니다. (0x80070102)
+[24488:34256:1117/131112.787:ERROR:components\webapps\browser\web_contents\web_app_url_loader.cc:285] Error loading about:blank page took too long to load.
+[24488:34256:1117/131113.843:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (68.3986s) location=Button@ui\views\controls\button\button.cc:669
+[24488:34256:1117/131113.843:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (65.9618s) location=Button@ui\views\controls\button\button.cc:669
+[24488:34256:1117/131113.843:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (65.9618s) location=Button@ui\views\controls\button\button.cc:669
+[24488:34256:1117/131113.843:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (65.9618s) location=Button@ui\views\controls\button\button.cc:669
+[24488:34256:1117/131113.843:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (64.9567s) location=TabIcon@chrome\browser\ui\views\tabs\tab\tab_icon.cc:92

@@ -1,0 +1,70 @@
+// ================= tip force with the four-bar Jacobian (pad point) =================
+const XC_USE=0.5, XC_CONT=0.25;
+function padJ(F,deg){const f=F.f;const pt=d=>{setFinger(F,d*D2R);F.root.updateMatrixWorld(true);return F.dip.localToWorld(V(f.L[2]*0.72,-f.rS[2]*0.85,0));};
+  return pt(deg-0.25).distanceTo(pt(deg+0.25))/(0.5*D2R);}
+function sprT(deg,r){return (RSPR.F0+RSPR.k*(r+0.3)*deg*D2R)*(r+0.3);} // return-spring torque at the MCP, N·mm
+function effOf(key){const fc=FC.find(c=>c.k===(key==='ring'||key==='little'?'ringlittle':key));const t=fingerFull(fc);const tt=t.find(x=>x.branch===key)||t[0];return pathEff(tt.guides);}
+function tipForces(){const save=Object.assign({},S);const out=[];const T0=XC_USE*XC.stall/(R_SP/1000),Tc=XC_CONT*XC.stall/(R_SP/1000);
+  const effAt=(p)=>{Object.assign(S,save,ZERO,p);setJoints();scene.updateMatrixWorld(true);updateCables(false);const e={};['index','middle','ring','little','tflex'].forEach(k=>e[k]=effOf(k));return e;};
+  const e0=effAt({}),e70=effAt({wflex:70});
+  Object.assign(S,save,ZERO);setJoints();scene.updateMatrixWorld(true);
+  FINGERS.forEach(f=>{const F=FG[f.key];const share=(f.key==='ring'||f.key==='little')?0.5:1;const row={n:f.name,T:T0*e0[f.key].e*share,eff:e0[f.key].e,eff70:e70[f.key].e};
+    [0,30,60,90].forEach(d=>{const J=padJ(F,d);row['f'+d]=(T0*e0[f.key].e*share*RF-sprT(d,RF))/J;row['c'+d]=(Tc*e0[f.key].e*share*RF-sprT(d,RF))/J;row['w'+d]=(T0*e70[f.key].e*share*RF-sprT(d,RF))/J;row['J'+d]=J;});out.push(row);});
+  {const J=d=>{const tip=x=>{setThumb(S.tA,S.tB,x);hand.updateMatrixWorld(true);return TH.ip.localToWorld(V(THUMB.L[1]*0.7,-THUMB.rS[2]*0.85,0));};return tip(d-0.25).distanceTo(tip(d+0.25))/(0.5*D2R);};
+   const row={n:'엄지',T:T0*e0.tflex.e,eff:e0.tflex.e,eff70:e70.tflex.e};[0,30,60].forEach(d=>{const j=J(d);row['f'+d]=(T0*e0.tflex.e*RF_T-sprT(d,RF_T))/j;row['c'+d]=(Tc*e0.tflex.e*RF_T-sprT(d,RF_T))/j;row['w'+d]=(T0*e70.tflex.e*RF_T-sprT(d,RF_T))/j;row['J'+d]=j;});row.f90=NaN;row.w90=NaN;out.push(row);}
+  Object.assign(S,save);setJoints();scene.updateMatrixWorld(true);updateCables(false);
+  const spoolDeg=95*RF/R_SP;out.fist={spoolDeg,t:spoolDeg/(XC.rpm*6),t5:spoolDeg/(81*6),tRL:2*spoolDeg/(XC.rpm*6)};return out;}
+// ================= wrist cable study: finger cables through the axes intersection =================
+let CABR=null;
+function gridW(n){const a=[];for(let i=0;i<n;i++)a.push(lerp(-55,70,i/(n-1)));const b=[];for(let i=0;i<n;i++)b.push(lerp(-20,30,i/(n-1)));return [a,b];}
+function cableStudy(full){const save=Object.assign({},S);const [A5,B5]=gridW(5),[A11,B11]=gridW(11);const rows={};FC.forEach(fc=>rows[fc.k]={dL:0,tab:[],res:0,fit:true,bendMax:0});
+  const pose=(fl,dv)=>{Object.assign(S,save,{wflex:fl,wdev:dv});setJoints();scene.updateMatrixWorld(true);};
+  A5.forEach((fl,i)=>B5.forEach((dv,j)=>{pose(fl,dv);FC.forEach(fc=>{const r=filletLen(foreWrist(fc));const d=r.L-FL0[fc.k];const R=rows[fc.k];(R.tab[i]=R.tab[i]||[])[j]=d;R.dL=Math.max(R.dL,Math.abs(d));
+    r.bends.forEach(b=>{if(b.t==='wrist'){if(!b.fit)R.fit=false;R.bendMax=Math.max(R.bendMax,b.al*R2D);}});});}));
+  const bil=(tab,fl,dv)=>{const u=(fl+55)/125*4,v=(dv+20)/50*4;const i=Math.min(3,Math.floor(u)),j=Math.min(3,Math.floor(v));const s=u-i,t=v-j;return (1-s)*(1-t)*tab[i][j]+s*(1-t)*tab[i+1][j]+(1-s)*t*tab[i][j+1]+s*t*tab[i+1][j+1];};
+  A11.forEach(fl=>B11.forEach(dv=>{pose(fl,dv);FC.forEach(fc=>{const d=filletLen(foreWrist(fc)).L-FL0[fc.k];const R=rows[fc.k];R.res=Math.max(R.res,Math.abs(d-bil(R.tab,fl,dv)));});}));
+  let clear=99,clearN='',hit=0,hitN=[],out=0,outN={};
+  if(full!==false)A5.forEach(fl=>B5.forEach(dv=>{pose(fl,dv);updateCables(false);deformSkin();const c=cableCheck();if(c.clear<clear){clear=c.clear;clearN=c.clearN+' @'+fl.toFixed(0)+'/'+dv.toFixed(0);}hit+=c.hit;c.hitN.forEach(n=>{if(!hitN.includes(n))hitN.push(n);});out+=c.out;Object.assign(outN,c.outN);}));
+  // thumb cables vs CMC motion (coupling, compensated in software)
+  const th={};const L0t={};Object.assign(S,save,ZERO);setJoints();scene.updateMatrixWorld(true);
+  const tl=k=>{const t=thumbTail(k);const P=[[W2(hand,12,0,0),'free']].concat(t.pre,[[t.w.T,'free']]);return filletLen(P).L+t.w.len-t.w.T.distanceTo(P[P.length-2][0])+P[P.length-2][0].distanceTo(t.w.T)-0;};
+  ['tflex','tA','tB'].forEach(k=>{L0t[k]=tl(k);th[k]=[1e9,-1e9];});
+  for(const a of[0,40,80])for(const b of[-20,15,50]){Object.assign(S,save,ZERO,{tA:a,tB:b});setJoints();scene.updateMatrixWorld(true);['tflex','tA','tB'].forEach(k=>{let d=tl(k)-L0t[k];if(k==='tA')d+=a*D2R*(R_CMC+0.3);if(k==='tB')d+=b*D2R*(R_CMC+0.3);th[k][0]=Math.min(th[k][0],d);th[k][1]=Math.max(th[k][1],d);});}
+  Object.assign(S,save);setJoints();scene.updateMatrixWorld(true);updateCables(false);
+  const R=k=>k==='tA'||k==='tB'?R_CMC:RF;
+  CABR={rows:FC.map(fc=>{const r=rows[fc.k];return {n:FCN[fc.k],dL:r.dL,res:r.res,drift:r.res/R(fc.k)*R2D,raw:r.dL/R(fc.k)*R2D,fit:r.fit,bend:r.bendMax};}),clear,clearN,hit,hitN,out,outN,th};return CABR;}
+// ================= wrist drive (lead-screw carriages + wheels) =================
+const FCAR=()=>SCREW.use*2*Math.PI*N20.stall*SCREW.eff/(SCREW.lead/1000); // N at the carriage (60 % of stall)
+function wristStudy(){const save=Object.assign({},S);const Fc=FCAR();const effB=FRIC.roller*Math.exp(-FRIC.mu*1.2); // idler + crossing eyelet (가정)
+  let minArmF=1e9,minArmD=1e9,cap={fp:1e9,fn:1e9,dp:1e9,dn:1e9},xc=[1e9,-1e9],slack=[1e9,-1e9];
+  const Lw=()=>{scene.updateMatrixWorld(true);return WC.map(c=>wristSide(c).len);};
+  for(let fl=-55;fl<=70;fl+=5)for(let dv=-20;dv<=30;dv+=5){Object.assign(S,{wflex:fl,wdev:dv});setJoints();const a=Lw();solveCarriages();['P','Q'].forEach(k=>{xc[0]=Math.min(xc[0],WST[k].xc);xc[1]=Math.max(xc[1],WST[k].xc);slack[0]=Math.min(slack[0],WST[k].slack);slack[1]=Math.max(slack[1],WST[k].slack);});
+    Object.assign(S,{wflex:fl+0.5});setJoints();const b=Lw();Object.assign(S,{wflex:fl,wdev:dv+0.5});setJoints();const c=Lw();
+    const dF=a.map((v,i)=>(b[i]-v)/(0.5*D2R)),dD=a.map((v,i)=>(c[i]-v)/(0.5*D2R));
+    WC.forEach((w,i)=>{minArmF=Math.min(minArmF,Math.abs(dF[i]));minArmD=Math.min(minArmD,Math.abs(dD[i]));});
+    const capOf=(d,sg)=>['P','Q'].reduce((acc,k)=>{let best=0;WC.forEach((w,i)=>{if(w.w!==k)return;const f=(w.r==='A'?Fc:Fc*effB);best=Math.max(best,-sg*d[i]*f);});return acc+best;},0)/1000;
+    cap.fp=Math.min(cap.fp,capOf(dF,1));cap.fn=Math.min(cap.fn,capOf(dF,-1));cap.dp=Math.min(cap.dp,capOf(dD,1));cap.dn=Math.min(cap.dn,capOf(dD,-1));}
+  const v=N20.rpm/60*SCREW.lead; // mm/s, no load
+  Object.assign(S,{wflex:-55,wdev:0});setJoints();scene.updateMatrixWorld(true);solveCarriages();const x1=WST.P.xc;Object.assign(S,{wflex:70});setJoints();scene.updateMatrixWorld(true);solveCarriages();const x2=WST.P.xc;
+  Object.assign(S,save);setJoints();scene.updateMatrixWorld(true);updateCables(false);
+  return {Fc,minArmF,minArmD,cap,capFl:Math.min(cap.fp,cap.fn),capDv:Math.min(cap.dp,cap.dn),xc,slack,v,tFull:Math.abs(x2-x1)/v,sf:CABLE_W.brk/Fc};}
+// ================= torque model from BOM bodies =================
+const G=9.81,ALPHA=5,PAY=V(75,-30,0);
+function bodiesNow(){const b=BOMR||computeBOM();const g=b.g;return [{n:'손',m:g['손'],g:hand,p:V(45,-2,4)},{n:'아래팔',m:g['아래팔'],g:fore,p:V(-130,2,0)},{n:'위팔',m:g['위팔'],g:rotG,p:V(155,0,0)}];}
+const JOINTS=[{k:'sflex',n:'어깨 굽힘',g:flexG,ax:V(0,0,1)},{k:'sabd',n:'어깨 벌림',g:abdG,ax:V(1,0,0)},{k:'srot',n:'어깨 회전',g:rotG,ax:V(1,0,0)},
+  {k:'elbow',n:'팔꿈치',g:elbowG,ax:V(0,1,0)},{k:'pron',n:'아래팔 회전',g:pronG,ax:V(1,0,0)},{k:'wflex',n:'손목 굽힘',g:wristFlexG,ax:V(0,0,1)},{k:'wdev',n:'손목 옆굽힘',g:wristDevG,ax:V(0,1,0)}];
+function isUnder(o,J){while(o){if(o===J)return true;o=o.parent;}return false;}
+function jointLoads(_unused,withLoad){const bodies=bodiesNow();if(withLoad)bodies.push({n:'물체',m:1.0,g:hand,p:PAY});scene.updateMatrixWorld(true);
+  return JOINTS.map(j=>{const pv=j.g.getWorldPosition(V(0,0,0));const a=j.ax.clone().applyQuaternion(j.g.getWorldQuaternion(new THREE.Quaternion()));let tau=new THREE.Vector3(),I=0;
+    bodies.forEach(b=>{if(!isUnder(b.g,j.g))return;const r=b.g.localToWorld(b.p.clone()).sub(pv).multiplyScalar(0.001);tau.add(new THREE.Vector3().crossVectors(r,V(0,-b.m*G,0)));const rp=r.clone().sub(a.clone().multiplyScalar(r.dot(a)));I+=b.m*rp.lengthSq();});
+    return {j,t:Math.abs(tau.dot(a)),I};});}
+function worstLoads(){const save=Object.assign({},S);const out={};
+  const pose=(p)=>{Object.assign(S,ZERO,p);setJoints();scene.updateMatrixWorld(true);return jointLoads(false,true);};
+  const h=pose({sflex:90});h.forEach(r=>out[r.j.k]=[r.t,r.I]);out.sabd=out.sflex.slice();
+  const e=pose({sflex:0,elbow:90});['elbow','pron','srot'].forEach(k=>{const r=e.find(x=>x.j.k===k);if(r.t>out[k][0])out[k]=[r.t,r.I];});
+  const w=pose({sflex:90,pron:90});['wflex','wdev','pron'].forEach(k=>{const r=w.find(x=>x.j.k===k);if(r.t>out[k][0])out[k]=[r.t,Math.max(r.I,out[k][1])];});
+  out.srot=out.elbow.slice();out.pron=[out.pron[0]+0.3,out.pron[1]];
+  // bevel coupling: the abduction reaction lands on the flexion actuator → its load = |τ_flex| + |τ_abd| (worst over the shoulder grid, +1 kg)
+  let bev=0,bevAt='';for(const el of[0,90])for(let f=-30;f<=160;f+=10)for(let a=0;a<=150;a+=15){const r=pose({sflex:f,sabd:a,elbow:el});const t=r[0].t+r[1].t;if(t>bev){bev=t;bevAt=f+'/'+a+'/'+el;}}
+  out.bevel=[bev,out.sflex[1],bevAt];
+  Object.assign(S,save);setJoints();scene.updateMatrixWorld(true);return out;}

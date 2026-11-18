@@ -1,0 +1,97 @@
+=== SERVOS ===
+browIn_L   c=[13.7 71.1 46.7] bone-in-box 0 {} near1.5 0 | skin sd max 65.9 (neg=inside) | eye 32.6 | teeth/gum min 73.0 | horn: bone min 14.4 [base/sphenoid] skin sd max 56.4 hits servo []
+browOut_L  c=[37.7 69.1 34.7] bone-in-box 0 {} near1.5 0 | skin sd max -17.2 (neg=inside) | eye 34.4 | teeth/gum min 61.2 | horn: bone min 13.3 [base/parietal_L] skin sd max -24.1 hits servo []
+lidU_L     c=[29.7 59.1 12.7] bone-in-box 0 {} near1.5 0 | skin sd max -29.6 (neg=inside) | eye 59.9 | teeth/gum min 55.3 | horn: bone min 16.0 [base/parietal_L] skin sd max -26.9 hits servo ['browOut_L']
+lidL_L     c=[39.7 51.1 -1.3] bone-in-box 0 {} near1.5 0 | skin sd max -20.0 (neg=inside) | eye 73.5 | teeth/gum min 55.6 | horn: bone min 9.7 [base/parietal_L] skin sd max -20.1 hits servo []
+browIn_R   c=[-16.3  71.1  48.7] bone-in-box 0 {} near1.5 0 | skin sd max 62.0 (neg=inside) | eye 31.6 | teeth/gum min 73.0 | horn: bone min 4.4 [face/frontal] skin sd max -26.2 hits servo ['browOut_R']
+browOut_R  c=[-37.7  69.1  34.7] bone-in-box 0 {} near1.5 0 | skin sd max -17.2 (neg=inside) | eye 34.5 | teeth/gum min 61.4 | horn: bone min 15.4 [base/parietal_R] skin sd max -24.9 hits servo []
+lidU_R     c=[-29.7  59.1  12.7] bone-in-box 0 {} near1.5 0 | skin sd max -29.5 (neg=inside) | eye 59.9 | teeth/gum min 55.5 | horn: bone min 13.5 [base/temporal_R] skin sd max -27.4 hits servo ['lidL_R']
+lidL_R     c=[-39.7  51.1  -1.3] bone-in-box 0 {} near1.5 0 | skin sd max -20.0 (neg=inside) | eye 73.5 | teeth/gum min 55.8 | horn: bone min 6.4 [base/parietal_R] skin sd max -18.6 hits servo []
+gazeX      c=[-0.3 67.1 22.7] bone-in-box 0 {} near1.5 0 | skin sd max 70.2 (neg=inside) | eye 54.0 | teeth/gum min 61.5 | horn: bone min 29.5 [base/sphenoid] skin sd max -50.6 hits servo ['browIn_L']
+gazeY      c=[  1.7  49.1 -27.3] bone-in-box 0 {} near1.5 0 | skin sd max -42.3 (neg=inside) | eye 100.2 | teeth/gum min 74.1 | horn: bone min 23.7 [base/occipital] skin sd max -42.4 hits servo ['modA_L']
+malar_L    c=[ 33.7  37.1 -17.3] bone-in-box 0 {} near1.5 0 | skin sd max -19.7 (neg=inside) | eye 89.5 | teeth/gum min 57.8 | horn: bone min 11.4 [base/parietal_L] skin sd max -23.3 hits servo ['lidL_L']
+naso_L     c=[ 7.7 23.1 -1.3] bone-in-box 0 {} near1.5 0 | skin sd max -38.4 (neg=inside) | eye 73.8 | teeth/gum min 39.3 | horn: bone min 0.6 [base/occipital] skin sd max -35.7 hits servo []
+modA_L     c=[ 13.7  39.1 -41.3] bone-in-box 0 {} near1.5 0 | skin sd max -22.5 (neg=inside) | eye 113.6 | teeth/gum min 71.7 | horn: bone min 16.2 [base/parietal_L] skin sd max -27.2 hits servo ['malar_L']
+modB_L     c=[  7.7  55.1 -55.3] bone-in-box 0 {} near1.5 0 | skin sd max -17.9 (neg=inside) | eye 127.9 | teeth/gum min 92.9 | horn: bone min 10.2 [base/parietal_L] skin sd max -18.9 hits servo []
+malar_R    c=[-33.7  37.1 -17.3] bone-in-box 0 {} near1.5 0 | skin sd max -19.8 (neg=inside) | eye 89.5 | teeth/gum min 57.9 | horn: bone min 3.6 [base/temporal_R] skin sd max -18.4 hits servo []
+naso_R     c=[ -2.3  17.1 -15.3] bone-in-box 0 {} near1.5 0 | skin sd max -37.3 (neg=inside) | eye 88.4 | teeth/gum min 40.9 | horn: bone min 4.7 [base/occipital] skin sd max -37.6 hits servo []
+modA_R     c=[-22.3  47.1 -39.3] bone-in-box 0 {} near1.5 0 | skin sd max -20.3 (neg=inside) | eye 104.1 | teeth/gum min 72.9 | horn: bone min 12.7 [base/occipital] skin sd max -26.1 hits servo ['modB_L']
+modB_R     c=[-36.3  63.1 -39.3] bone-in-box 0 {} near1.5 0 | skin sd max -12.9 (neg=inside) | eye 104.6 | teeth/gum min 85.9 | horn: bone min 12.8 [base/parietal_R] skin sd max -17.6 hits servo []
+lipU       c=[  3.7  71.1 -41.3] bone-in-box 0 {} near1.5 0 | skin sd max -27.8 (neg=inside) | eye 116.1 | teeth/gum min 100.2 | horn: bone min 20.2 [base/occipital] skin sd max -31.1 hits servo ['gazeY', 'modB_L']
+lipL       c=[ -4.3 -66.9  34.7] bone-in-box 0 {} near1.5 20 | skin sd max -10.8 (neg=inside) | eye 102.0 | teeth/gum min 8.6 | horn: bone min 1.1 [mandible/mandible] skin sd max -9.8 hits servo []
+jaw        c=[ -0.3 -38.9 -33.3] bone-in-box 0 {} near1.5 0 | skin sd max -5.8 (neg=inside) | eye 112.6 | teeth/gum min 33.0 | horn: bone min 10.7 [mandible/mandible] skin sd max 4.3 hits servo []
+servo pairs gap<2mm:
+   browIn_L gazeX gap<2
+   lidU_L lidL_L gap<2
+   lidU_R lidL_R gap<2
+   gazeY modA_L gap<2
+   gazeY modA_R gap<2
+   gazeY lipU gap<2
+   naso_L naso_R gap<2
+   modA_L modB_L gap<2
+   malar_R naso_R gap<2
+   modA_R modB_R gap<2
+enclosure browIn_L   26/26 open dirs []
+enclosure browOut_L  26/26 open dirs []
+enclosure lidU_L     26/26 open dirs []
+enclosure lidL_L     26/26 open dirs []
+enclosure browIn_R   26/26 open dirs []
+enclosure browOut_R  26/26 open dirs []
+enclosure lidU_R     26/26 open dirs []
+enclosure lidL_R     26/26 open dirs []
+enclosure gazeX      26/26 open dirs []
+enclosure gazeY      26/26 open dirs []
+enclosure malar_L    26/26 open dirs []
+enclosure naso_L     25/26 open dirs [[0.0, -1.0, 0.0]]
+enclosure modA_L     26/26 open dirs []
+enclosure modB_L     24/26 open dirs [[0.0, -0.7, 0.7], [0.0, 0.0, 1.0]]
+enclosure malar_R    26/26 open dirs []
+enclosure naso_R     23/26 open dirs [[0.0, -1.0, 0.0], [0.0, -0.7, 0.7], [0.0, 0.7, 0.7]]
+enclosure modA_R     26/26 open dirs []
+enclosure modB_R     26/26 open dirs []
+enclosure lipU       25/26 open dirs [[0.0, 0.0, 1.0]]
+enclosure lipL       3/26 open dirs [[-0.6, -0.6, -0.6], [-0.7, -0.7, 0.0], [-0.6, -0.6, 0.6], [-0.7, 0.0, -0.7], [-1.0, 0.0, 0.0], [-0.7, 0.0, 0.7]]
+enclosure jaw        6/26 open dirs [[-0.6, -0.6, -0.6], [-0.7, -0.7, 0.0], [-0.6, -0.6, 0.6], [-0.7, 0.0, -0.7], [-1.0, 0.0, 0.0], [-0.7, 0.0, 0.7]]
+=== CABLES ===
+browIn_L   len 39 boneRuns 2 ['frontal', 'frontal'] minR 150.0 eyeMin 38.6 skinSDmax 2.8 thruServo [] ownbox False teethMin 66.7 | Ein sd -13.4 bone 1.1 | Eout sd 2.8 bone 7.4 | A0 sd -5.4 bone 2.7
+browOut_L  len 74 boneRuns 1 ['temporal_L'] minR 765.9 eyeMin 50.3 skinSDmax 2.6 thruServo [] ownbox False teethMin 69.4 | Ein sd -5.8 bone 2.0 | Eout sd 2.6 bone 7.4 | A0 sd -3.9 bone 1.8
+lidU_L     len 58 boneRuns 3 ['sphenoid', 'frontal', 'zygomatic_L'] minR 637.9 eyeMin 10.2 skinSDmax 15.0 thruServo [] ownbox False teethMin 29.5 | Ein sd -17.8 bone 1.1 | Eout sd -2.9 bone 5.3 | A0 sd -0.6 bone 17.6
+lidL_L     len 63 boneRuns 5 ['temporal_L', 'temporal_L', 'sphenoid', 'sphenoid', 'sphenoid'] minR 164.0 eyeMin 10.4 skinSDmax 21.8 thruServo [] ownbox False teethMin 52.9 | Ein sd -13.8 bone 0.3 | Eout sd -4.2 bone 9.3 | A0 sd 7.9 bone 10.8
+browIn_R   len 37 boneRuns 1 ['frontal'] minR 25.0 eyeMin 28.5 skinSDmax 5.4 thruServo [] ownbox False teethMin 69.2 | Ein sd -4.8 bone 1.9 | Eout sd 5.4 bone 10.3 | A0 sd -3.0 bone 2.2
+browOut_R  len 63 boneRuns 1 ['parietal_R'] minR 59.7 eyeMin 56.9 skinSDmax 3.2 thruServo [] ownbox False teethMin 98.8 | Ein sd 2.4 bone 6.4 | Eout sd 3.2 bone 7.8 | A0 sd -3.2 bone 0.8
+lidU_R     len 42 boneRuns 3 ['sphenoid', 'sphenoid', 'zygomatic_R'] minR 313.1 eyeMin 16.2 skinSDmax -2.9 thruServo [] ownbox False teethMin 29.5 | Ein sd -20.6 bone 0.8 | Eout sd -2.9 bone 4.4 | A0 sd -0.6 bone 17.5
+lidL_R     len 68 boneRuns 4 ['temporal_R', 'temporal_R', 'sphenoid', 'sphenoid'] minR 315.0 eyeMin 5.4 skinSDmax 20.5 thruServo [] ownbox False teethMin 45.1 | Ein sd -15.0 bone 1.1 | Eout sd -4.2 bone 5.3 | A0 sd 7.5 bone 2.9
+gazeX      len 17 boneRuns 2 ['frontal', 'frontal'] minR 20.5 eyeMin 26.0 skinSDmax 34.9 thruServo [] ownbox False teethMin 64.9 | Ein sd 34.9 bone 2.4 | Eout sd -25.4 bone 1.1 | A0 sd 20.7 bone 4.5
+gazeY      len 60 boneRuns 2 ['sphenoid', 'sphenoid'] minR 214.2 eyeMin 17.8 skinSDmax 31.7 thruServo [] ownbox False teethMin 49.1 | Ein sd -44.2 bone 8.1 | Eout sd 25.1 bone 3.9 | A0 sd 22.1 bone 5.1
+malar_L    len 102 boneRuns 4 ['temporal_L', 'temporal_L', 'zygomatic_L', 'zygomatic_L'] minR 4.9 eyeMin 14.2 skinSDmax 3.2 thruServo [] ownbox False teethMin 27.8 | Ein sd -22.9 bone 9.1 | Eout sd 3.2 bone 19.3 | A0 sd -5.2 bone 2.5
+naso_L     len 76 boneRuns 3 ['sphenoid', 'mandible', 'maxilla_L'] minR 4.1 eyeMin 39.8 skinSDmax -9.4 thruServo [] ownbox False teethMin 3.1 | Ein sd -37.0 bone 5.1 | Eout sd -9.4 bone 2.5 | A0 sd -4.9 bone 2.1
+modA_L     len 136 boneRuns 5 ['temporal_L', 'temporal_L', 'mandible', 'mandible', 'mandible'] minR 7.7 eyeMin 52.5 skinSDmax -16.2 thruServo ['lidL_L'] ownbox False teethMin 4.5 | Ein sd -45.1 bone 15.3 | Eout sd -16.2 bone 2.5 | A0 sd 8.2 bone 7.0
+modB_L     len 146 boneRuns 3 ['occipital', 'mandible', 'mandible'] minR 15.0 eyeMin 76.5 skinSDmax -10.9 thruServo ['lidL_L', 'malar_L', 'naso_L'] ownbox False teethMin 7.6 | Ein sd -50.3 bone 33.5 | Eout sd -10.9 bone 9.5 | A0 sd 8.2 bone 7.0
+malar_R    len 86 boneRuns 4 ['temporal_R', 'mandible', 'zygomatic_R', 'zygomatic_R'] minR 11.6 eyeMin 14.5 skinSDmax 3.6 thruServo [] ownbox False teethMin 29.1 | Ein sd -17.4 bone 1.0 | Eout sd 3.6 bone 11.5 | A0 sd -4.7 bone 2.2
+naso_R     len 108 boneRuns 4 ['occipital', 'mandible', 'mandible', 'maxilla_R'] minR 4.8 eyeMin 39.8 skinSDmax -8.9 thruServo [] ownbox False teethMin 0.7 | Ein sd -55.7 bone 5.5 | Eout sd -8.9 bone 2.9 | A0 sd -4.4 bone 1.3
+modA_R     len 155 boneRuns 5 ['occipital', 'occipital', 'occipital', 'mandible', 'mandible'] minR 22.2 eyeMin 52.5 skinSDmax -16.2 thruServo [] ownbox False teethMin 4.7 | Ein sd -19.5 bone 2.3 | Eout sd -16.2 bone 3.8 | A0 sd 8.2 bone 7.7
+modB_R     len 151 boneRuns 3 ['occipital', 'mandible', 'mandible'] minR 34.3 eyeMin 76.5 skinSDmax -10.9 thruServo [] ownbox False teethMin 7.5 | Ein sd -23.4 bone 10.2 | Eout sd -10.9 bone 10.9 | A0 sd 8.2 bone 7.7
+lipU       len 130 boneRuns 4 ['sphenoid', 'palatine_L', 'ethmoid', 'vomer'] minR 16.0 eyeMin 41.9 skinSDmax 58.0 thruServo ['lidU_L'] ownbox False teethMin 4.1 | Ein sd -56.1 bone 33.3 | Eout sd -1.5 bone 12.3 | A0 sd -4.6 bone 0.9
+lipL       len 76 boneRuns 5 ['mandible', 'mandible', 'maxilla_R', 'mandible', 'mandible'] minR 1.3 eyeMin 71.6 skinSDmax 15.1 thruServo [] ownbox False teethMin 0.5 | Ein sd -13.4 bone 4.5 | Eout sd -11.7 bone 9.6 | A0 sd -2.1 bone 0.8
+=== AXIS / NEED ===
+browIn_L   |reqP| 3.7 |reqN| 2.7 angle(reqP,-reqN) 39 deg  canP 7.794121317980881 canN 7.463759842792079
+browOut_L  |reqP| 6.4 |reqN| 4.6 angle(reqP,-reqN) 37 deg  canP 7.794121317980888 canN 7.463759842792058
+lidU_L     |reqP| 8.0 |reqN| 3.1 angle(reqP,-reqN) 23 deg  canP 10.091875078183392 canN 9.398953877138993
+lidL_L need 2.639826178815791 can 6.008019440403636 canP 6.216789476945152 canN 6.008019440403636
+browIn_R   |reqP| 3.7 |reqN| 2.6 angle(reqP,-reqN) 39 deg  canP 7.794121317980874 canN 7.463759842792072
+browOut_R  |reqP| 6.4 |reqN| 4.6 angle(reqP,-reqN) 37 deg  canP 7.794121317980874 canN 7.463759842792086
+lidU_R     |reqP| 8.0 |reqN| 3.1 angle(reqP,-reqN) 23 deg  canP 10.0918750781834 canN 9.39895387713899
+lidL_R need 2.6655365643229048 can 6.008019440403636 canP 6.216789476945159 canN 6.008019440403636
+gazeX need 25 can 40.62461713101562 canP None canN None
+gazeY need 20 can 40.62461713101571 canP None canN None
+malar_L need 5.2824867318775865 can 7.463759842792079 canP 7.794121317980881 canN 7.463759842792079
+naso_L     |reqP| 8.8 |reqN| 7.7 angle(reqP,-reqN) 153 deg  canP 10.97055064737021 canN 10.300547467846801
+modA_L     |reqP| 14.1 |reqN| 5.6 angle(reqP,-reqN) 73 deg  canP 15.78029240906804 canN 14.307611958784282
+modB_L     |reqP| 8.4 |reqN| 9.2 angle(reqP,-reqN) 11 deg  canP 10.970550647370203 canN 10.300547467846801
+malar_R need 5.2824867318775865 can 7.463759842792079 canP 7.794121317980881 canN 7.463759842792079
+naso_R     |reqP| 8.8 |reqN| 7.7 angle(reqP,-reqN) 153 deg  canP 10.97055064737021 canN 10.300547467846794
+modA_R     |reqP| 14.1 |reqN| 5.6 angle(reqP,-reqN) 73 deg  canP 15.780292409068025 canN 14.307611958784303
+modB_R     |reqP| 8.4 |reqN| 9.2 angle(reqP,-reqN) 11 deg  canP 10.97055064737021 canN 10.300547467846794
+lipU       |reqP| 8.0 |reqN| 7.7 angle(reqP,-reqN) 114 deg  canP 9.378941197685634 canN 8.895747830625186
+lipL       |reqP| 5.1 |reqN| 6.7 angle(reqP,-reqN) 119 deg  canP 7.794121317980888 canN 7.463759842792072
+jaw need 23.25 can 23.243089623592034 canP None canN None

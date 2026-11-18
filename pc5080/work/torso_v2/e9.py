@@ -1,0 +1,3 @@
+ed('10_chk.js',[("  const hl=HARN.map(()=>[1e9,-1e9]);\n  poses.forEach(([n,e])=>{setPose(e);const c=runChecks();","  const hl=HARN.map(()=>[1e9,-1e9]);const iss=[];\n  poses.forEach(([n,e])=>{setPose(e);const c=runChecks();if(c.bad)iss.push([n,[].concat(c.hit,c.skinOut,c.strainOK?[]:['면적비 '+f2(c.strainMin)+'~'+f2(c.strainMax)+' 띠 '+f2(c.bandMin)+'~'+f2(c.bandMax)])]);"),
+ ("  lastAudit={tot,n:poses.length,hl};","  lastAudit={tot,n:poses.length,hl,iss};")])
+ed('14_ui.js',[("audit:lastAudit?{tot:lastAudit.tot,n:lastAudit.n,rows:document.getElementById('auditOut').innerText.slice(0,6000)}:null","audit:lastAudit?{tot:lastAudit.tot,n:lastAudit.n,iss:lastAudit.iss}:null")])

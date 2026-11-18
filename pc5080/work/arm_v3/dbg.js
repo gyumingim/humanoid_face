@@ -1,0 +1,5 @@
+(function(){const o={errs:window.ERRS};try{o.self=window.SELFTEST;const c=CHK;o.rig=c.rig&&{count:c.rig.count,list:c.rig.list.slice(0,25).map(p=>p.n+' '+p.d.toFixed(1))};o.con=c.con&&{fails:c.con.fails,tot:c.con.tot,failN:Object.entries(c.con.failN).slice(0,30).map(([n,s])=>n+' '+s.toFixed(1))};o.ss=c.ss;o.cab=c.cab;
+o.col={items:COL.items.length,flex:COL.flex,shell:COL.shell,none:COL.none,noneN:COL.noneN.slice(0,10),total:COL.total};o.tip=TIPR&&TIPR.map(r=>[r.n,r.f0.toFixed(1),r.f30.toFixed(1),r.c0.toFixed(1)]);
+o.cabr=CABR&&CABR.map(r=>[r.n,r.dL.toFixed(2),r.minR.toFixed(0),r.play.toFixed(1),r.sf.toFixed(1)]);o.wr=WRR;o.gc=GCR;o.k=GC.k;o.bom=BOMR&&BOMR.g;o.shape=SHR&&{maxC:SHR.maxC,maxAt:SHR.maxAt,wristC:SHR.wristC,mono:SHR.mono,step:SHR.step,stepAt:SHR.stepAt,ua:SHR.uaStep};o.str=STR&&STR.map(r=>[r[0],r[2].toFixed(1)]);o.wl=WL;
+o.aud=AUD;}catch(e){o.err=e.message+' '+e.stack;}
+const pre=document.createElement('pre');pre.textContent='VERIFY_BEGIN'+JSON.stringify(o)+'VERIFY_END';document.body.appendChild(pre);})();

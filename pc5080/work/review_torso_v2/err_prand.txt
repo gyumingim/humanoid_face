@@ -1,0 +1,8 @@
+[9796:20976:1117/104328.298:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[9796:31516:1117/104328.339:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\dngcpimnedloihjnnfngkgjoidhnaolf.
+[9796:31516:1117/104328.339:ERROR:chrome\browser\extensions\external_registry_loader_win.cc:147] Missing value path for key Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn.
+[9796:20976:1117/104328.395:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:236] Error observing HKLM: 액세스가 거부되었습니다. (0x5)
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[9796:31516:1117/104358.430:INFO:chrome\browser\extensions\extension_garbage_collector.cc:212] Garbage collection for extensions on file thread is complete.
+[9796:35732:1117/111711.816:WARNING:components\policy\core\common\scoped_critical_policy_section.cc:51] Failed to leave critical policy section: 작업을 완료했습니다. (0x0)
+[9796:20976:1117/111926.255:ERROR:ui\compositor\compositor_animation_observer.cc:65] CompositorAnimationObserver is active for too long (251.79s) location=TabIcon@chrome\browser\ui\views\tabs\tab\tab_icon.cc:92
