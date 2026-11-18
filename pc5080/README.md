@@ -1,6 +1,6 @@
 # pc5080 — 5080 PC에서 한 작업 (2026-11-16 ~ 11-17)
 
-원본: 5080 PC `C:\Users\a3162\Desktop\humanoid_face\` (스크린샷 shots/, 빌드 build/, 내려받은 원본 dl/ 은 크기 때문에 뺌).
+원본: 5080 PC `C:\Users\a3162\Desktop\humanoid_face\` (큰 파일 shots/·build/·dl/·work 의 1 MB 초과 파일은 Release [pc5080-big-20261118](https://github.com/gyumingim/humanoid_face/releases/tag/pc5080-big-20261118) zip 238 MB — 저장소 루트에서 풀면 제자리).
 보기: `cd pc5080/reports && python -m http.server 8765` → http://localhost:8765/structure.html
 
 ## 가장 최근 방향 (사용자, 11-17)
