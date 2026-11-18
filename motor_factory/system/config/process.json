@@ -1,0 +1,276 @@
+{
+  "_설명": [
+    "공정 단계와 체크리스트. 앱이 요청마다 다시 읽습니다(고치고 새로고침).",
+    "order = 실제로 하는 순서(절차서 1.1). 번호는 계획서 P0~P12 그대로.",
+    "checklist: req=true면 다 체크해야 '합격'으로 끝낼 수 있음.",
+    "measure: 이 단계에서 넣는 측정 항목(config/limits.json 키). req=true면 값이 있어야 '합격'.",
+    "derived: 다른 값에서 자동 계산(fn: mean, median, maxdev_mean_pct, maxdev_median_pct, ratio)."
+  ],
+  "serial_prefix": "M-",
+  "order": ["P0", "P1", "P2", "P7", "P8", "P3", "P4", "P5", "P9", "P6", "P10", "P11", "P12"],
+  "steps": {
+    "P0": {
+      "short": "설계",
+      "name": "설계 확정 (관문)",
+      "auto": "Python 스크립트 + FEMM",
+      "ref": "계획서 P0 · 사양서 2장",
+      "est_h": "15~30 (설계 전체, 1회)",
+      "checklist": [
+        {"id": "spec", "text": "따르는 사양서 판을 적음 (지금 motor_spec_v1, 가설 사양)", "req": true},
+        {"id": "turns", "text": "치당 6턴 · UEW 0.5 mm × 3가닥 · Y 2병렬 확인", "req": true},
+        {"id": "limits", "text": "이 앱의 config/limits.json 합격선을 사양서와 대조 (꼬리표 '가정' 항목 확인)", "req": true},
+        {"id": "magnet", "text": "자석 기준 정함: N52(지금) / N42SH(성적서 뒤) — 온도 한계가 달라짐", "req": false}
+      ],
+      "measure": [{"key": "design_spec_version", "req": true}]
+    },
+    "P1": {
+      "short": "입고 검사",
+      "name": "입고 검사",
+      "auto": "수동 + 기록 자동",
+      "ref": "절차서 P1",
+      "est_h": "1~1.5",
+      "checklist": [
+        {"id": "od", "text": "스테이터 바깥지름 3곳(120° 간격) 캘리퍼스", "req": true},
+        {"id": "stack", "text": "적층 높이 4곳", "req": true},
+        {"id": "teeth", "text": "치 수 세기 (36개)", "req": true},
+        {"id": "slot", "text": "슬롯 입구: 드릴 날 자루 1.0/1.2/1.5/1.6/1.7/1.8/2.0 넣어 보기 → 가장 좁은 곳", "req": true},
+        {"id": "wire3", "text": "최종: 가장 좁은 슬롯 3곳에 0.5 mm 선 3가닥을 실제로 넣어 보기", "req": true},
+        {"id": "coat", "text": "도장: 치 모서리·슬롯 바닥 벗겨짐 돋보기 확인", "req": true},
+        {"id": "coatol", "text": "도장 절연: 맨 철 ↔ 슬롯 안 포일/젖은 면봉, 6곳 이상 OL", "req": true},
+        {"id": "mag", "text": "자석 5개 치수, SS49E 5~8 mm 지그로 자속, 양면 테이프 없음", "req": true},
+        {"id": "magmark", "text": "자석 46개 N면에 유성펜 점 (하나씩 꺼냄 — 안전 3.5)", "req": true},
+        {"id": "wire", "text": "동선 지름 (여러 바퀴 감아 길이 ÷ 바퀴 수)", "req": false},
+        {"id": "bearing", "text": "베어링 손으로 돌려 걸림 없음", "req": false}
+      ],
+      "measure": [
+        {"key": "stator_od_mm", "req": true}, {"key": "stack_h_mm", "req": true}, {"key": "stator_id_mm", "req": true},
+        {"key": "tooth_count", "req": true}, {"key": "slot_open_mm", "req": true}, {"key": "coat_insulation_ol", "req": true},
+        {"key": "magnet_dim_ok"}, {"key": "magnet_flux_dev_pct"}, {"key": "wire_dia_mm"}
+      ]
+    },
+    "P2": {
+      "short": "절연",
+      "name": "스테이터 절연 확인·보강",
+      "auto": "구매로 해결 (도장된 스테이터)",
+      "ref": "절차서 P2 · P2-연습",
+      "est_h": "0.5~1 (+ P2-연습 1~2)",
+      "checklist": [
+        {"id": "edge", "text": "치 36개 머리 모서리·슬롯 바닥 모서리 확인 표시", "req": true},
+        {"id": "kapton", "text": "모서리에 캡톤 한 겹(폭 5 mm), 슬롯 꽉 채우지 않음", "req": true},
+        {"id": "burr", "text": "버는 #400 사포로 살살 → 캡톤으로 덮기", "req": true},
+        {"id": "clean", "text": "쇳가루를 자석 작업 전에 깨끗이 치움", "req": true},
+        {"id": "practice", "text": "P2-연습: 10010에 6턴·7턴 감기, 6턴 코일 4개 저항 흩어짐 기록", "req": false}
+      ],
+      "measure": [{"key": "exposed_iron_spots", "req": true}, {"key": "burr_count_after", "req": true}]
+    },
+    "P7": {
+      "short": "로터 조립",
+      "name": "로터 조립 (링 + 자석 42개)",
+      "auto": "지그 → 반자동 인덱서",
+      "ref": "절차서 P7 · 안전 3.5",
+      "est_h": "3~4 + 경화 24시간",
+      "checklist": [
+        {"id": "safety", "text": "자석 안전 규칙 3.5 다시 읽고 서명 (보안경, 하나씩, 비자성 공구, 철 공구 치움)", "req": true},
+        {"id": "sand", "text": "링 안쪽 사포질 + IPA 탈지 (IPA 쓸 때 인두·히터 끔), 다 마를 때까지", "req": true},
+        {"id": "cage", "text": "끝판 끼운 채 간격 틀(빗살 1.2 mm) 넣고 칸에 N,S,N,S 적기", "req": true},
+        {"id": "odd", "text": "홀수 칸(N) 21개 먼저: 하나마다 홀센서로 극 확인", "req": true},
+        {"id": "wipe", "text": "넘친 접착제 바로 닦음", "req": true},
+        {"id": "even", "text": "가경화 뒤 짝수 칸(S) 21개", "req": true},
+        {"id": "recheck", "text": "굳기 전에 한 바퀴 전체 극성 다시 확인", "req": true},
+        {"id": "plug", "text": "프린트 플러그 게이지 +0.8 / +1.0 (강철 캘리퍼스 금지)", "req": true}
+      ],
+      "measure": [
+        {"key": "magnet_polarity_errors", "req": true}, {"key": "magnet_step_mm", "req": true},
+        {"key": "plug_gauge_08_pass", "req": true}, {"key": "plug_gauge_10_pass"}
+      ]
+    },
+    "P8": {
+      "short": "로터 검사",
+      "name": "로터 검사 (극성·정적 균형)",
+      "auto": "자동 스캔 + 수동 보정",
+      "ref": "절차서 P8",
+      "est_h": "0.5",
+      "checklist": [
+        {"id": "scan", "text": "홀센서(5~8 mm)로 천천히 돌리며 봉우리 기록", "req": true},
+        {"id": "balance", "text": "축을 칼날/베어링 위에 놓고 정적 균형 확인", "req": true}
+      ],
+      "measure": [
+        {"key": "hall_peak_count", "req": true}, {"key": "hall_alternating_ok", "req": true},
+        {"key": "hall_peak_dev_pct"}, {"key": "static_balance_ok", "req": true}
+      ]
+    },
+    "P3": {
+      "short": "권선",
+      "name": "권선 (+ G-KV 조기 KV)",
+      "auto": "반자동 (인덱싱 + 카운터 + 장력) → 필요 시 CNC",
+      "ref": "절차서 P3 · G-KV",
+      "est_h": "6~10 (초보, 치당 8~12분) — 병목 후보 1순위",
+      "checklist": [
+        {"id": "cut", "text": "가지별 0.5 mm × 3가닥 × 약 3 m 다발 6개, 꼬리표", "req": true},
+        {"id": "firstpole", "text": "치 1(A1 ↻) 감고 2 A 10초 → 나침반/홀센서로 치 끝 S극 확인", "req": true},
+        {"id": "a1", "text": "P3-a 가지 A1 (1↻ 2↺ 13↻ 14↺ 25↻ 26↺)", "req": true},
+        {"id": "gkv", "text": "G-KV: 틈새 게이지 → 임시 조립 → 600 rpm → KV_A1 (드릴은 고정, 실리콘 호스)", "req": true},
+        {"id": "disasm", "text": "P9-분해 (가이드를 거꾸로)", "req": true},
+        {"id": "a2", "text": "A2 (7↺ 8↻ 19↺ 20↻ 31↺ 32↻)", "req": true},
+        {"id": "b1", "text": "B1 (3↺ 4↻ 15↺ 16↻ 27↺ 28↻)", "req": true},
+        {"id": "b2", "text": "B2 (9↻ 10↺ 21↻ 22↺ 33↻ 34↺)", "req": true},
+        {"id": "c1", "text": "C1 (5↻ 6↺ 17↻ 18↺ 29↻ 30↺)", "req": true},
+        {"id": "c2", "text": "C2 (11↺ 12↻ 23↺ 24↻ 35↺ 36↻)", "req": true},
+        {"id": "count2", "text": "치마다 두 번 세기 (카운터 = 윗면 선 다발 6), 바로 체크표에", "req": true},
+        {"id": "photo", "text": "치 번호가 보이게 사진, 가지 색 점 (A 빨강, B 노랑, C 파랑)", "req": false}
+      ],
+      "measure": [{"key": "turn_error_total", "req": true}, {"key": "gap_intrusion_count", "req": true}, {"key": "kv_a1", "req": true}]
+    },
+    "P4": {
+      "short": "결선",
+      "name": "결선·리드선·온도센서",
+      "auto": "수동 지그 + (2호기부터) 결선 PCB 링",
+      "ref": "절차서 P4",
+      "est_h": "P4-1 0.5 + P4-2 2~3",
+      "checklist": [
+        {"id": "trim", "text": "P4-1: 끝선 12개를 코일에서 8 cm 남기고 자름, 끝 1 cm 피막 벗김 (아직 안 묶음)", "req": true},
+        {"id": "gate", "text": "P4-2는 P5-1과 G-EMF 합격 뒤에만", "req": true},
+        {"id": "leads", "text": "상마다 시작 2개 + 14 AWG 리드 납땜, 열수축 2겹", "req": true},
+        {"id": "neutral", "text": "끝 6개 중성점 납땜, 열수축 + 캡톤, 실로 묶기", "req": true},
+        {"id": "ntc", "text": "NTC 3개: A-B(치 2–3), B-C(치 4–5), C-A(치 6–7) 윗면 엔드턴 — 아래쪽(끝판 쪽) 금지", "req": true},
+        {"id": "ntcins", "text": "NTC와 선 캡톤 + 열수축 2겹 절연, 캡톤·실로 임시 고정", "req": true},
+        {"id": "fume", "text": "인두 받침, 배기, IPA 쓸 때 인두 끔", "req": false}
+      ],
+      "measure": [{"key": "ntc1_kohm", "req": true}, {"key": "ntc2_kohm", "req": true}, {"key": "ntc3_kohm", "req": true}, {"key": "lead_pull_ok", "req": true}]
+    },
+    "P5": {
+      "short": "중간 검사",
+      "name": "중간 전기검사 (함침 전) + G-EMF",
+      "auto": "자동 (시험기 공용)",
+      "ref": "절차서 P5 · G-EMF",
+      "est_h": "P5-1 1.5~2 + G-EMF 1~2 + P5-2 0.5",
+      "checklist": [
+        {"id": "cool", "text": "권선·끝선 정리 뒤 30분 식힘", "req": true},
+        {"id": "series", "text": "가지 6개 클립으로 직렬, 정전류 2.00 A · 전압 제한 3 V", "req": true},
+        {"id": "polarity", "text": "36치 끝에 홀센서 + 치 폭 탐침, +2 A / −2 A 부호 기록", "req": true},
+        {"id": "ol", "text": "클립 떼고 각 가지 ↔ 철심, 가지 ↔ 가지 OL", "req": true},
+        {"id": "gemf", "text": "G-EMF: A1 끝–A2 끝만 클립, 600 rpm, 시작↔시작 차이 mV (B, C도) — 시작끼리 잇지 않음", "req": true},
+        {"id": "p52", "text": "P4-2 결선 뒤 P5-2: 선간 3쌍 (30분 식힌 뒤), 코일↔NTC OL", "req": true},
+        {"id": "off", "text": "측정마다 전원 끔", "req": false}
+      ],
+      "measure": [
+        {"key": "branch_r_A1", "req": true}, {"key": "branch_r_A2", "req": true}, {"key": "branch_r_B1", "req": true},
+        {"key": "branch_r_B2", "req": true}, {"key": "branch_r_C1", "req": true}, {"key": "branch_r_C2", "req": true},
+        {"key": "polarity_ok", "req": true}, {"key": "coil_core_ol", "req": true}, {"key": "branch_branch_ol", "req": true},
+        {"key": "insulation_mohm"},
+        {"key": "gemf_a_mv", "req": true}, {"key": "gemf_b_mv", "req": true}, {"key": "gemf_c_mv", "req": true},
+        {"key": "line_r_ab", "req": true}, {"key": "line_r_bc", "req": true}, {"key": "line_r_ca", "req": true},
+        {"key": "coil_ntc_ol", "req": true}
+      ],
+      "derived": [
+        {"key": "branch_r_median_mohm", "fn": "median", "from": ["branch_r_A1", "branch_r_A2", "branch_r_B1", "branch_r_B2", "branch_r_C1", "branch_r_C2"]},
+        {"key": "branch_r_maxdev_pct", "fn": "maxdev_median_pct", "from": ["branch_r_A1", "branch_r_A2", "branch_r_B1", "branch_r_B2", "branch_r_C1", "branch_r_C2"]},
+        {"key": "line_r_mean", "fn": "mean", "from": ["line_r_ab", "line_r_bc", "line_r_ca"]},
+        {"key": "line_r_maxdev_pct", "fn": "maxdev_mean_pct", "from": ["line_r_ab", "line_r_bc", "line_r_ca"]}
+      ]
+    },
+    "P9": {
+      "short": "임시 조립",
+      "name": "기구 조립 가 (프린트 허브) + P11-가 + 분해",
+      "auto": "수동 지그 (삽입 가이드 프레스)",
+      "ref": "절차서 P9 · P11-가",
+      "est_h": "2~4",
+      "checklist": [
+        {"id": "ring", "text": "통과 링 게이지(+0.3 mm)로 코일 튀어나옴 확인 (자석 링으로 대 보지 않음)", "req": true},
+        {"id": "hub", "text": "스테이터 → 허브, 베어링 2개, 허브를 가이드 받침에 고정", "req": true},
+        {"id": "guide", "text": "축이 안내 부시에 15 mm 이상 먼저 들어감, 나사봉 위아래 너트", "req": true},
+        {"id": "press", "text": "1 mm씩 천천히 내림 — 손가락을 로터·스테이터 사이에 넣지 않음", "req": true},
+        {"id": "depth", "text": "깊이 측정 d1, h2, d3 (비자성 깊이 막대)", "req": true},
+        {"id": "kvpre", "text": "P11-가: 드릴 고정 + 호스, 선간 3쌍 V_rms·Hz, 돌리기 전후 틈새 게이지", "req": true},
+        {"id": "disasm", "text": "시험 뒤 바로 P9-분해 (프린트 허브 크리프 방지), 잭 나사 M4 × 3", "req": true}
+      ],
+      "measure": [
+        {"key": "gap_gauge_all_pass", "req": true}, {"key": "axial_offset_mm", "req": true}, {"key": "hand_spin_ok", "req": true},
+        {"key": "kv_pre", "req": true}, {"key": "kv_pre_pair_dev_pct", "req": true}, {"key": "spin_light_ok", "req": true}
+      ]
+    },
+    "P6": {
+      "short": "함침",
+      "name": "함침·경화",
+      "auto": "반자동 (회전 꼬치 + 펌프)",
+      "ref": "절차서 P6 (관문 G6)",
+      "est_h": "1 + 경화 24시간",
+      "checklist": [
+        {"id": "gate", "text": "관문 G6: P5 · G-KV · P11-가 모두 통과했음 (아니면 함침 금지)", "req": true},
+        {"id": "mask", "text": "공극 면(바깥)·허브 면(안지름) 마스킹", "req": true},
+        {"id": "mix", "text": "상온 경화 저점도 에폭시 한 가지, 소량씩 섞기, 환기 + 니트릴 장갑", "req": true},
+        {"id": "drip", "text": "천천히 돌리며 엔드턴에 방울로, NTC 영구 고정", "req": true},
+        {"id": "nocure", "text": "진공·가열 경화·통전 자가 가열 안 함", "req": true},
+        {"id": "wipe", "text": "바깥면에 묻은 수지는 굳기 전에 닦음", "req": true}
+      ],
+      "measure": [{"key": "impreg_coil_firm", "req": true}, {"key": "ring_gauge_pass", "req": true}, {"key": "recheck_p52_ok", "req": true}, {"key": "weight_gain_g"}]
+    },
+    "P10": {
+      "short": "본 조립·보정",
+      "name": "본 조립 나 + 첫 구동 + 엔코더 보정",
+      "auto": "자동 (드라이버 기능)",
+      "ref": "절차서 P9-나 · 3.7 · P10",
+      "est_h": "1 (조립) + 1~2",
+      "checklist": [
+        {"id": "p9b", "text": "P9-나: 알루미늄 허브로 본 조립, 스냅링·와셔 제자리", "req": true},
+        {"id": "c1", "text": "3.7-1 절연 OL과 선간 3쌍 저항 기록", "req": true},
+        {"id": "c2", "text": "3.7-2 공극 쇳가루 테이프로 떼고 손 돌림 긁힘 없음", "req": true},
+        {"id": "c3", "text": "3.7-3·4 허브를 받침판에 볼트, 받침판 클램프, 프린트 덮개", "req": true},
+        {"id": "c5", "text": "3.7-5 리드 잇기 전 드라이버 설정: 전류 한계 10 A/순간 20 A, 속도 상한, 과전압 트립, 회생 처리, 감속 램프, 온도 한계, 통신 감시 타이머", "req": true},
+        {"id": "c6", "text": "3.7-6 저장 → 껐다 켬 → 다시 읽어 같은지", "req": true},
+        {"id": "c7", "text": "3.7-7 NTC 3개 실온 ±5 ℃, NTC 하나 뽑아 차단·부저 확인 (시험대 selftest)", "req": true},
+        {"id": "c9", "text": "3.7-9 비상 스위치 손 닿는 곳, 소화기 위치", "req": true},
+        {"id": "c10", "text": "3.7-10 12 V · 2 A, 저속(60 rpm)부터, 회전면 밖", "req": true},
+        {"id": "enc", "text": "엔코더 자석·칩 장착, 드라이버 보정 (보정 전류 5 A)", "req": true}
+      ],
+      "measure": [{"key": "encoder_cal_ok", "req": true}, {"key": "pole_pairs", "req": true}, {"key": "fwd_rev_current_diff_pct", "req": true}]
+    },
+    "P11": {
+      "short": "최종 시험",
+      "name": "최종 시험 (EOL)",
+      "auto": "자동 (시험대: bench_host.py)",
+      "ref": "절차서 P11 · M1~M6 · 사양서 12장",
+      "est_h": "3~5 (열 시험 포함)",
+      "checklist": [
+        {"id": "watch", "text": "사람이 지켜보는 동안만, 소화기 손 닿는 곳, 배터리 안 씀", "req": true},
+        {"id": "pull", "text": "열 시험 직전 차단 뽑기 시험 (bench_host.py selftest) 통과", "req": true},
+        {"id": "r", "text": "선간저항 3쌍 (M1, 30분 식힌 뒤)", "req": true},
+        {"id": "l", "text": "상 인덕턴스 3상 (M2, 리드 순서 돌려 3번)", "req": true},
+        {"id": "kv", "text": "KV (M3, bench_host.py kv)", "req": true},
+        {"id": "kt", "text": "Kt (M4, 5/10/15/20 A 각 5초 이내, 휴지 60초, 기계식 멈춤 막대)", "req": true},
+        {"id": "heat1", "text": "열 시험 1: 직류 8 A A-B (bench_host.py heat), 탐침 위치 고정", "req": true},
+        {"id": "heatr", "text": "열 시험 뒤 선간저항 다시 (3 % 넘게 변하면 중단)", "req": true},
+        {"id": "heat2", "text": "열 시험 2: 드라이버 정지 토크 12~15 A, 70 ℃(N52 60 ℃) 감속 걸리는지", "req": false},
+        {"id": "vib", "text": "진동·소리 손 느낌, 귀", "req": true}
+      ],
+      "measure": [
+        {"key": "line_r_ab", "req": true}, {"key": "line_r_bc", "req": true}, {"key": "line_r_ca", "req": true},
+        {"key": "inductance_dev_pct", "req": true}, {"key": "insulation_mohm"},
+        {"key": "kv_final", "req": true}, {"key": "kt_nm_per_a", "req": true},
+        {"key": "noload_current_a"}, {"key": "golden_noload_current_a"}, {"key": "cogging_pct"},
+        {"key": "coast_time_s"}, {"key": "coast_start_rpm"},
+        {"key": "cutoff_pull_test", "req": true},
+        {"key": "coil_max_c", "req": true}, {"key": "base_max_c", "req": true}, {"key": "temp_rise_k", "req": true},
+        {"key": "heat_power_w"}, {"key": "heat_r_change_pct", "req": true}, {"key": "vibration_ok", "req": true}
+      ],
+      "derived": [
+        {"key": "line_r_mean", "fn": "mean", "from": ["line_r_ab", "line_r_bc", "line_r_ca"]},
+        {"key": "line_r_maxdev_pct", "fn": "maxdev_mean_pct", "from": ["line_r_ab", "line_r_bc", "line_r_ca"]},
+        {"key": "noload_ratio", "fn": "ratio", "from": ["noload_current_a", "golden_noload_current_a"]},
+        {"key": "thermal_res_kw", "fn": "ratio", "from": ["temp_rise_k", "heat_power_w"]}
+      ]
+    },
+    "P12": {
+      "short": "라벨",
+      "name": "라벨·이력 기록",
+      "auto": "자동",
+      "ref": "계획서 P12",
+      "est_h": "0.2",
+      "checklist": [
+        {"id": "print", "text": "라벨 페이지 인쇄 (일련번호 + QR), 내열 라벨에 붙임", "req": true},
+        {"id": "csv", "text": "CSV 내보내기로 시험 성적 보관", "req": true}
+      ],
+      "measure": [{"key": "label_attached", "req": true}, {"key": "lot_recorded", "req": true}]
+    }
+  }
+}
