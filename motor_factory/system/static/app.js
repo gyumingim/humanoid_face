@@ -48,3 +48,32 @@ window.addEventListener('load', () => {
   const op = document.getElementById('operator'); if (op && !op.value) op.value = load('operator');
   try { const y = sessionStorage.getItem('y'); if (y) { window.scrollTo(0, +y); sessionStorage.removeItem('y'); } } catch (e) {}
 });
+
+// 낱말 풀이: 점선 밑줄 말을 누르거나(폰) 마우스를 올리면(PC) 풀이가 뜸
+(function () {
+  let tip = null, cur = null;
+  function show(el) {
+    if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+    tip.textContent = '';
+    const b = document.createElement('b'); b.textContent = el.textContent; tip.appendChild(b);
+    tip.appendChild(document.createTextNode(el.getAttribute('data-tip') || ''));
+    tip.style.display = 'block';
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(16, r.left), window.innerWidth - w - 16);
+    let y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; cur = el;
+  }
+  function hide() { if (tip) tip.style.display = 'none'; cur = null; }
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.term');
+    if (t) { e.preventDefault(); e.stopPropagation(); if (cur === t) hide(); else show(t); } else hide();
+  }, true);
+  document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('.term'); if (t && matchMedia('(hover:hover)').matches) show(t); });
+  document.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('.term'); if (t && matchMedia('(hover:hover)').matches) hide(); });
+  document.addEventListener('keydown', e => {
+    const t = document.activeElement;
+    if ((e.key === 'Enter' || e.key === ' ') && t && t.classList && t.classList.contains('term')) { e.preventDefault(); show(t); }
+    if (e.key === 'Escape') hide();
+  });
+  window.addEventListener('scroll', hide, {passive: true});
+})();

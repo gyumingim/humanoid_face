@@ -33,6 +33,8 @@ python -I bench_host.py --sim coast --serial M-0001              # 저절로 멈
 ```
 값은 **그 모터 페이지에 출처 "시뮬"(진짜면 "시험대")** 로 들어가고, 받은 줄 전부는 `data/bench_logs/*.csv` 에 원자료로 남습니다.
 
+화면: 현황판(처음 사용법 + 공정 노선도, 모터 위치 점), **그림 안내** `/guide`(13단계 그림·낱말 풀이), **시험대** `/bench`(차단 그림). 모두 오프라인(외부 파일 없음).
+
 확인 시험(서버를 띄우고 모터 1대를 P0~P12까지 통과시키고 끔, 약 40초): `python -I smoke_test.py`
 
 ## 2. 파일
@@ -41,9 +43,12 @@ python -I bench_host.py --sim coast --serial M-0001              # 저절로 멈
 |---|---|
 | `app.py` | 기록 앱 (표준 라이브러리 + SQLite). `--port`, `--db` |
 | `qrgen.py` | QR 코드 생성기 (직접 구현, 외부 라이브러리 없음) |
+| `guide.py` | 쉬운 말: 단계마다 '하는 일 / 왜', 체크 항목 쉬운 말, 낱말 풀이(누르면 뜸), 판정별 다음 할 일 |
+| `pictures.py` | 단계 P0~P12 그림 (인라인 SVG + CSS 움직임, 노선도 아이콘) |
+| `bench_pics.py` | 시험대 그림 (전원 → 릴레이 → 모터, 차단되는 6가지 경우) |
 | `config/process.json` | **단계·체크리스트·하는 순서** (고치면 새로고침에 바로 반영) |
 | `config/limits.json` | **합격선** + 꼬리표 + 출처 |
-| `static/` | 화면 모양(css)·버튼(js) |
+| `static/` | 화면 모양(css, 그림 색·움직임 포함)·버튼(js, 낱말 풀이 말풍선) |
 | `bench/firmware/bench_fw/bench_fw.ino` | ESP32 펌웨어 (Arduino, 외부 라이브러리 없음) |
 | `bench/bench_host.py` | 시험대 PC 프로그램 → 앱에 값 넣기 |
 | `bench/sim_device.py` | 가짜 시험대 |

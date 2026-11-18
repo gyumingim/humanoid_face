@@ -53,3 +53,138 @@ nav.steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .exports{margin-top:8px}
 ol.order li{margin:2px 0}
 @media (max-width:640px){main{padding:12px 16px}th,td{padding:5px}.barcell{min-width:120px}}
+
+/* ───── 그림·안내 (guide.py, pictures.py, bench_pics.py) ───── */
+:root{--il-st:#9aa3b2;--il-ring:#5d6677;--il-cu:#c8742c;--il-n:#d64545;--il-s:#3a78d6;--il-kap:#e8a317;--il-ep:#3fb3a0;
+--il-tool:#7a8292;--il-dark:#2b303b;--il-paper:#ffffff;--il-hot:#e0433a;--il-pb:#d9a90f}
+@media (prefers-color-scheme:dark){:root{--il-st:#8a93a5;--il-ring:#4b5363;--il-tool:#a0a8b8;--il-dark:#0d0f14;--il-paper:#2a303b}}
+.il{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+.il .st{fill:var(--il-st)}.il .ring{fill:var(--il-ring);stroke:var(--il-ring)}.il .ringo{fill:none;stroke:var(--il-ring)}.il .cu{fill:var(--il-cu)}
+.il .n{fill:var(--il-n)}.il .s{fill:var(--il-s)}.il .kap{fill:var(--il-kap);opacity:.9}.il .ep{fill:var(--il-ep)}
+.il .tool{fill:var(--il-tool);stroke:var(--il-tool)}.il .dark{fill:var(--il-dark)}.il .handle{stroke:#3a2a1e}
+.il .paper{fill:var(--il-paper);stroke:var(--line);stroke-width:1.5}.il .box{fill:var(--card);stroke:var(--muted)}
+.il .bg{fill:var(--card)}.il .ln{stroke:var(--ink);stroke-width:1.2}.il .thin{stroke-width:.6;opacity:.5}.il .dash{stroke-dasharray:4 3}
+.il .lb{fill:var(--ink)}.il .mut{fill:var(--muted)}.il .inv{fill:#fff}.il .nfg{fill:var(--il-n)}.il .sfg{fill:var(--il-s)}
+.il .okfg{fill:var(--ok)}.il .badfg{fill:var(--bad)}.il .okbg{fill:var(--okbg)}.il .badbg{fill:var(--badbg)}
+.il .pa{fill:var(--il-n)}.il .pb{fill:var(--il-pb)}.il .pc{fill:var(--il-s)}
+.il .sa{stroke:var(--il-n)}.il .sb{stroke:var(--il-pb)}.il .sc{stroke:var(--il-s)}
+.il circle.sa{fill:var(--il-n);stroke:none}
+.il .cuw{stroke:var(--il-cu);stroke-width:3}.il .wave{stroke:var(--acc);stroke-width:2.5}
+.il .okline{stroke:var(--ok);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.il .okl{stroke:var(--ok)}
+.il .danger{fill:var(--il-hot)}.il .danger-ring{stroke:var(--il-hot);stroke-width:3}.il .hint{fill:#f5d000}
+.il .sand{fill:#d8c39a}.il .solder{fill:#c9ccd3;stroke:var(--ink);stroke-width:.6}.il .glow{fill:#ffb020}
+.il .ntc{fill:#111;stroke:#f5d000;stroke-width:1.2}.il .hot{fill:var(--il-hot)}.il .cut{stroke:var(--il-hot);stroke-dasharray:4 2}
+.il .meter{fill:#3d4452}.il .lcd{fill:#c9e3c4}.il .lcdt{fill:#1c2b1a;font-family:monospace}.il .esp{fill:#1f6f5c}
+.il .wb, .il .wbg{fill:#f5c400}.il .wfg{fill:#000;font-weight:700}
+.il .wire{stroke:var(--il-n);stroke-width:4}.il .wneg{stroke:var(--ink);stroke-width:4;opacity:.75}.il .flow{stroke:#ffd84a;stroke-width:3;stroke-dasharray:7 7}
+.il .sig{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}.il .ctl{stroke:var(--acc);stroke-width:2;stroke-dasharray:6 3}
+.il .relayarm{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.il text{font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+
+/* 움직임 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.a-spin{animation:spin 3s linear infinite}.a-spin-slow{animation:spin 12s linear infinite}
+@keyframes cal{0%,10%{transform:translateX(26px)}50%,85%{transform:translateX(0)}100%{transform:translateX(26px)}}
+.a-caliper{animation:cal 3.5s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:1}25%,100%{stroke-dashoffset:0}}
+.a-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 4s ease-out infinite both}
+@keyframes tape{0%{transform:scaleX(0)}55%,100%{transform:scaleX(1)}}.a-tape{animation:tape 3.5s ease-in-out infinite}
+@keyframes sand{to{transform:translateX(-7px)}}.a-sand{animation:sand .45s ease-in-out infinite alternate}
+@keyframes blink{50%{opacity:.25}}.a-blink{animation:blink 1.2s ease-in-out infinite}.a-blinkslow{animation:blink 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}.a-pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes mag{0%{transform:translateY(46px);opacity:0}15%{opacity:1}60%,100%{transform:translateY(0);opacity:1}}
+.a-magnet{animation:mag 3s ease-out infinite}
+@keyframes scroll{to{transform:translateX(-32px)}}.a-scroll{animation:scroll 1s linear infinite}
+@keyframes turn{0%{opacity:0;transform:scaleX(.2)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.a-turn{transform-box:fill-box;transform-origin:center;animation:turn 4.8s ease-out infinite both}
+@keyframes glow{50%{opacity:.25;transform:scale(.6)}}.a-glow{transform-box:fill-box;transform-origin:center;animation:glow .9s ease-in-out infinite}
+@keyframes flowk{to{stroke-dashoffset:-14}}.a-flow{animation:flowk .6s linear infinite}
+@keyframes press{0%,10%{transform:translateY(0)}70%,90%{transform:translateY(50px)}100%{transform:translateY(0)}}
+.a-press{animation:press 6s ease-in-out infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:0}10%{opacity:1}70%{transform:translateY(20px);opacity:1}80%,100%{transform:translateY(20px);opacity:0}}
+.a-drip{animation:drip 1.8s ease-in infinite}
+@keyframes therm{0%{transform:scaleY(.2)}70%{transform:scaleY(.82)}100%{transform:scaleY(.2)}}.a-therm{animation:therm 5s ease-in-out infinite}
+@keyframes lab{0%{transform:translate(130px,-70px) rotate(14deg);opacity:0}15%{opacity:1}55%,100%{transform:none;opacity:1}}
+.a-label{transform-box:fill-box;transform-origin:center;animation:lab 4s ease-out infinite}
+/* 시험대: 10초에 한 바퀴, 6.5초에 차단 */
+@keyframes bflow{0%{stroke-dashoffset:0;opacity:1}64%{stroke-dashoffset:-140;opacity:1}65%,100%{stroke-dashoffset:-140;opacity:0}}
+.b-flow{animation:bflow 10s linear infinite}
+@keyframes brelay{0%,64%{transform:rotate(0)}66%,94%{transform:rotate(-16deg)}100%{transform:rotate(0)}}.b-relay{animation:brelay 10s infinite}
+@keyframes bspin{0%{transform:rotate(0)}64%{transform:rotate(1980deg);animation-timing-function:ease-out}80%,100%{transform:rotate(2160deg)}}
+.b-spin{animation:bspin 10s linear infinite}
+@keyframes btherm{0%{transform:scaleY(.25)}65%{transform:scaleY(.88)}100%{transform:scaleY(.3)}}.b-therm{animation:btherm 10s linear infinite}
+@keyframes bbuzz{0%,64%{opacity:0}65%,72%,79%,86%{opacity:1}68%,75%,82%,90%,100%{opacity:.15}}.b-buzz{animation:bbuzz 10s infinite}
+@keyframes bok{0%,64%{opacity:1}65%,98%{opacity:0}100%{opacity:1}}.b-ok{animation:bok 10s infinite}
+@keyframes btrip{0%,64%{opacity:0}65%,98%{opacity:1}100%{opacity:0}}.b-trip{animation:btrip 10s infinite}
+@keyframes ctherm{0%{transform:scaleY(.2)}80%,100%{transform:scaleY(.97)}}.c-therm{animation:ctherm 3s ease-in infinite}
+@media (prefers-reduced-motion:reduce){.il *{animation:none!important}}
+
+/* 낱말 풀이 */
+.term{border-bottom:1.5px dotted var(--acc);cursor:help;outline-offset:2px}
+#tip{position:fixed;z-index:50;max-width:min(320px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;
+font-size:13px;line-height:1.45;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none}
+#tip b{display:block;margin-bottom:2px}
+
+/* 판정 */
+.vb{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:11px;font-weight:700;font-size:13px;background:var(--line)}
+.vb i{font-style:normal}.vb.ok{background:var(--okbg);color:var(--ok)}.vb.warn{background:var(--warnbg);color:var(--warn)}
+.vb.bad{background:var(--badbg);color:var(--bad)}.vnext{font-size:12px;margin-top:2px}.vnext.ok{color:var(--ok)}
+.vnext.warn{color:var(--warn)}.vnext.bad{color:var(--bad);font-weight:600}.vnext.rec{color:var(--muted)}
+.vlegend{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}.vlegend li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+
+/* 단계 안내 카드 */
+.gcard{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+.gcard .pic{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.gdo{font-size:17px;font-weight:700;margin:2px 0 6px}.gwhy{margin:0 0 8px;color:var(--muted)}
+.gwhy b,.gdo b{color:var(--acc)}
+.ck .easy{font-weight:600}.ck .detail{display:block;font-size:12px;color:var(--muted)}
+.ckeasy{margin:6px 0 0;padding-left:20px}.ckeasy li{margin:1px 0}
+.gstep{scroll-margin-top:12px}
+@media (max-width:760px){.gcard{grid-template-columns:1fr}}
+
+/* 노선도 */
+.metro{list-style:none;padding:0;margin:10px 0 4px;display:grid;grid-template-columns:repeat(13,minmax(0,1fr))}
+.metro li{position:relative;text-align:center;padding:0 2px}
+.metro li::before{content:"";position:absolute;top:21px;left:0;right:0;height:6px;background:var(--acc);opacity:.35}
+.metro li:first-child::before{left:50%}.metro li:last-child::before{right:50%}
+.metro a.stn{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--acc);display:grid;place-items:center;
+margin:0 auto;position:relative;z-index:1;text-decoration:none}
+.metro li.busy a.stn{border-color:var(--now);box-shadow:0 0 0 0 rgba(47,111,219,.5);animation:ring 1.6s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(47,111,219,.5)}100%{box-shadow:0 0 0 10px rgba(47,111,219,0)}}
+.ico{width:28px;height:28px}
+.ico .st{fill:var(--il-st)}.ico .ring{stroke:var(--il-ring)}.ico .cu{fill:var(--il-cu)}.ico .n{fill:var(--il-n)}.ico .s{fill:var(--il-s)}
+.ico .kap{fill:var(--il-kap)}.ico .ep{fill:var(--il-ep)}.ico .tool{fill:var(--il-tool)}.ico .dark{fill:var(--il-dark)}
+.ico .paper{fill:var(--il-paper);stroke:var(--muted)}.ico .ln{stroke:var(--ink)}.ico .wave{stroke:var(--acc);stroke-width:2.5}
+.ico .meter{fill:#3d4452}.ico .lcd{fill:#c9e3c4}.ico .hot{fill:var(--il-hot)}.ico .okl{stroke:var(--ok)}
+.ico path.ring{fill:var(--il-ring)}
+.metro .code{display:block;font-weight:700;font-size:12px;margin-top:3px}.metro .nm{display:block;font-size:11px;color:var(--muted);line-height:1.25}
+.metro .here{display:flex;flex-direction:column;gap:3px;align-items:center;margin-top:5px}
+.mk{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:10px;background:var(--nowbg);color:var(--now);
+font-weight:700;text-decoration:none;white-space:nowrap}
+.mk::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--now);animation:ping 1.4s infinite}
+.mk.wait::before{background:var(--muted);animation:none}.mk.paused::before{background:var(--warn);animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,111,219,.7)}100%{box-shadow:0 0 0 7px rgba(47,111,219,0)}}
+.mklegend{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){
+ .metro{grid-template-columns:1fr}
+ .metro li{display:grid;grid-template-columns:56px 1fr;text-align:left;align-items:center;min-height:58px;padding:2px 0}
+ .metro li::before{top:0;bottom:0;left:25px;right:auto;width:6px;height:auto}
+ .metro li:first-child::before{left:25px;top:50%}.metro li:last-child::before{right:auto;bottom:50%}
+ .metro a.stn{margin:0}.metro .code,.metro .nm{display:inline;margin:0 6px 0 0}.metro .here{flex-direction:row;flex-wrap:wrap;margin:2px 0 0}
+}
+
+/* 처음 사용법 */
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}
+.howto .h{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.howto .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.howto b.t{display:block;margin-bottom:2px}
+@media (max-width:760px){.howto{grid-template-columns:1fr}}
+
+/* 시험대 */
+.cut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cut-card{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.cut-card .il{width:130px;flex:none;margin:0}
+.benchpic{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.benchpic .il{max-width:none}
+.swipe{display:none}
+@media (max-width:640px){.benchpic{overflow-x:auto}.benchpic .il{min-width:620px}.swipe{display:block}}

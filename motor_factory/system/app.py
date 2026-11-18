@@ -22,6 +22,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)  # -I 로 돌려도 같은 폴더의 qrgen 을 찾게
 from qrgen import qr_svg  # noqa: E402
+from guide import STEP_TEXT, CHECK_EASY, GLOSSARY, gloss, verdict_badge, legend_html  # noqa: E402
+from pictures import step_svg, icon, ANIMATED  # noqa: E402
+from bench_pics import bench_svg, cutoff_cards  # noqa: E402
 
 CONFIG_DIR = os.path.join(HERE, "config")
 STATIC_DIR = os.path.join(HERE, "static")
@@ -459,7 +462,7 @@ def layout(title, body):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title>
 <link rel="stylesheet" href="/static/style.css"></head><body>
 <header><a href="/" class="brand">수제 모터 공정</a>
-<nav><a href="/">현황판</a><a href="/config">합격선·공정</a>
+<nav><a href="/">현황판</a><a href="/guide">그림 안내</a><a href="/bench">시험대</a><a href="/config">합격선·공정</a>
 <form action="/find" method="get" class="find"><input name="q" placeholder="일련번호 (예: M-0001)" aria-label="일련번호"></form></nav></header>
 <main>{body}</main>
 <script src="/static/app.js"></script></body></html>"""
@@ -482,6 +485,106 @@ def mins_txt(x):
     if x < 10:
         return f"{x:.1f}분"
     return f"{x:.0f}분" if x < 120 else f"{x / 60:.1f}시간"
+
+
+def ck_text(step, it):
+    """체크 항목: 굵은 쉬운 말 + 그 아래 원래 글(작게, 낱말 풀이)."""
+    easy = CHECK_EASY.get(step, {}).get(it["id"])
+    star = "<span class='req' title='필수'>*</span>" if it.get("req") else ""
+    if not easy:
+        return f"<span>{gloss(it['text'])}{star}</span>"
+    return f"<span><span class='easy'>{E(easy)}</span>{star}<span class='detail'>{gloss(it['text'])}</span></span>"
+
+
+def guide_card(code, heading=True):
+    """단계 그림 + 하는 일 + 왜."""
+    sd = step_def(code) or {}
+    do, why = STEP_TEXT.get(code, ("", ""))
+    h = f"<h3>{icon(code)} {E(code)} {E(sd.get('name', ''))}</h3>" if heading else ""
+    return (f"<div class='gcard'><div class='pic'>{step_svg(code)}</div><div>{h}"
+            f"<p class='gdo'><b>이 단계에서 하는 일</b><br>{gloss(do)}</p>"
+            f"<p class='gwhy'><b>왜 하는지</b><br>{gloss(why)}</p>"
+            f"<p class='muted small'>예상 시간(h): {E(sd.get('est_h', ''))} · 참고 {E(sd.get('ref', ''))} · "
+            f"<a href='/guide#g-{E(code)}'>그림 안내에서 보기</a></p></div></div>")
+
+
+def metro_html(con):
+    """노선도: 하는 순서대로 13단계 + 지금 각 모터가 있는 곳(움직이는 점)."""
+    at = {}
+    for m in con.execute("SELECT * FROM motors WHERE status='진행' ORDER BY id").fetchall():
+        r = open_run(con, m["id"])
+        step = r["step"] if r else m["current_step"]
+        kind = ("paused" if r["paused_at"] else "work") if r else "wait"
+        at.setdefault(step, []).append((m["serial"], kind))
+    lis = []
+    for c in order():
+        sd = step_def(c)
+        ms = at.get(c, [])
+        mk = "".join(f"<a class='mk {k}' href='/m/{E(sn)}' title='{E(sn)} — {'작업 중' if k == 'work' else '멈춤' if k == 'paused' else '시작 전'}'>{E(sn)}</a>"
+                     for sn, k in ms[:4])
+        if len(ms) > 4:
+            mk += f"<span class='mk wait'>+{len(ms) - 4}</span>"
+        lis.append(f"<li class='{'busy' if ms else ''}'><a class='stn' href='/guide#g-{E(c)}' title='{E(sd['name'])}'>{icon(c)}</a>"
+                   f"<div><span class='code'>{E(c)}</span><span class='nm'>{E(sd.get('short', c))}</span>"
+                   f"<div class='here'>{mk}</div></div></li>")
+    return (f"<ol class='metro' aria-label='공정 노선도'>{''.join(lis)}</ol>"
+            "<p class='mklegend'><span><span class='mk'>작업 중</span></span><span><span class='mk paused'>멈춤</span></span>"
+            "<span><span class='mk wait'>시작 전</span></span><span>동그라미를 누르면 그 단계 그림 설명</span></p>")
+
+
+HOWTO = """<div class="howto">
+ <div class="h"><span class="num">1</span><div><b class="t">모터 등록</b>아래 <b>＋ 새 모터 만들기</b>를 누르면 번호(M-0001…)가 생깁니다. 라벨을 뽑아 부품 통에 붙이세요.</div></div>
+ <div class="h"><span class="num">2</span><div><b class="t">단계 카드 따라 하기</b>모터 페이지에서 <b>▶ 시작</b>을 누르면 그림과 할 일 목록이 나옵니다. 한 일을 체크하세요.</div></div>
+ <div class="h"><span class="num">3</span><div><b class="t">측정값 넣기</b>잰 숫자를 넣고 <b>저장</b>. ✔ 초록 = 좋음, ⚠ 노랑 = 다시 확인, ✖ 빨강 = 재작업. 다 되면 <b>✔ 합격 → 다음 단계</b>.</div></div>
+</div>"""
+
+
+def page_guide(con):
+    cards = []
+    for i, c in enumerate(order()):
+        sd = step_def(c)
+        easy = CHECK_EASY.get(c, {})
+        items = "".join(f"<li>{E(easy.get(it['id']) or it['text'])}{'<span class=req>*</span>' if it.get('req') else ''}</li>"
+                        for it in sd.get("checklist", []))
+        cards.append(f"<section class='card gstep' id='g-{E(c)}'><p class='muted small'>{i + 1}번째 / {len(order())}</p>{guide_card(c)}"
+                     f"<details><summary>할 일 {len(sd.get('checklist', []))}개 · 측정 {len(sd.get('measure', []))}개 보기</summary>"
+                     f"<ol class='ckeasy'>{items}</ol></details></section>")
+    terms = "".join(f"<tr><td><b>{E(k)}</b></td><td>{E(v)}</td></tr>" for k, v in GLOSSARY.items())
+    body = f"""<h1>그림으로 보는 공정</h1>
+<p>모터 한 대는 아래 13단계를 <b>위에서부터 차례로</b> 지납니다. 그림은 단순화한 것입니다(실제 비율·치 수와 다를 수 있음).
+점선 밑줄 말은 누르면 풀이가 나옵니다 (예: <span class="term" tabindex="0" role="button" data-tip="{E(GLOSSARY['역기전력'])}">역기전력</span>).</p>
+{metro_html(con)}
+<h2>판정 색</h2>{legend_html()}
+{''.join(cards)}
+<h2 id="terms">낱말 풀이</h2><div class="tablewrap"><table>{terms}</table></div>"""
+    return layout("그림 안내 — 수제 모터", body)
+
+
+def page_bench(con):
+    body = f"""<h1>시험대 한눈에 보기</h1>
+<p>시험대는 <b>모터 전원을 ESP32가 계속 "켜 줘야" 연결</b>되는 구조입니다. 위험한 일이 생기면 ESP32가 손을 떼고, 릴레이가 열려 전원이 끊기고 부저가 웁니다.
+PC가 꺼지거나 ESP32가 멈춰도 끊긴 쪽으로 갑니다. 아래 그림은 10초마다 한 번 "코일이 65 ℃를 넘어 차단"되는 모습을 보여 줍니다.</p>
+<p class="swipe muted small">← 그림을 옆으로 밀어서 보세요 →</p><div class="benchpic">{bench_svg()}</div>
+<p class="muted small">노란 점선 = 전류가 흐름. 파란 점선 = ESP32의 켜기 신호·PC 신호. 회색 점선 = 센서 값. 그림은 배선 원리만 보입니다 — 실제 배선은 README 5장.</p>
+<h2>전원이 끊기는 6가지 경우</h2>
+{cutoff_cards()}
+<p class="muted small">NTC는 50 ms마다 읽고, 나쁜 값이 <b>연속 2번(약 0.1초)</b>이면 끊습니다. 끊긴 뒤에는 <code>RESET</code> 전까지 다시 안 켜집니다.
+펌웨어는 코일 80 ℃, 받침면 55 ℃ 위로는 설정 자체를 거부합니다. 출처: <code>bench/PROTOCOL.md</code>.</p>
+<h2>켜지려면 (ARM 조건)</h2>
+<ul><li>차단(TRIPPED) 상태가 아님</li><li>NTC 4개 모두 정상, 서로 5 ℃ 안 (모두 실온)</li><li>이미 한계 온도 아래</li></ul>
+<h2>PC에서 쓰는 명령 (<code>bench/bench_host.py</code>)</h2>
+<div class="tablewrap"><table>
+<tr><th>명령</th><th>하는 일</th><th>단계</th></tr>
+<tr><td><code>selftest</code></td><td>뽑기 시험: NTC를 뽑거나 쥐어서 정말 끊기는지 확인 (모터 전원 없이, 전구로)</td><td>P10, P11</td></tr>
+<tr><td><code>kv</code></td><td>드릴로 돌리며 역기전력 주파수·전압으로 KV 계산</td><td>P3, P9, P11</td></tr>
+<tr><td><code>kt</code></td><td>전류를 넣고 로드셀 팔로 힘을 재 토크 상수 계산</td><td>P11</td></tr>
+<tr><td><code>heat</code></td><td>직류로 코일을 데우며 온도 오름 기록 (차단 켜 둔 채)</td><td>P11</td></tr>
+<tr><td><code>coast</code></td><td>돌리다 놓고 저절로 멈추는 시간</td><td>P11</td></tr>
+<tr><td><code>tare</code> · <code>cal</code></td><td>로드셀 0점 · 아는 무게로 배율 맞추기</td><td>시험 전</td></tr>
+<tr><td><code>monitor</code></td><td>온도·무게·rpm을 계속 보여 줌</td><td>언제나</td></tr>
+</table></div>
+<p class="muted small">이 페이지는 설명용 그림입니다. 실시간 시험대 값은 보여 주지 않습니다 (<code>bench_host.py monitor</code>로 봅니다).</p>"""
+    return layout("시험대 — 수제 모터", body)
 
 
 def page_dashboard(con):
@@ -520,7 +623,9 @@ def page_dashboard(con):
         f"<td>{ts(m['created_at'])}</td><td>{E(m['note'])}</td></tr>" for m in done)
     n_done = sum(1 for m in done if m["status"] == "완료")
     body = f"""
-<section class="row">
+<h2 style="margin-top:4px">처음 사용법</h2>{HOWTO}
+<h2>공정 노선도 <span class="muted small">(하는 순서, 점 = 지금 모터가 있는 곳)</span></h2>{metro_html(con)}
+<section class="row" style="margin-top:14px">
  <div class="kpi"><div class="k">진행 중</div><div class="v">{len(prog)}</div></div>
  <div class="kpi"><div class="k">완료</div><div class="v">{n_done}</div></div>
  <div class="kpi"><div class="k">불량</div><div class="v">{len(done) - n_done}</div></div>
@@ -545,7 +650,7 @@ def meas_row(con, m, step, key, req, editable):
     if r:
         val = r["text_value"] if r["text_value"] is not None else _fmt(r["value"])
         src = f"<span class='muted'>{E(r['source'])}</span>"
-        cur = f"<b>{E(val)}</b> {E(r['unit'] or '')} {verdict_chip(r['verdict'])} {src}"
+        cur = f"<b>{E(val)}</b> {E(r['unit'] or '')} {src}<div>{verdict_badge(r['verdict'])}</div>"
     if r and r["limit_text"]:
         ltxt = r["limit_text"]
     else:
@@ -562,8 +667,8 @@ def meas_row(con, m, step, key, req, editable):
             inp = f"<input id='v-{key}' inputmode='decimal' size='8' aria-label='{E(lim['name'])}'>"
         inp += f" <button class='small' onclick=\"saveMeas('{E(m['serial'])}','{E(step)}','{E(key)}')\">저장</button>"
     star = "<span class='req' title='필수'>*</span>" if req else ""
-    note = f"<div class='muted small'>{E(lim.get('note', ''))}</div>" if lim.get("note") else ""
-    return (f"<tr><td>{E(lim.get('name', key))}{star}{note}</td><td class='muted'>{E(lim.get('unit', ''))}</td>"
+    note = f"<div class='muted small'>{gloss(lim.get('note', ''))}</div>" if lim.get("note") else ""
+    return (f"<tr><td>{gloss(lim.get('name', key))}{star}{note}</td><td class='muted'>{E(lim.get('unit', ''))}</td>"
             f"<td>{E(ltxt)} {tag_chip(lim.get('tag'))}<div class='muted small' title='출처'>{E(lim.get('src', ''))}</div></td>"
             f"<td>{cur}</td><td class='nowrap'>{inp}</td></tr>")
 
@@ -593,8 +698,7 @@ def page_motor(con, serial):
             ck = json.loads(run["checklist"] or "{}")
             items = "".join(
                 f"<label class='ck'><input type='checkbox' {'checked' if ck.get(it['id']) else ''} "
-                f"onchange=\"checkItem({run['id']},'{E(it['id'])}',this.checked)\"> {E(it['text'])}"
-                f"{'<span class=req>*</span>' if it.get('req') else ''}</label>" for it in sd.get("checklist", []))
+                f"onchange=\"checkItem({run['id']},'{E(it['id'])}',this.checked)\"> {ck_text(run['step'], it)}</label>" for it in sd.get("checklist", []))
             mrows = "".join(meas_row(con, m, run["step"], x["key"], x.get("req"), True) for x in sd.get("measure", []))
             mrows += "".join(meas_row(con, m, run["step"], d["key"], False, False) for d in sd.get("derived", []))
             elapsed = (time.time() - run["started_at"] - run["paused_total"] - ((time.time() - run["paused_at"]) if run["paused_at"] else 0)) / 60
@@ -610,10 +714,12 @@ def page_motor(con, serial):
             work = f"""
 <section class="card now" id="work">
 <h2>지금 하는 단계: {E(run['step'])} {E(sd['name'])} <span class="muted">({run['attempt']}번째 시도)</span></h2>
-<p class="muted">참고: {E(sd.get('ref', ''))} · 예상 {E(sd.get('est_h', ''))}시간 · 자동화 수준(계획서): {E(sd.get('auto', ''))}</p>
+{guide_card(run['step'], heading=False)}
+<p class="muted small">자동화 수준(계획서): {E(sd.get('auto', ''))}</p>
 <p>작업 시간 <b>{mins_txt(elapsed)}</b> {'<span class="chip warn">멈춤</span>' if run['paused_at'] else ''} — 시작 {ts(run['started_at'])} {pause_btn}</p>
 <h3>체크리스트 <span class="muted small">(* = 필수)</span></h3><div class="cklist">{items}</div>
 <h3>측정값</h3>
+<details><summary class="small">판정 색 뜻</summary>{legend_html()}</details>
 <div class="tablewrap"><table class="meas"><tr><th>항목</th><th>단위</th><th>합격선</th><th>최근 값</th><th>넣기</th></tr>{mrows}</table></div>
 <p class="muted small">꼬리표: <span class="tag t-잠정">잠정</span> <span class="tag t-추정">추정</span> <span class="tag t-가정">가정</span> = 아직 확정 안 된 합격선(가정 = 문서가 미정이라 이 앱이 임시로 넣음). 시험대 값은 <code>bench_host.py</code> 가 여기로 넣습니다.</p>
 <h3>사진 (선택)</h3><input type="file" id="photo" accept="image/*" aria-label="사진 파일"> <button class="small" onclick="uploadPhoto('{E(m['serial'])}','{E(run['step'])}')">올리기</button>
@@ -635,6 +741,7 @@ def page_motor(con, serial):
             cs = m["current_step"]
             opts = "".join(f"<option value='{c}' {'selected' if c == cs else ''}>{c} {E(step_def(c)['name'])}</option>" for c in seq)
             work = f"""<section class="card now"><h2>다음 단계: {E(cs)} {E(step_def(cs)['name'])}</h2>
+{guide_card(cs, heading=False)}
 <p><button class="ok big" onclick="startStep('{E(m['serial'])}','{E(cs)}')">▶ {E(cs)} 시작 (시간 재기 시작)</button></p>
 <p class="muted">다른 단계를 먼저 해야 하면: <select id="other" aria-label="다른 단계">{opts}</select> <button class="small" onclick="startStep('{E(m['serial'])}',document.getElementById('other').value)">그 단계 시작</button></p></section>"""
     else:
@@ -649,7 +756,7 @@ def page_motor(con, serial):
     lim = limits()
     mh = "".join(f"<tr><td>{E(x['step'])}</td><td>{E(lim.get(x['key'], {}).get('name', x['key']))}</td>"
                  f"<td><b>{E(x['text_value'] if x['text_value'] is not None else _fmt(x['value']))}</b> {E(x['unit'] or '')}</td>"
-                 f"<td>{verdict_chip(x['verdict'])} {tag_chip(x['tag'])}</td><td class='muted'>{E(x['limit_text'] or '')}</td>"
+                 f"<td>{verdict_badge(x['verdict'], False)} {tag_chip(x['tag'])}</td><td class='muted'>{E(x['limit_text'] or '')}</td>"
                  f"<td>{E(x['source'])}</td><td>{ts(x['created_at'])}</td><td class='muted small'>{E(x['note'] or '')} {E(os.path.basename(x['raw_file'] or ''))}</td></tr>" for x in meas)
     photos = con.execute("SELECT * FROM photos WHERE motor_id=? ORDER BY id DESC", (m["id"],)).fetchall()
     ph = "".join(f"<a href='/photo/{p['id']}' target='_blank' rel='noopener'><img src='/photo/{p['id']}' alt='{E(p['step'] or '')} 사진'><span>{E(p['step'] or '')}</span></a>" for p in photos)
@@ -750,6 +857,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, page_dashboard(con))
                 if p == "/config":
                     return self._send(200, page_config(con))
+                if p == "/guide":
+                    return self._send(200, page_guide(con))
+                if p == "/bench":
+                    return self._send(200, page_bench(con))
                 if p == "/find":
                     s = (q.get("q", [""])[0]).strip().upper()
                     if re.fullmatch(r"\d+", s):

@@ -156,9 +156,33 @@ def main():
         print("\n  단계 통계 CSV 앞부분:")
         for ln in stats[:5]:
             print("   ", ln)
-        for page in ("/", f"/m/{sn}", "/config", f"/label/{sn}"):
+        for page in ("/", f"/m/{sn}", "/config", f"/label/{sn}", "/guide", "/bench"):
             st, _ = call(page)
             check(st == 200, f"페이지 {page}")
+        # 그림 안내: 13단계 모두 그림 + 하는 일/왜, 외부 파일 없음
+        st, g = call("/guide")
+        g = g.decode("utf-8")
+        check(all(f"id='g-{c}'" in g for c in proc["order"]) and g.count('<svg class="il"') >= len(proc["order"]),
+              f"그림 안내: 단계 {len(proc['order'])}개 모두 그림 ({g.count('<svg class=\"il\"')}장)")
+        check(g.count("이 단계에서 하는 일") == len(proc["order"]) and g.count("왜 하는지") == len(proc["order"]),
+              "그림 안내: 단계마다 '하는 일'·'왜'")
+        check('class="term"' in g and "http://" not in g.replace("http://www.w3.org/2000/svg", "") and "https://" not in g,
+              "낱말 풀이 있음, 외부 주소 없음")
+        st, h = call("/")
+        h = h.decode("utf-8")
+        check("class='metro'" in h and "처음 사용법" in h, "현황판: 노선도 + 처음 사용법")
+        # 진행 중 모터가 노선도에 점으로 보임
+        st, r = call("/api/motors", {"note": "노선도 시험"})
+        call("/api/step/start", {"serial": r["serial"], "step": "P0"})
+        st, h = call("/")
+        check(f"href='/m/{r['serial']}'" in h.decode("utf-8") and "class='mk work'" in h.decode("utf-8"),
+              f"노선도에 {r['serial']} 작업 중 표시")
+        st, mp = call(f"/m/{r['serial']}")
+        mp = mp.decode("utf-8")
+        check("이 단계에서 하는 일" in mp and "class='easy'" in mp, "모터 페이지: 단계 그림·쉬운 체크 항목")
+        st, b = call("/bench")
+        b = b.decode("utf-8")
+        check("b-relay" in b and b.count("cut-card") == 6, "시험대 페이지: 차단 그림 + 끊기는 경우 6개")
         print(f"\n연기 시험 통과: {len(OK)}개 확인. 임시 폴더 {tmp}")
     finally:
         srv.terminate()
